@@ -63,6 +63,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -511,9 +512,11 @@ private fun BlockView(
 private fun TableView(table: Block.Table, cell: @Composable (index: Int, text: RenderedText, header: Boolean) -> Unit) {
     val columns = table.header.size
     val rows = listOf(table.header) + table.rows
+    // Column widths follow the system font scale (FR-10), so short cells do not wrap mid-word.
+    val scale = LocalDensity.current.fontScale
     val widths = (0 until columns).map { col ->
         val longest = rows.maxOf { row -> row.getOrNull(col)?.text?.length ?: 0 }
-        (longest * 9 + 24).coerceIn(72, 260).dp
+        ((longest * 9 + 24) * scale).coerceIn(72f * scale, 260f * scale).dp
     }
     val border = MaterialTheme.colorScheme.outlineVariant
     // FR-08: wide tables scroll horizontally.
