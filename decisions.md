@@ -198,6 +198,9 @@ Entry format:
   - NFR-08: the 40 KB fixture (`docs/fixtures/perf_40k.md`) is shown in 61–94 ms (3 runs; limit 2 s);
   - the same E1–E7 run as JVM tests from the rendered side (`:core:markdown`) and the source side (`:core:anchoring`).
   
-  Still to confirm on the PO's phone: E1–E7 by touch and NFR-08, with the spike APK.
+  Confirmed on the PO's phone the same day, with the spike APK (PO: "1. Funciona. 2. Funciona. 3. 77ms 4. Aparece"):
+  - touch selection and the anchor panel work on the sample;
+  - NFR-08: the 40 KB fixture is shown in 77 ms (phone model not yet recorded);
+  - Glosa appears in "Open with" for a `.md` received in the Claude app, which settles US-01's MIME doubt (T🟡).
 - **Alternatives discarded:** `SelectionContainer` + `SelectionState` — gives the selected text, not its offsets, so it would need a search that fails on repeated words; `TextView` in `AndroidView` — exact too, but tables, theming and font scale would have to be rebuilt outside Compose. Not needed once candidate 2 met every exit criterion.
 - **Consequences:** a selection cannot extend past one block, because each block is its own field. FR-25's condition therefore never happens, and FR-16 (Could) cannot be built on this approach; both go to the PO as a gap. Commonmark gives source positions in table cells, so risk R3 is retired.

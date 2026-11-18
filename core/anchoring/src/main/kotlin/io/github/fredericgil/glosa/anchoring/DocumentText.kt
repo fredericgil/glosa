@@ -23,6 +23,9 @@ class DocumentText private constructor(val text: String, val sha256: String) {
         /** FR-03: 1 MiB. */
         const val MAX_BYTES = 1_048_576
 
+        /** A version already stored by the app: [text] is normalised, [sha256] is the original fingerprint. */
+        fun restore(text: String, sha256: String): DocumentText = DocumentText(text, sha256)
+
         fun decode(bytes: ByteArray): Result {
             if (bytes.size > MAX_BYTES) return Result.Rejected
             val decoded = try {
