@@ -21,3 +21,12 @@ Learnings that prove useful in both projects are candidates to be ported back to
 - **Worked:** the "usage first" norm carried over from a previous project. Three short answers about real usage (questions 7–9) showed the real purpose: reviewing Claude's documents from the phone so Claude can read the comments. That narrows the MVP and puts the route back to Claude at the centre. Without that question, the spec would have described a general annotator.
 - **Watch:** 30 questions in one phone message was long; the PO answered the three usage ones and delegated the rest ("¿podemos decidir e iterar rápido?"). Next time, put the usage questions first and keep the technical ones until usage is clear.
 - **Change:** ask about usage before anything else, in a short message of its own.
+
+---
+
+## 2026-11-18 — Brief + v0.1 spec to baseline in one day (streamlined Light profile)
+
+- **Tried:** one-page Brief plus one spec per version instead of the separate Light documents; one spec-reviewer pass on both; questions to the PO as one numbered list with a default each.
+- **Worked:** kickoff to baseline in a day. The PO answered nine questions with "Ok a todo" from the phone. The spec-reviewer pass still paid off: it found 5 blockers that would have reached the code (missing anchor rules, wrong example offsets, unhandled shares).
+- **Didn't:** hand-computed example offsets were off by one; a research report's claim about MRSF (0-based lines) was wrong and only the primary source caught it.
+- **Change:** compute worked examples by script from a fixture file kept in the repo, and check any format rule a spec relies on against the primary text before review, not after.

@@ -1,4 +1,4 @@
-# Decision log — md_editor
+# Decision log — Glosa
 
 Captures all relevant project decisions: analysis, design decisions with functional consequences, and gaps detected during implementation.
 
@@ -18,7 +18,7 @@ Entry format:
 
 ### 2026-11-18 — Project profile: Light
 
-- **Status:** active
+- **Status:** ~~active~~ superseded — see 2026-11-18 — Revision of Project profile: Light, streamlined
 - **Decision:** md_editor follows the Light profile of the SDD template (`CLAUDE.md`): 03+04+05 merged into `03_requirements.md`; 06/07/08 only if applicable, each omission declared here before it happens.
 - **Context:** one user (the PO), no complex business rules, and the PO wants to iterate fast. The PO accepted the producer's recommended defaults for the kickoff questions not answered explicitly ("¿podemos decidir e iterar rápido?", 2026-11-18).
 - **Alternatives discarded:** Full profile — too heavy for a personal tool meant to ship quickly.
@@ -80,6 +80,108 @@ Entry format:
 
 - **Status:** active
 - **Decision:** the app keeps each document's comments in its own internal storage, in the versioned JSON format the PO asked for (`version` field). Comments reach Claude through an export (Android share sheet / copy, and save as a file). Writing a sidecar file next to the `.md` is deferred to the backlog.
+- **Note (2026-11-18):** "save as a file" moved to a later version (v0.1 scope entry); the format became MRSF (Comment storage format entry).
 - **Context:** the PO delegated the choice to the producer ("lo que creas que es mejor", 2026-11-18). The documents will be downloads on the phone; opening a single file (or receiving it through "Open with"/share) gives the app access to that file only, not to its folder, so the app cannot create a file beside it without asking for folder access. The comments' reader is Claude, not another app looking next to the `.md`.
 - **Alternatives discarded:** sidecar beside the `.md` with folder access (`ACTION_OPEN_DOCUMENT_TREE`) — extra permission step for every download folder, and the file would still have to travel back to Claude; asking where to save a sidecar on the first comment of each file — one more dialog per document for no gain in the review loop.
 - **Consequences:** changes item 4 of the PO's initial MVP list. The JSON format stays versioned so a sidecar mode can be added later without a new format. Comments survive closing the app.
+
+---
+
+### 2026-11-18 — Build the app instead of using an existing review route
+
+- **Status:** active
+- **Decision:** the PO's review need is met by building md_editor, not by an existing route.
+- **Context:** before starting, the producer compared the ways the PO could already review Claude's documents from the phone. After the comparison the PO answered "Hagamos la app" (2026-11-18). No further reason was given; the choice is consistent with the non-negotiables (local, free software, no account, no network).
+- **Alternatives discarded:** Claude Docs comments on claude.ai — closest to the need and available today, but cloud-hosted, not free software, needs the network, and the repo `.md` must be copied in both directions; GitHub pull request review in the GitHub app — line comments on raw Markdown, uncomfortable on a phone, needs a GitHub remote, public if the repo is public; editing a copy with a free Markdown editor (e.g. Markor) and writing `> PO:` notes — raw text without rendering, the whole file has to travel back; the chat, one piece per message as in a previous project — only works for documents that split well, clumsy for pointing at a sentence.
+- **Consequences:** the existing routes stay available while the app is built. The app's value has to show against them: rendered reading, comments on the passage itself, and an export Claude can match without asking.
+- **Confirmed:** 2026-11-18, after the alternatives research (`docs/research/alternatives_2026-11-18.md`) found Plannotator: free software that sends comments straight to Claude Code, reachable from the phone only over Tailscale, needs the PC and the network, no login. The PO kept the decision ("Todo ok").
+
+---
+
+### 2026-11-18 — Revision of Project profile: Light, streamlined
+
+- **Status:** active
+- **Decision:** the Light profile is reduced further. Documents: a one-page Brief for the whole product; then, for each version, one spec file (`docs/vX.Y_spec.md`) holding the user stories with Given/When/Then criteria, a requirements table (ID, EARS text, MoSCoW, verification), a data/format section when the version stores data, and flows or views only when they branch. The INVEST check is a short inline note on the stories that have an issue, not a full table. One `spec-reviewer` pass per spec before code. The glossary keeps only terms an outsider could misread. `decisions.md`, `BACKLOG.md` and the gap procedure stay as they are. Retro per version in `docs/methodology_notes.md`, 3–5 lines. Documentation commits at baseline; code commits small.
+- **Context:** PO, 2026-11-18: "Agilicemos la documentación al máximo posible"; v0.1 "ASAP… quiero ser expeditivo esta vez". The tool is meant to speed up the PO's other projects.
+- **Alternatives discarded:** Light as it was (Brief → stories → 03 → 06–09 for the whole product before any code) — too slow for the PO's goal; no spec at all, coding from the request — loses the spec-first step and the independent review, which in a previous project caught blockers nobody had seen (e.g. a success criterion the server's token lifetime made impossible).
+- **Consequences:** less traceability (no full RTM, no separate data model or flow map). Gaps found during coding are handled with the template's gap procedure. If the product grows, the profile can be widened again with a new entry.
+
+---
+
+### 2026-11-18 — v0.1 includes exact text selection
+
+- **Status:** active
+- **Decision:** the first version lets the PO select exact text in the rendered document and comment on it. Commenting on a whole block is not the v0.1 approach.
+- **Context:** the producer proposed block comments for v0.1 to keep the main technical risk out of the first version; the PO chose text selection (2026-11-18).
+- **Alternatives discarded:** block comments in v0.1, text selection in v0.2 — faster and safer, but not what the PO wants to use.
+- **Consequences:** the main technical risk (text selection over Compose and mapping it back to the source) is in v0.1. The first code step is a short spike on the selection approach. If the spike fails, the producer brings options back to the PO before changing scope.
+
+---
+
+### 2026-11-18 — v0.1 scope, target date and success criteria
+
+- **Status:** active
+- **Decision:** v0.1 covers the review loop:
+  - open a `.md` from the file picker and from "Open with"/share;
+  - render it (CommonMark + GFM);
+  - select text and comment;
+  - list comments to edit, delete and jump to the passage;
+  - keep comments per document version;
+  - export for Claude by copy or share;
+  - light/dark following the system; UI in Spanish and English.
+
+  The rest of the initial request moves to later versions: resolve, colours, re-anchoring and orphans, in-app text size, export to a file. Target date for v0.1: **2026-11-25**. The success criteria are SC1–SC5 in `docs/01_project_brief.md`.
+- **Context:** the producer proposed the split, the date and the criteria (Brief PD1, PD2); the PO answered "Todo ok" (2026-11-18). Each review round works on a fresh version of the document, so re-anchoring and resolve are not needed for the first loop.
+- **Alternatives discarded:** the full initial MVP list in v0.1 — re-anchoring and its orphan handling are the second hardest part after text selection, and they add nothing to the first review loop.
+- **Consequences:** the Brief's scope and success criteria are no longer proposals; `docs/v0.1_spec.md` follows this scope.
+
+---
+
+### 2026-11-18 — Comment storage format: MRSF v1.0 (JSON form)
+
+- **Status:** active
+- **Decision:** md_editor stores each document's comments in the JSON form of the Markdown Review Sidecar Format (MRSF) v1.0. Comment fields used: `id`, `author`, `timestamp`, `text`, `resolved`, `selected_text`, `selected_text_hash`, `line`, `end_line`, `start_column`, `end_column`. App-specific data goes in `x_` fields, which MRSF reserves for tools and requires them to preserve. Those fields are: document fingerprint, line-ending normalisation, context before and after the quote, edit time and app version. Rules checked against the MRSF text in `docs/research/mrsf_check_2026-11-18.md`. This replaces the W3C-based format first drafted in `docs/v0.1_spec.md`; the `version` field the PO asked for is MRSF's `mrsf_version`.
+- **Context:** the alternatives research found MRSF, an open draft format for review comments next to Markdown files. Tools for it already exist: a Claude Code skill, an MCP server, a CLI and a VS Code extension. It anchors to source positions and defines re-anchoring and orphans, which matches md_editor's design. The producer proposed aligning with it; the PO answered "Todo ok" (2026-11-18).
+- **Alternatives discarded:** a format of md_editor's own using W3C Web Annotation selector names — workable, but no tool would read it.
+- **Consequences:** a later "export as MRSF sidecar" lets other tools read the comments. MRSF is a draft, and its spec text has no stated licence (repository: MIT), so a future change to the spec may need a migration. Two deviations are recorded in the spec: `document` holds the file name as received, because the repository path is unknown on the phone; and positions refer to the text with line endings normalised to LF.
+
+---
+
+### 2026-11-18 — Selection approach decided in a spike
+
+- **Status:** active
+- **Decision:** the technical approach to text selection (Brief PD3) is chosen in a short spike before any feature code, not in the spec. The spike must:
+  - reproduce the anchor examples E1–E7 of `docs/v0.1_spec.md` §3.2 on the device, table cell and code block included;
+  - measure NFR-08;
+  - end by 2026-11-20.
+- **Context:** the requirements (US-05, FR-12/13/25/26, §3.2) describe behaviour that holds whichever approach wins. The research found no approach that is certain to give exact source positions (`docs/research/technical_2026-11-18.md`, Q4). spec-reviewer finding #3 asked for PD3 to be resolved or moved explicitly.
+- **Alternatives discarded:** choosing an approach on paper now — the deciding facts (annotations kept by `SelectionState`, source spans for table cells) can only be learned by running code.
+- **Consequences:** if the spike fails or runs late, the producer brings options to the PO. The fallback order is in the Brief's risks (R1, R3).
+
+---
+
+### 2026-11-18 — PO confirmations on the Brief and v0.1 spec
+
+- **Status:** active
+- **Decision:** the producer's defaults for the eight open product questions left by the spec-reviewer triage are confirmed:
+  - **Renderer:** Glosa's own Compose renderer on commonmark-java, because only it exposes the rendered→source position map. Fallback: mikepenz multiplatform-markdown-renderer for layout (`docs/v0.1_spec.md` §6).
+  - **Backup:** Android automatic backup is disabled (NFR-07, Brief PD5). Nothing is recoverable after a phone change.
+  - **Quote rule:** `selected_text` is the minimal source substring covering the selection, markup inside it included (spec §3.2 rule 1).
+  - **SC2 tally:** the PO reports after each review round whether Claude had to ask which passage was meant; the producer keeps `docs/verification/sc2_tally.md`; deadline 2026-12-23 (Brief §10).
+  - **Remove a document** from recents, with its copy and comments, as a Should (FR-27, dialog D3).
+  - **Date over scope:** if v0.1 slips, 2026-11-25 holds; Could and Should items go first, then table-cell comments become Should (Brief §8).
+  - **Shared text without a file:** message M4, nothing stored (FR-24).
+  - **Signing:** v0.1 is debug-signed on the PC with the keystore in `~/.android/`; the PO creates and keeps the release key before the first public release (spec §6).
+- **Context:** spec-reviewer (2026-11-18) left eight questions that change behaviour or scope. The producer sent them with a default each; the PO answered "Ok a todo" (2026-11-18). The same message carried the plan "with your answers I close the baseline, commit, create the Gradle project and start the selection spike"; the producer read "Ok a todo" as approval of that plan too, including baseline of both documents.
+- **Alternatives discarded:** listed per question in the message to the PO: a ready-made renderer first; backup on; expanding the quote to whole inline elements; an in-app counter for SC2; scope holding over the date.
+- **Consequences:** the "pending" boxes are removed; the Brief and `docs/v0.1_spec.md` reach baseline 2026-11-18.
+
+---
+
+### 2026-11-18 — App name: Glosa
+
+- **Status:** active
+- **Decision:** the app is called **Glosa**. applicationId `io.github.fredericgil.glosa`, hosted on GitHub. The repository folder and the tmux/Remote Control session keep the working name `md_editor`.
+- **Context:** Brief PD4. "Glosa" is a note written in the margin to explain a text, in Spanish, and "gloss" is the same idea in English. The producer proposed it with Postil, Acota and Margen as alternatives; a web search found no app with those names (not exhaustive). The PO accepted with "Ok a todo" (2026-11-18).
+- **Alternatives discarded:** Postil, Acota, Margen — less clear to an English reader or closer to existing words in other products; keeping `md_editor` — the app does not edit.
+- **Consequences:** the applicationId cannot change once the app is on F-Droid. App strings, fastlane metadata, MRSF `x_app` and the export header use "Glosa". Renaming the folder is optional and would need the `md_editor` shell function and Remote Control session renamed too.

@@ -2,8 +2,8 @@
 
 ## Project-specific setup (read first)
 
-- **Project:** `md_editor` (working name) — an Android app to read Markdown files and annotate them with comments, without ever modifying the original file. First purpose: the PO reviews documents written by Claude on the phone, and Claude reads the comments (`decisions.md` 2026-11-18 — Purpose and users). PO's initial request: `docs/inputs/2026-11-17_po_request.md`.
-- **Profile:** Light (see `decisions.md` 2026-11-18).
+- **Project:** **Glosa** (repository folder and tmux session keep the working name `md_editor`; `decisions.md` 2026-11-18 — App name: Glosa) — an Android app to read Markdown files and annotate them with comments, without ever modifying the original file. First purpose: the PO reviews documents written by Claude on the phone, and Claude reads the comments (`decisions.md` 2026-11-18 — Purpose and users). PO's initial request: `docs/inputs/2026-11-17_po_request.md`.
+- **Profile:** Light, streamlined: one-page Brief + one spec per version (see `decisions.md` 2026-11-18 — Revision of Project profile).
 - **Language:** documentation, code and commits in English; conversation between the user and Claude in Spanish; app UI and F-Droid metadata in Spanish and English (see `decisions.md` 2026-11-18).
 - **Working model (carried over from a previous project, iteration 2):** the user acts as **Product Owner** (vision, priorities, decisions, baseline approval). Claude acts as **producer**: runs the SDD process, drafts documents with the PO, delegates bounded tasks to subagents (`.claude/agents/`), summarizes their output and brings decisions back to the PO. Subagents never decide scope; their findings reach the PO as proposals.
 - **Producer state lives in `STATUS.md`.** Read it at the start of every session; update it at the end of every session (current phase, next step, pending decisions, active agents, uncommitted work).

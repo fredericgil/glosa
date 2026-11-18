@@ -1,4 +1,4 @@
-# md_editor
+# Glosa
 
 An Android app to read Markdown files and annotate them with comments, without ever modifying the original. In development — specification phase.
 
