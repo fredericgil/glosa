@@ -190,9 +190,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         doc.stored?.copy(document = doc.name, app = appVersion, comments = comments)
             ?: ReviewFile(doc.name, doc.text.sha256, appVersion, comments)
 
+    /**
+     * Shows home at once, then fills in the recents. The refresh only applies while home is still
+     * showing, so it never replaces a document or a message opened in the meantime (FR-24).
+     */
     private fun showHome() {
+        screen = Screen.Home((screen as? Screen.Home)?.recents.orEmpty())
         viewModelScope.launch {
-            screen = Screen.Home(withContext(storage) { store.recents() })
+            val recents = withContext(storage) { store.recents() }
+            if (screen is Screen.Home) screen = Screen.Home(recents)
         }
     }
 
