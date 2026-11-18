@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.fredericgil.glosa.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.os.Build
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -8,12 +13,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.contextmenu.builder.item
@@ -23,32 +32,41 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -61,146 +79,232 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import android.os.SystemClock
+import io.github.fredericgil.glosa.AppViewModel
 import io.github.fredericgil.glosa.R
 import io.github.fredericgil.glosa.Screen
 import io.github.fredericgil.glosa.anchoring.Anchor
+import io.github.fredericgil.glosa.anchoring.Comment
+import io.github.fredericgil.glosa.anchoring.SourceIndex
 import io.github.fredericgil.glosa.markdown.Block
 import io.github.fredericgil.glosa.markdown.InlineStyle
 import io.github.fredericgil.glosa.markdown.RenderedText
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** The selectable text currently holding a selection: block index, text index within the block, range. */
 private data class ActiveSelection(val block: Int, val text: Int, val start: Int, val end: Int)
 
-/** Spike: comments live in memory only. */
-private data class DraftComment(val anchor: Anchor, val sourceStart: Int, val sourceEnd: Int, val text: String)
+/** Where a stored comment sits in this document: its source range and the block showing it. */
+private data class Located(val comment: Comment, val source: IntRange, val block: Int)
+
+/** A highlighted rendered range in one text, with the comments it belongs to. */
+private data class Highlight(val range: IntRange, val ids: List<String>)
+
+private sealed interface Sheet {
+    data class New(val anchor: Anchor) : Sheet
+    data class Edit(val comment: Comment) : Sheet
+    /** FR-17 (all comments) or FR-15 (only those on a tapped passage). */
+    data class List(val only: Set<String>? = null) : Sheet
+}
 
 private object CommentMenuKey
 
+/** How long a passage stays emphasised after jumping to it (FR-18). */
+private const val EMPHASIS_MS = 1500L
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DocumentScreen(state: Screen.Document, onBack: () -> Unit) {
-    var active by remember(state) { mutableStateOf<ActiveSelection?>(null) }
-    val comments = remember(state) { mutableStateListOf<DraftComment>() }
-    var editing by remember(state) { mutableStateOf<Pair<Anchor, IntRange>?>(null) }
-    var renderMs by remember(state) { mutableLongStateOf(-1L) }
-    val focusManager = LocalFocusManager.current
-
-    // NFR-08: time from intent / pick to the first frame with the document composed.
-    LaunchedEffect(state) {
-        withFrameNanos { }
-        renderMs = SystemClock.elapsedRealtime() - state.startedAtMs
-    }
-
+fun DocumentScreen(state: Screen.Document, model: AppViewModel) {
     val source = state.text.text
     val blocks = state.rendered.blocks
+    var active by remember(state.text) { mutableStateOf<ActiveSelection?>(null) }
+    var sheet by remember(state.text) { mutableStateOf<Sheet?>(null) }
+    var confirmDelete by remember { mutableStateOf<Comment?>(null) }
+    var confirmDeleteAll by remember { mutableStateOf(false) }
+    var exporting by remember { mutableStateOf(false) }
+    var emphasized by remember { mutableStateOf<String?>(null) }
+    val focusManager = LocalFocusManager.current
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
 
-    fun selectedRange(sel: ActiveSelection): IntRange? =
-        blocks[sel.block].texts[sel.text].toSourceRange(sel.start, sel.end)
+    val located = remember(state.comments, state.rendered) { locate(state.comments, source, blocks) }
 
-    val activeRange = active?.let(::selectedRange)
+    LaunchedEffect(emphasized) {
+        if (emphasized != null) {
+            delay(EMPHASIS_MS)
+            emphasized = null
+        }
+    }
+
+    val activeRange = active?.let { blocks[it.block].texts[it.text].toSourceRange(it.start, it.end) }
     val activeAnchor = activeRange?.let { Anchor.fromSourceRange(source, it.first, it.last + 1) }
 
+    fun clearSelection() {
+        active = null
+        focusManager.clearFocus()
+    }
+
     fun startComment() {
-        val range = activeRange ?: return
-        val anchor = activeAnchor ?: return
-        editing = anchor to range
+        activeAnchor?.let { sheet = Sheet.New(it) }
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Column {
-                        Text(state.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            pluralStringResource(R.plurals.comment_count, comments.size, comments.size) +
-                                if (renderMs >= 0) " · " + stringResource(R.string.spike_rendered_in, renderMs) else "",
-                            style = MaterialTheme.typography.labelMedium,
-                        )
+                navigationIcon = {
+                    val back = stringResource(R.string.action_back)
+                    TextButton(onClick = model::back, modifier = Modifier.semantics { contentDescription = back }) {
+                        Text("←", style = MaterialTheme.typography.titleLarge)
+                    }
+                },
+                title = { Text(state.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                actions = {
+                    TextButton(onClick = { sheet = Sheet.List() }) {
+                        Text(pluralStringResource(R.plurals.comment_count, state.comments.size, state.comments.size))
+                    }
+                    // FR-23: disabled while there are no comments.
+                    TextButton(onClick = { exporting = true }, enabled = state.comments.isNotEmpty()) {
+                        Text(stringResource(R.string.action_export))
                     }
                 },
             )
         },
         bottomBar = {
-            if (active != null) {
-                SelectionPanel(activeAnchor, tooLong = activeRange != null && activeAnchor == null, onComment = ::startComment)
-            }
+            if (active != null) SelectionBar(activeAnchor, tooLong = activeRange != null && activeAnchor == null, onComment = ::startComment)
         },
+        snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
+            state = listState,
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
                 top = padding.calculateTopPadding() + 8.dp,
-                bottom = padding.calculateBottomPadding() + 24.dp,
+                bottom = padding.calculateBottomPadding() + 32.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             itemsIndexed(blocks) { bi, block ->
+                val inBlock = located.filter { it.block == bi }
                 BlockView(
                     block = block,
                     selectionFor = { ti -> active?.takeIf { it.block == bi && it.text == ti } },
-                    highlightsFor = { text -> highlights(text, comments) },
+                    highlightsFor = { text -> highlights(text, inBlock) },
+                    emphasized = emphasized,
                     onSelectionChange = { ti, start, end ->
-                        active = if (start == end) {
-                            active?.takeIf { it.block != bi || it.text != ti }
-                        } else {
-                            ActiveSelection(bi, ti, start, end)
-                        }
+                        active = if (start == end) active?.takeIf { it.block != bi || it.text != ti } else ActiveSelection(bi, ti, start, end)
                     },
+                    onTapHighlight = { ids -> sheet = Sheet.List(ids.toSet()) },
                     onComment = ::startComment,
                 )
             }
         }
     }
 
-    editing?.let { (anchor, range) ->
-        CommentDialog(
-            quote = anchor.selectedText,
-            onCancel = {
-                editing = null
-                active = null
-                focusManager.clearFocus()
+    when (val s = sheet) {
+        is Sheet.New -> CommentEditor(
+            quote = s.anchor.selectedText,
+            initial = "",
+            onCancel = { sheet = null; clearSelection() },
+            onSave = { text -> model.addComment(s.anchor, text); sheet = null; clearSelection() },
+        )
+        is Sheet.Edit -> CommentEditor(
+            quote = s.comment.anchor.selectedText,
+            initial = s.comment.text,
+            onCancel = { sheet = Sheet.List() },
+            onSave = { text -> model.editComment(s.comment.id, text); sheet = Sheet.List() },
+        )
+        is Sheet.List -> CommentList(
+            comments = located.filter { s.only == null || it.comment.id in s.only },
+            showDeleteAll = s.only == null,
+            onDismiss = { sheet = null },
+            onJump = { l ->
+                sheet = null
+                scope.launch {
+                    listState.animateScrollToItem(l.block)
+                    emphasized = l.comment.id
+                }
             },
-            onSave = { text ->
-                comments += DraftComment(anchor, range.first, range.last + 1, text)
-                editing = null
-                active = null
-                focusManager.clearFocus()
+            onEdit = { sheet = Sheet.Edit(it) },
+            onDelete = { confirmDelete = it },
+            onDeleteAll = { confirmDeleteAll = true },
+        )
+        null -> Unit
+    }
+
+    confirmDelete?.let { c ->
+        ConfirmDialog(
+            text = stringResource(R.string.dialog_d1),
+            confirm = stringResource(R.string.action_delete),
+            onConfirm = { model.deleteComment(c.id); confirmDelete = null },
+            onDismiss = { confirmDelete = null },
+        )
+    }
+    if (confirmDeleteAll) {
+        ConfirmDialog(
+            text = pluralStringResource(R.plurals.dialog_d2, state.comments.size, state.comments.size),
+            confirm = stringResource(R.string.action_delete_all_short),
+            onConfirm = { model.deleteAllComments(); confirmDeleteAll = false; sheet = null },
+            onDismiss = { confirmDeleteAll = false },
+        )
+    }
+    if (exporting) {
+        val context = LocalContext.current
+        val copied = stringResource(R.string.copied)
+        val shareTitle = stringResource(R.string.action_share)
+        AlertDialog(
+            onDismissRequest = { exporting = false },
+            title = { Text(stringResource(R.string.export_title)) },
+            text = { Text(pluralStringResource(R.plurals.export_body, state.comments.size, state.comments.size)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    exporting = false
+                    model.exportText()?.let { text ->
+                        val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                        context.startActivity(Intent.createChooser(share, shareTitle))
+                    }
+                }) { Text(stringResource(R.string.action_share)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    exporting = false
+                    model.exportText()?.let { text ->
+                        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Glosa", text))
+                        // Android 13+ confirms copies itself.
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) scope.launch { snackbar.showSnackbar(copied) }
+                    }
+                }) { Text(stringResource(R.string.action_copy)) }
             },
         )
     }
 }
 
-private fun highlights(text: RenderedText, comments: List<DraftComment>): List<IntRange> =
-    comments.mapNotNull { text.toRenderedRange(it.sourceStart, it.sourceEnd) }
+private fun locate(comments: List<Comment>, source: String, blocks: List<Block>): List<Located> {
+    val index = SourceIndex(source)
+    return comments.mapNotNull { c ->
+        val range = index.range(c.anchor) ?: return@mapNotNull null
+        val block = blocks.indexOfFirst { b -> b.texts.any { it.toRenderedRange(range.first, range.last + 1) != null } }
+        if (block < 0) null else Located(c, range, block)
+    }.sortedWith(compareBy({ it.comment.anchor.line }, { it.comment.anchor.startColumn }, { it.comment.timestamp }))
+}
+
+private fun highlights(text: RenderedText, located: List<Located>): List<Highlight> =
+    located.mapNotNull { l ->
+        text.toRenderedRange(l.source.first, l.source.last + 1)?.let { Highlight(it, listOf(l.comment.id)) }
+    }
 
 @Composable
-private fun SelectionPanel(anchor: Anchor?, tooLong: Boolean, onComment: () -> Unit) {
+private fun SelectionBar(anchor: Anchor?, tooLong: Boolean, onComment: () -> Unit) {
     Surface(tonalElevation = 3.dp, shadowElevation = 6.dp) {
-        Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        Row(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             when {
                 tooLong -> Text(stringResource(R.string.msg_m2), style = MaterialTheme.typography.bodyMedium)
                 anchor != null -> {
-                    Text(
-                        if (anchor.line == anchor.endLine) {
-                            stringResource(R.string.spike_anchor_one_line, anchor.line, anchor.startColumn, anchor.endColumn)
-                        } else {
-                            stringResource(R.string.spike_anchor_lines, anchor.line, anchor.endLine, anchor.startColumn, anchor.endColumn)
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    Text(
-                        anchor.selectedText.replace("\n", "⏎\n"),
-                        fontFamily = FontFamily.Monospace,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Text(lineLabel(anchor), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                     Button(onClick = onComment) { Text(stringResource(R.string.action_comment)) }
                 }
             }
@@ -209,19 +313,97 @@ private fun SelectionPanel(anchor: Anchor?, tooLong: Boolean, onComment: () -> U
 }
 
 @Composable
-private fun CommentDialog(quote: String, onCancel: () -> Unit, onSave: (String) -> Unit) {
-    var text by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = { Text(stringResource(R.string.action_comment)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(quote, maxLines = 3, overflow = TextOverflow.Ellipsis, fontStyle = FontStyle.Italic)
-                OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(stringResource(R.string.comment_hint)) })
+private fun lineLabel(anchor: Anchor): String =
+    if (anchor.line == anchor.endLine) stringResource(R.string.anchor_line, anchor.line)
+    else stringResource(R.string.anchor_lines, anchor.line, anchor.endLine)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CommentEditor(quote: String, initial: String, onCancel: () -> Unit, onSave: (String) -> Unit) {
+    var text by remember { mutableStateOf(initial) }
+    val focus = remember { FocusRequester() }
+    ModalBottomSheet(onDismissRequest = onCancel, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(quote.replace('\n', ' '), maxLines = 3, overflow = TextOverflow.Ellipsis, fontStyle = FontStyle.Italic,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = { Text(stringResource(R.string.comment_hint)) },
+                minLines = 3,
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
+                Spacer(Modifier.width(8.dp))
+                // FR-14, FR-19: nothing is saved while the text is empty.
+                Button(onClick = { onSave(text.trim()) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.action_save)) }
             }
-        },
-        confirmButton = { TextButton(onClick = { onSave(text.trim()) }, enabled = text.isNotBlank()) { Text(stringResource(R.string.action_save)) } },
-        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } },
+            Spacer(Modifier.navigationBarsPadding())
+        }
+    }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CommentList(
+    comments: List<Located>,
+    showDeleteAll: Boolean,
+    onDismiss: () -> Unit,
+    onJump: (Located) -> Unit,
+    onEdit: (Comment) -> Unit,
+    onDelete: (Comment) -> Unit,
+    onDeleteAll: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        if (comments.isEmpty()) {
+            Text(
+                stringResource(R.string.list_empty),
+                modifier = Modifier.padding(24.dp).navigationBarsPadding(),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            return@ModalBottomSheet
+        }
+        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+            if (showDeleteAll) {
+                item {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = onDeleteAll) { Text(stringResource(R.string.action_delete_all)) }
+                    }
+                }
+            }
+            items(comments, key = { it.comment.id }) { l ->
+                val c = l.comment
+                Column(Modifier.fillMaxWidth().clickable { onJump(l) }.padding(start = 24.dp, end = 8.dp, top = 12.dp)) {
+                    Text(lineLabel(c.anchor), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        c.anchor.selectedText.replace('\n', ' ').take(80),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontStyle = FontStyle.Italic,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(c.text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { onEdit(c) }) { Text(stringResource(R.string.action_edit)) }
+                        TextButton(onClick = { onDelete(c) }) { Text(stringResource(R.string.action_delete)) }
+                    }
+                }
+                HorizontalDivider()
+            }
+            item { Spacer(Modifier.navigationBarsPadding()) }
+        }
+    }
+}
+
+@Composable
+private fun ConfirmDialog(text: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        text = { Text(text) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -231,8 +413,10 @@ private fun CommentDialog(quote: String, onCancel: () -> Unit, onSave: (String) 
 private fun BlockView(
     block: Block,
     selectionFor: (Int) -> ActiveSelection?,
-    highlightsFor: (RenderedText) -> List<IntRange>,
+    highlightsFor: (RenderedText) -> List<Highlight>,
+    emphasized: String?,
     onSelectionChange: (text: Int, start: Int, end: Int) -> Unit,
+    onTapHighlight: (List<String>) -> Unit,
     onComment: () -> Unit,
 ) {
     val c = block.container
@@ -253,51 +437,43 @@ private fun BlockView(
             }
         }
         Box(Modifier.weight(1f)) {
-            BlockContent(block, selectionFor, highlightsFor, onSelectionChange, onComment)
-        }
-    }
-}
+            val typography = MaterialTheme.typography
 
-@Composable
-private fun BlockContent(
-    block: Block,
-    selectionFor: (Int) -> ActiveSelection?,
-    highlightsFor: (RenderedText) -> List<IntRange>,
-    onSelectionChange: (Int, Int, Int) -> Unit,
-    onComment: () -> Unit,
-) {
-    val typography = MaterialTheme.typography
-    @Composable
-    fun field(index: Int, text: RenderedText, style: TextStyle, modifier: Modifier = Modifier) = SelectableText(
-        text = text,
-        style = style,
-        highlights = highlightsFor(text),
-        selection = selectionFor(index),
-        onSelectionChange = { s, e -> onSelectionChange(index, s, e) },
-        onComment = onComment,
-        modifier = modifier,
-    )
+            @Composable
+            fun field(index: Int, text: RenderedText, style: TextStyle) = SelectableText(
+                text = text,
+                style = style,
+                highlights = highlightsFor(text),
+                emphasized = emphasized,
+                selection = selectionFor(index),
+                onSelectionChange = { s, e -> onSelectionChange(index, s, e) },
+                onTapHighlight = onTapHighlight,
+                onComment = onComment,
+            )
 
-    when (block) {
-        is Block.Paragraph -> field(0, block.text, typography.bodyLarge)
-        is Block.Heading -> field(
-            0,
-            block.text,
-            when (block.level) {
-                1 -> typography.headlineMedium
-                2 -> typography.headlineSmall
-                3 -> typography.titleLarge
-                else -> typography.titleMedium
-            }.copy(fontWeight = FontWeight.SemiBold),
-        )
-        is Block.Code -> Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
-            Box(Modifier.horizontalScroll(rememberScrollState()).padding(12.dp)) {
-                field(0, block.text, typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
+            when (block) {
+                is Block.Paragraph -> field(0, block.text, typography.bodyLarge)
+                is Block.Heading -> field(
+                    0,
+                    block.text,
+                    when (block.level) {
+                        1 -> typography.headlineMedium
+                        2 -> typography.headlineSmall
+                        3 -> typography.titleLarge
+                        else -> typography.titleMedium
+                    }.copy(fontWeight = FontWeight.SemiBold),
+                )
+                is Block.Code -> Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
+                    // FR-08: wide code scrolls horizontally.
+                    Box(Modifier.horizontalScroll(rememberScrollState()).padding(12.dp)) {
+                        field(0, block.text, typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
+                    }
+                }
+                is Block.ThematicBreak -> HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                is Block.Table -> TableView(block) { index, text, header ->
+                    field(index, text, typography.bodyMedium.copy(fontWeight = if (header) FontWeight.SemiBold else null))
+                }
             }
-        }
-        is Block.ThematicBreak -> HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        is Block.Table -> TableView(block) { index, text, header ->
-            field(index, text, typography.bodyMedium.copy(fontWeight = if (header) FontWeight.SemiBold else null))
         }
     }
 }
@@ -305,14 +481,16 @@ private fun BlockContent(
 @Composable
 private fun TableView(table: Block.Table, cell: @Composable (index: Int, text: RenderedText, header: Boolean) -> Unit) {
     val columns = table.header.size
+    val rows = listOf(table.header) + table.rows
     val widths = (0 until columns).map { col ->
-        val longest = (listOf(table.header) + table.rows).maxOf { row -> row.getOrNull(col)?.text?.length ?: 0 }
+        val longest = rows.maxOf { row -> row.getOrNull(col)?.text?.length ?: 0 }
         (longest * 9 + 24).coerceIn(72, 260).dp
     }
     val border = MaterialTheme.colorScheme.outlineVariant
+    // FR-08: wide tables scroll horizontally.
     Column(Modifier.horizontalScroll(rememberScrollState())) {
         var index = 0
-        (listOf(table.header) + table.rows).forEachIndexed { r, row ->
+        rows.forEachIndexed { r, row ->
             Row {
                 for (col in 0 until columns) {
                     val text = row.getOrNull(col)
@@ -328,37 +506,48 @@ private fun TableView(table: Block.Table, cell: @Composable (index: Int, text: R
 }
 
 /**
- * Selection approach under test in the spike (docs/v0.1_spec.md §6, candidate 2): a read-only
- * text field per selectable text, which exposes the exact selected range. Styles come in through
- * a visual transformation with identity offsets, so the range is the rendered range.
+ * One read-only text field per selectable text (decisions.md 2026-11-18 — Selection approach):
+ * it exposes the exact selected range. Styles come in through a visual transformation with
+ * identity offsets, so the range is the rendered range.
  */
 @Composable
 private fun SelectableText(
     text: RenderedText,
     style: TextStyle,
-    highlights: List<IntRange>,
+    highlights: List<Highlight>,
+    emphasized: String?,
     selection: ActiveSelection?,
     onSelectionChange: (Int, Int) -> Unit,
+    onTapHighlight: (List<String>) -> Unit,
     onComment: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val highlight = if (isSystemInDarkTheme()) HighlightDark else HighlightLight
-    val annotated = remember(text, highlights, colors) { annotate(text, highlights, colors.primary, colors.surfaceVariant, highlight) }
+    val dark = isSystemInDarkTheme()
+    val annotated = remember(text, highlights, emphasized, colors, dark) {
+        annotate(text, highlights, emphasized, colors.primary, colors.surfaceVariant, dark)
+    }
     val transformation = remember(annotated) { VisualTransformation { TransformedText(annotated, OffsetMapping.Identity) } }
-    val range = if (selection != null) androidx.compose.ui.text.TextRange(selection.start, selection.end) else androidx.compose.ui.text.TextRange.Zero
+    val range = if (selection != null) TextRange(selection.start, selection.end) else TextRange.Zero
     val label = stringResource(R.string.action_comment)
 
     BasicTextField(
         value = TextFieldValue(text.text, range),
         onValueChange = { v ->
-            if (v.selection != range) onSelectionChange(v.selection.min, v.selection.max)
+            if (v.selection == range) return@BasicTextField
+            onSelectionChange(v.selection.min, v.selection.max)
+            if (v.selection.collapsed) {
+                // FR-15: a tap inside a highlighted passage shows its comments.
+                val at = v.selection.start
+                val hit = highlights.filter { at >= it.range.first && at <= it.range.last + 1 }.flatMap { it.ids }
+                if (hit.isNotEmpty()) onTapHighlight(hit)
+            }
         },
         readOnly = true,
         textStyle = style.copy(color = colors.onBackground),
         visualTransformation = transformation,
         cursorBrush = SolidColor(Color.Transparent),
-        modifier = modifier.appendTextContextMenuComponents {
+        modifier = Modifier.appendTextContextMenuComponents {
+            // FR-12: "Comment" in the selection menu.
             if (selection != null) {
                 separator()
                 item(CommentMenuKey, label) {
@@ -373,10 +562,11 @@ private fun SelectableText(
 
 private fun annotate(
     text: RenderedText,
-    highlights: List<IntRange>,
+    highlights: List<Highlight>,
+    emphasized: String?,
     link: Color,
     codeBackground: Color,
-    highlight: Color,
+    dark: Boolean,
 ): AnnotatedString = buildAnnotatedString {
     append(text.text)
     for (s in text.styles) {
@@ -390,5 +580,13 @@ private fun annotate(
         }
         addStyle(span, s.start, s.end)
     }
-    for (h in highlights) addStyle(SpanStyle(background = highlight), h.first, h.last + 1)
+    for (h in highlights) {
+        val strong = emphasized != null && emphasized in h.ids
+        val color = when {
+            strong -> HighlightEmphasis
+            dark -> HighlightDark
+            else -> HighlightLight
+        }
+        addStyle(SpanStyle(background = color), h.range.first, h.range.last + 1)
+    }
 }

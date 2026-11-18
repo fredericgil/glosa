@@ -16,7 +16,8 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.kotlinx.serialization.json)
+    // api: ReviewFile and Comment expose JsonElement for fields other tools add.
+    api(libs.kotlinx.serialization.json)
     testImplementation(libs.kotlin.test.junit)
 }
 

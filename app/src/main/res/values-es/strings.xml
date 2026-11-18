@@ -1,24 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_empty">Abre un archivo Markdown para empezar a revisar.</string>
+    <string name="home_empty">Abre un archivo Markdown para empezar.</string>
+    <string name="loading">Abriendo…</string>
     <string name="action_open">Abrir archivo</string>
-    <string name="action_open_sample">Abrir ejemplo (prototipo)</string>
-    <string name="action_open_perf">Abrir ejemplo de 40 KB (prototipo)</string>
     <string name="action_back">Volver</string>
     <string name="action_comment">Comentar</string>
     <string name="action_save">Guardar</string>
     <string name="action_cancel">Cancelar</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_delete">Borrar</string>
+    <string name="action_delete_all">Borrar todos los comentarios</string>
+    <string name="action_delete_all_short">Borrar todos</string>
+    <string name="action_remove">Quitar</string>
+    <string name="action_export">Exportar</string>
+    <string name="action_copy">Copiar</string>
+    <string name="action_share">Compartir</string>
     <string name="comment_hint">Tu comentario</string>
+    <string name="list_empty">Aún no hay comentarios. Selecciona texto para añadir uno.</string>
+    <string name="anchor_line">Línea %1$d</string>
+    <string name="anchor_lines">Líneas %1$d–%2$d</string>
+    <string name="export_title">Exportar comentarios</string>
+    <string name="copied">Copiado</string>
     <plurals name="comment_count">
         <item quantity="one">%d comentario</item>
         <item quantity="many">%d comentarios</item>
         <item quantity="other">%d comentarios</item>
     </plurals>
-    <string name="spike_rendered_in">mostrado en %1$d ms</string>
-    <string name="spike_anchor_one_line">Línea %1$d · columnas %2$d–%3$d</string>
-    <string name="spike_anchor_lines">Líneas %1$d–%2$d · columnas %3$d–%4$d</string>
+    <plurals name="export_body">
+        <item quantity="one">Copia o comparte %d comentario como texto, con su número de línea y su cita.</item>
+        <item quantity="many">Copia o comparte %d comentarios como texto, con sus números de línea y sus citas.</item>
+        <item quantity="other">Copia o comparte %d comentarios como texto, con sus números de línea y sus citas.</item>
+    </plurals>
+    <string name="dialog_d1">¿Borrar este comentario?</string>
+    <plurals name="dialog_d2">
+        <item quantity="one">¿Borrar el comentario de este documento?</item>
+        <item quantity="many">¿Borrar los %d comentarios de este documento?</item>
+        <item quantity="other">¿Borrar los %d comentarios de este documento?</item>
+    </plurals>
+    <plurals name="dialog_d3">
+        <item quantity="one">¿Quitar este documento y su %d comentario de la app? El fichero original no se toca.</item>
+        <item quantity="many">¿Quitar este documento y sus %d comentarios de la app? El fichero original no se toca.</item>
+        <item quantity="other">¿Quitar este documento y sus %d comentarios de la app? El fichero original no se toca.</item>
+    </plurals>
     <string name="msg_m1">En esta versión un comentario solo puede abarcar un bloque. Selecciona texto dentro de un único párrafo, elemento o celda.</string>
     <string name="msg_m2">La selección es demasiado larga para un comentario (máx. 4096 caracteres).</string>
     <string name="msg_m3">No se puede abrir este fichero: no es texto UTF-8 o supera 1 MB.</string>
     <string name="msg_m4">Comparte el fichero, no su texto.</string>
+    <string name="msg_m5">Los comentarios de este documento se guardaron con una versión más nueva de Glosa y no se pueden abrir aquí.</string>
 </resources>

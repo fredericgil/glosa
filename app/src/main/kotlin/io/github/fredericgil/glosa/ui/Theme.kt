@@ -25,3 +25,6 @@ fun GlosaTheme(content: @Composable () -> Unit) {
 /** Background of commented passages. */
 val HighlightLight = Color(0x66E8B04B)
 val HighlightDark = Color(0x55E8B04B)
+
+/** A passage just jumped to from the comment list (FR-18). */
+val HighlightEmphasis = Color(0xCCE8B04B)

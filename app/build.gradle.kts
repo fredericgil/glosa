@@ -42,9 +42,6 @@ android {
     }
 
     androidResources { localeFilters += listOf("en", "es") }
-
-    // Spike: the anchor and 40 KB fixtures are bundled so they can be opened without a file picker.
-    sourceSets.getByName("main").assets.directories.add(rootProject.file("docs/fixtures").path)
 }
 
 dependencies {

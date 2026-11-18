@@ -1,24 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Glosa</string>
-    <string name="home_empty">Open a Markdown file to start reviewing.</string>
+    <string name="home_empty">Open a Markdown file to start.</string>
+    <string name="loading">Opening…</string>
     <string name="action_open">Open file</string>
-    <string name="action_open_sample">Open sample (spike)</string>
-    <string name="action_open_perf">Open 40 KB sample (spike)</string>
     <string name="action_back">Back</string>
     <string name="action_comment">Comment</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_delete_all">Delete all comments</string>
+    <string name="action_delete_all_short">Delete all</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_export">Export</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_share">Share</string>
     <string name="comment_hint">Your comment</string>
+    <string name="list_empty">No comments yet. Select text to add one.</string>
+    <string name="anchor_line">Line %1$d</string>
+    <string name="anchor_lines">Lines %1$d–%2$d</string>
+    <string name="export_title">Export comments</string>
+    <string name="copied">Copied</string>
     <plurals name="comment_count">
         <item quantity="one">%d comment</item>
         <item quantity="other">%d comments</item>
     </plurals>
-    <string name="spike_rendered_in">shown in %1$d ms</string>
-    <string name="spike_anchor_one_line">Line %1$d · columns %2$d–%3$d</string>
-    <string name="spike_anchor_lines">Lines %1$d–%2$d · columns %3$d–%4$d</string>
+    <plurals name="export_body">
+        <item quantity="one">Copy or share %d comment as text, with its line number and quote.</item>
+        <item quantity="other">Copy or share %d comments as text, with their line numbers and quotes.</item>
+    </plurals>
+    <string name="dialog_d1">Delete this comment?</string>
+    <plurals name="dialog_d2">
+        <item quantity="one">Delete the comment on this document?</item>
+        <item quantity="other">Delete all %d comments on this document?</item>
+    </plurals>
+    <plurals name="dialog_d3">
+        <item quantity="one">Remove this document and its %d comment from the app? The original file is not touched.</item>
+        <item quantity="other">Remove this document and its %d comments from the app? The original file is not touched.</item>
+    </plurals>
     <string name="msg_m1">In this version a comment can cover one block only. Select text within a single paragraph, item or cell.</string>
     <string name="msg_m2">This selection is too long for a comment (max. 4096 characters).</string>
     <string name="msg_m3">This file can\'t be opened: it isn\'t UTF-8 text or it is larger than 1 MB.</string>
     <string name="msg_m4">Share the file itself, not its text.</string>
+    <string name="msg_m5">The comments on this document were saved by a newer version of Glosa and can\'t be opened here.</string>
 </resources>
