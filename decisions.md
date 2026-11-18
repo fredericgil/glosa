@@ -171,7 +171,7 @@ Entry format:
   - **Remove a document** from recents, with its copy and comments, as a Should (FR-27, dialog D3).
   - **Date over scope:** if v0.1 slips, 2026-11-25 holds; Could and Should items go first, then table-cell comments become Should (Brief §8).
   - **Shared text without a file:** message M4, nothing stored (FR-24).
-  - **Signing:** v0.1 is debug-signed on the PC with the keystore in `~/.android/`; the PO creates and keeps the release key before the first public release (spec §6).
+  - **Signing:** v0.1 is debug-signed on the PC with the keystore in `~/.config/.android/`, outside the repo; the PO creates and keeps the release key before the first public release (spec §6).
 - **Context:** spec-reviewer (2026-11-18) left eight questions that change behaviour or scope. The producer sent them with a default each; the PO answered "Ok a todo" (2026-11-18). The same message carried the plan "with your answers I close the baseline, commit, create the Gradle project and start the selection spike"; the producer read "Ok a todo" as approval of that plan too, including baseline of both documents.
 - **Alternatives discarded:** listed per question in the message to the PO: a ready-made renderer first; backup on; expanding the quote to whole inline elements; an in-app counter for SC2; scope holding over the date.
 - **Consequences:** the "pending" boxes are removed; the Brief and `docs/v0.1_spec.md` reach baseline 2026-11-18.
@@ -185,3 +185,19 @@ Entry format:
 - **Context:** Brief PD4. "Glosa" is a note written in the margin to explain a text, in Spanish, and "gloss" is the same idea in English. The producer proposed it with Postil, Acota and Margen as alternatives; a web search found no app with those names (not exhaustive). The PO accepted with "Ok a todo" (2026-11-18).
 - **Alternatives discarded:** Postil, Acota, Margen — less clear to an English reader or closer to existing words in other products; keeping `md_editor` — the app does not edit.
 - **Consequences:** the applicationId cannot change once the app is on F-Droid. App strings, fastlane metadata, MRSF `x_app` and the export header use "Glosa". Renaming the folder is optional and would need the `md_editor` shell function and Remote Control session renamed too.
+
+---
+
+### 2026-11-18 — Selection approach: one read-only text field per block (spike result)
+
+- **Status:** active
+- **Decision:** text selection uses candidate 2 of `docs/v0.1_spec.md` §6: one read-only Compose `BasicTextField` per paragraph, heading, code block and table cell. The field exposes the exact selected range. Inline styles come in through a visual transformation with identity offsets, so the selected range is the rendered range, and the position map of `:core:markdown` turns it into the source range. "Comment" is added to the system selection menu (`appendTextContextMenuComponents`). Candidates 1 and 3 were not built.
+- **Context:** decisions.md 2026-11-18 — Selection approach decided in a spike. Results on 2026-11-18, on an Android 16 emulator (API 36, 1080×2400), with the release build:
+  - E1–E7 reproduced exactly by touch selection: line, end line, columns and `selected_text` all match §3.2, table cell (E6) and code block (E7) included;
+  - selection handles, magnifier and menu (Copy, Select all, Comment) work; the keyboard never opens;
+  - NFR-08: the 40 KB fixture (`docs/fixtures/perf_40k.md`) is shown in 61–94 ms (3 runs; limit 2 s);
+  - the same E1–E7 run as JVM tests from the rendered side (`:core:markdown`) and the source side (`:core:anchoring`).
+  
+  Still to confirm on the PO's phone: E1–E7 by touch and NFR-08, with the spike APK.
+- **Alternatives discarded:** `SelectionContainer` + `SelectionState` — gives the selected text, not its offsets, so it would need a search that fails on repeated words; `TextView` in `AndroidView` — exact too, but tables, theming and font scale would have to be rebuilt outside Compose. Not needed once candidate 2 met every exit criterion.
+- **Consequences:** a selection cannot extend past one block, because each block is its own field. FR-25's condition therefore never happens, and FR-16 (Could) cannot be built on this approach; both go to the PO as a gap. Commonmark gives source positions in table cells, so risk R3 is retired.
