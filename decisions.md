@@ -200,7 +200,17 @@ Entry format:
   
   Confirmed on the PO's phone the same day, with the spike APK (PO: "1. Funciona. 2. Funciona. 3. 77ms 4. Aparece"):
   - touch selection and the anchor panel work on the sample;
-  - NFR-08: the 40 KB fixture is shown in 77 ms (phone model not yet recorded);
+  - NFR-08: the 40 KB fixture is shown in 77 ms on the PO's phone;
   - Glosa appears in "Open with" for a `.md` received in the Claude app, which settles US-01's MIME doubt (T🟡).
 - **Alternatives discarded:** `SelectionContainer` + `SelectionState` — gives the selected text, not its offsets, so it would need a search that fails on repeated words; `TextView` in `AndroidView` — exact too, but tables, theming and font scale would have to be rebuilt outside Compose. Not needed once candidate 2 met every exit criterion.
 - **Consequences:** a selection cannot extend past one block, because each block is its own field. FR-25's condition therefore never happens, and FR-16 (Could) cannot be built on this approach; both go to the PO as a gap. Commonmark gives source positions in table cells, so risk R3 is retired.
+
+---
+
+### 2026-11-18 — Gap detected: a selection cannot span blocks
+
+- **Status:** active
+- **Decision:** classification (b) defer. FR-16 (commenting across blocks, Could) moves to Won't for v0.1. FR-25 now says the selection stays within one block, and message M1 is removed, since it can no longer appear. Spec updated: US-05, FR-16, FR-25, MoSCoW line, Won't table, messages.
+- **Context:** with one read-only text field per block (decisions.md 2026-11-18 — Selection approach), a selection handle stops at the block's edge. The producer proposed the change with "accept" as default; the PO answered "Se selecciona un solo bloque" (2026-11-18), read by the producer as acceptance and stated as such in the reply.
+- **Alternatives discarded:** keeping FR-16 as Could — it needs a different selection approach (one field per document or the app's own selection), which the spike showed is not needed for the review loop.
+- **Consequences:** a passage that runs over two paragraphs takes two comments. Reconsider in a later version if that proves limiting.
