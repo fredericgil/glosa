@@ -1,0 +1,3 @@
+# NFR-01: the only permissions a release APK may declare, one per line.
+# androidx.core declares this signature permission for the app's own dynamic receivers.
+io.github.fredericgil.glosa.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

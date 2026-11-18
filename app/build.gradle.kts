@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.licensee)
 }
 
 android {
@@ -44,6 +45,14 @@ android {
     androidResources { localeFilters += listOf("en", "es") }
 }
 
+// NFR-02: every dependency, transitive ones included, must have a FOSS licence on this list.
+// The check runs with `./gradlew check` (task licenseeRelease and friends) and fails the build otherwise.
+licensee {
+    allow("Apache-2.0")
+    allow("MIT")
+    allow("BSD-2-Clause")
+}
+
 dependencies {
     implementation(project(":core:markdown"))
     implementation(project(":core:anchoring"))
@@ -60,4 +69,10 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.kotlin.test.junit)
+}
+
+// NFR-05: no baseline profiles in the APK. Libraries ship them; F-Droid lists them as a
+// reproducibility pitfall (docs/research/technical_2026-11-18.md).
+tasks.configureEach {
+    if (name.contains("ArtProfile")) enabled = false
 }
