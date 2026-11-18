@@ -76,11 +76,12 @@ An Android app that renders a Markdown file, lets the PO select text and comment
 - Comment list: view, edit, delete, jump to the passage.
 - Comments saved per document version in app storage, as JSON in the MRSF v1.0 format (decisions.md 2026-11-18).
 - Export for Claude by copy or share: file name, document fingerprint, source line numbers, exact quote, comment.
+- Export as a file: an annotated copy of the document with the comments inline, shared or saved (decisions.md 2026-11-18 — Export an annotated copy as a file).
 - Light/dark theme following the system. UI in Spanish and English.
 - Spec-level Should items: recent documents, "Delete all comments", removing a document (`docs/v0.1_spec.md`).
 - **Repository deliverables** (PO request, 2026-11-17): README, LICENSE, CHANGELOG, Gradle version catalog, fastlane metadata in es/en.
 
-**Later versions (from the PO's initial request, after v0.1):** mark as resolved; highlight colours; re-anchoring when the file changed, with orphan comments; in-app text size (the system font scale applies from v0.1); export to a file.
+**Later versions (from the PO's initial request, after v0.1):** mark as resolved; highlight colours; re-anchoring when the file changed, with orphan comments; in-app text size (the system font scale applies from v0.1). Export to a file moved into v0.1 on 2026-11-18.
 
 **Out (see `BACKLOG.md`):** sidecar file next to the `.md`; sync, collaboration, editing, accounts, any network; a Claude Code skill that applies the comments.
 

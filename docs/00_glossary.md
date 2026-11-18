@@ -88,3 +88,11 @@ Introduced in: 01_project_brief.md.
 **Spike** — A short, throwaway prototype that answers a technical question before feature code is written. In v0.1, it chooses the selection approach.
 Related to: Position map.
 Introduced in: 01_project_brief.md.
+
+**Annotated copy** — A new `.md` file Glosa exports with the document's text and each comment inserted next to its passage in CriticMarkup. Line numbers match the original. Never replaces the original file.
+Related to: Export, CriticMarkup, Document copy.
+Introduced in: v0.1 spec (§3.5), 2026-11-18.
+
+**CriticMarkup** — A plain-text convention for review marks in Markdown; Glosa uses `{==highlighted text==}` followed by `{>>comment<<}`.
+Related to: Annotated copy.
+Introduced in: v0.1 spec (§3.5), 2026-11-18.

@@ -214,3 +214,13 @@ Entry format:
 - **Context:** with one read-only text field per block (decisions.md 2026-11-18 — Selection approach), a selection handle stops at the block's edge. The producer proposed the change with "accept" as default; the PO answered "Se selecciona un solo bloque" (2026-11-18), read by the producer as acceptance and stated as such in the reply.
 - **Alternatives discarded:** keeping FR-16 as Could — it needs a different selection approach (one field per document or the app's own selection), which the spike showed is not needed for the review loop.
 - **Consequences:** a passage that runs over two paragraphs takes two comments. Reconsider in a later version if that proves limiting.
+
+---
+
+### 2026-11-18 — Export an annotated copy as a file (in v0.1)
+
+- **Status:** active
+- **Decision:** v0.1 adds two Should export actions: **Share file** (Android share sheet, through a `FileProvider`) and **Save file** (system "create document" dialog). Both produce an annotated copy, `<name>.review.md`: the document text with each comment in CriticMarkup next to its passage, line numbers unchanged (`docs/v0.1_spec.md` §3.5, FR-29, FR-30). Copy and Share of the text export stay as they are. NFR-03 is reworded so that the only output stream to shared storage is a new file the PO creates.
+- **Context:** after the first real round the PO asked to export the file with the comments. The producer researched it (`docs/research/export_file_2026-11-18.md`): a `.md` attached in the Remote Control chat from the PO's phone reaches the session intact (tested 2026-11-18), and no new permission is needed. The producer proposed annotated copy + share + save, in v0.1; the PO answered "Ok" (2026-11-18).
+- **Alternatives discarded:** the MRSF sidecar as the exported file — it serves other MRSF tools, not the PO's reading (kept in the backlog); the text export saved as a file — no gain over pasting; waiting for v0.2 — small change, no new permission, and the PO wants it now.
+- **Consequences:** "Export to a file" leaves the Won't table and the Brief's later versions. Both actions are Should, so they are the first to go if the date is at risk. Whether the Claude app accepts a shared file from Glosa (as opposed to its own attach button) is checked on the PO's phone; Save file + attach is the fallback.
