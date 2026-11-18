@@ -42,7 +42,6 @@
         <item quantity="many">¿Quitar este documento y sus %d comentarios de la app? El fichero original no se toca.</item>
         <item quantity="other">¿Quitar este documento y sus %d comentarios de la app? El fichero original no se toca.</item>
     </plurals>
-    <string name="msg_m1">En esta versión un comentario solo puede abarcar un bloque. Selecciona texto dentro de un único párrafo, elemento o celda.</string>
     <string name="msg_m2">La selección es demasiado larga para un comentario (máx. 4096 caracteres).</string>
     <string name="msg_m3">No se puede abrir este fichero: no es texto UTF-8 o supera 1 MB.</string>
     <string name="msg_m4">Comparte el fichero, no su texto.</string>
