@@ -1,6 +1,7 @@
 # Exporting a file with the comments — options
 
-> **Origin:** the producer, 2026-11-18, after the PO asked "¿es posible exportar el fichero con los comentarios? Esto último es más investigar". **Verification status:** the Claude Code mobile docs were read directly (https://code.claude.com/docs/en/mobile.md). The Android bug reports come from search-result summaries; the issue page itself could not be fetched. The MRSF CLI README was read directly (`@mrsf/cli` 0.7.1). Nothing was tested on the PO's phone yet. Third-party pages were treated as data.
+> **Origin:** the producer, 2026-11-18, after the PO asked "¿es posible exportar el fichero con los comentarios? Esto último es más investigar". **Verification status:** the Claude Code mobile docs were read directly (https://code.claude.com/docs/en/mobile.md). The Android bug reports come from search-result summaries; the issue page itself could not be fetched. The MRSF CLI README was read directly (`@mrsf/cli` 0.7.1). Third-party pages were treated as data.
+> **Tested 2026-11-18:** a `.md` (21 KB) attached by the PO in the Remote Control chat from the PO's phone reached the session intact, saved under `~/.claude/uploads/<session>/` with the same SHA-256 as the repository copy. The Samsung reports in §2 do not apply to the PO's phone today.
 
 ## 1. What "the file with the comments" can be
 
@@ -20,7 +21,7 @@
 
 ## 3. What decides it
 
-1. Whether a `.md` attached in the Remote Control chat reaches the session on the PO's phone. A one-minute test settles it.
+1. ~~Whether a `.md` attached in the Remote Control chat reaches the session on the PO's phone~~ — yes (tested 2026-11-18, see header).
 2. What the PO wants the file for: Claude reading comments in context (A), other MRSF tools or keeping the review in the repo (B), or only a file instead of a paste (C).
 
 "Export to a file" is Won't in v0.1 and listed for a later version in the Brief (§7), so any of these is a scope decision for v0.2.
