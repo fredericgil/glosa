@@ -1,4 +1,8 @@
 [versions]
+# Android API levels (NFR-04): targetSdk is the highest level AGP 9.5.1 supports; compileSdk 37 is required by Compose 1.12 and core-ktx 1.19.
+minSdk = "26"
+compileSdk = "37"
+targetSdk = "37"
 agp = "9.5.1"
 kotlin = "2.4.21"
 composeBom = "2026.09.00"
