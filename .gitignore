@@ -1,0 +1,12 @@
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+
+node_modules/
+.DS_Store
+
+# Claude Code personal settings
+.claude/settings.local.json
