@@ -1,0 +1,1 @@
+First version: open a Markdown file, select passages, comment, and export the comments for review.

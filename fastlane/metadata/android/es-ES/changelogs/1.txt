@@ -1,0 +1,1 @@
+Primera versión: abre un archivo Markdown, selecciona pasajes, coméntalos y exporta los comentarios para la revisión.

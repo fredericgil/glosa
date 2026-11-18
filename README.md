@@ -1,6 +1,28 @@
 # Glosa
 
-An Android app to read Markdown files and annotate them with comments, without ever modifying the original. In development — specification phase.
+An Android app to read Markdown files and comment on passages, without ever modifying the original. Comments are exported as plain text with source line numbers and exact quotes, so the author (a person or an AI assistant) can find every passage. In development: v0.1 targets 2026-11-25.
+
+- No network permission, no accounts, no ads, no telemetry.
+- Comments stay on the device, stored in the open [MRSF](https://sidemark.org) format.
+- Kotlin + Jetpack Compose, minSdk 26. Built for [F-Droid](https://f-droid.org).
+
+## Documentation
+
+| Document | Description |
+|---|---|
+| [Project Brief](docs/01_project_brief.md) | Problem, scope, goals and success criteria |
+| [v0.1 spec](docs/v0.1_spec.md) | User stories, requirements, anchor rules, export format |
+| [Decisions](decisions.md) | Every product and design decision with its reason |
+| [Glossary](docs/00_glossary.md) | Domain terms |
+
+## Build
+
+Requires JDK 17 or later and the Android SDK (platform 37).
+
+```
+./gradlew :app:assembleDebug   # debug APK
+./gradlew test                 # unit tests (anchoring, MRSF JSON, Markdown model)
+```
 
 ## License
 

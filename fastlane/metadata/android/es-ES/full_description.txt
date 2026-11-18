@@ -1,0 +1,16 @@
+Glosa abre un archivo Markdown, lo muestra formateado y te deja seleccionar cualquier pasaje y añadirle un comentario. El archivo nunca se modifica.
+
+Al terminar, Glosa exporta tus comentarios como texto: el nombre del archivo, una huella de la versión exacta que leíste, los números de línea del original, el pasaje citado y tu comentario. Pégalo en un chat con un asistente de IA o con un compañero y encontrarán cada pasaje sin preguntar.
+
+<b>Funciones</b>
+<ul>
+<li>Abre archivos .md desde el selector de archivos o desde "Abrir con" y "Compartir" en otras apps</li>
+<li>Muestra CommonMark y GitHub Flavored Markdown: tablas, listas de tareas, bloques de código</li>
+<li>Comentarios sobre selecciones exactas de texto, con una lista para editarlos, borrarlos e ir a cada uno</li>
+<li>Comentarios guardados por versión del documento, en el formato abierto MRSF</li>
+<li>Exportación por copiar o compartir</li>
+<li>Tema claro y oscuro, español e inglés</li>
+</ul>
+
+<b>Privacidad</b>
+Glosa no tiene permiso de red, ni cuentas, ni anuncios, ni telemetría. Los documentos y comentarios se quedan en el dispositivo, y la copia de seguridad de Android está desactivada para ellos. Nada sale de la app salvo que lo exportes.
