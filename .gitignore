@@ -15,3 +15,15 @@ node_modules/
 *.jks
 *.keystore
 keystore.properties
+
+# Android / Gradle
+.gradle/
+build/
+.kotlin/
+local.properties
+*.iml
+.idea/
+captures/
+.cxx/
+*.apk
+*.aab

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Glosa</string>
+    <string name="home_empty">Open a Markdown file to start reviewing.</string>
+</resources>

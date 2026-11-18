@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+}
+
+dependencies {
+    implementation(libs.bundles.commonmark)
+    testImplementation(libs.kotlin.test.junit)
+}
+
+tasks.test {
+    // Shared anchor fixtures live in docs/fixtures (docs/v0.1_spec.md §3.2).
+    systemProperty("glosa.fixtures", rootProject.file("docs/fixtures").absolutePath)
+}
