@@ -83,7 +83,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         load {
             val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                 if (c.moveToFirst()) c.getString(0) else null
-            } ?: uri.lastPathSegment?.substringAfterLast('/') ?: "document.md"
+            } ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { '.' in it } ?: "document.md"
             val bytes = resolver.openInputStream(uri)?.use(::readCapped) ?: return@load Screen.Error(R.string.msg_m3)
             when (val r = DocumentText.decode(bytes)) {
                 DocumentText.Result.Rejected -> Screen.Error(R.string.msg_m3)
