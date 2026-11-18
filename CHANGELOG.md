@@ -4,6 +4,10 @@ All notable changes to Glosa are listed here. The format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [0.1.0] — 2026-11-18
+
+First version, installed on the PO's phone by sideloading (signed with a development key; not yet on F-Droid). Verification: `docs/verification/v0.1_verification.md`.
+
 ### Added
 - Open a Markdown file from the file picker, "Open with" or share; a private copy is kept, the original is never written.
 - Rendering of CommonMark with GitHub tables, task lists, strikethrough, autolinks, code blocks and front matter.

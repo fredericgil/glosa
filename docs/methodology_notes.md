@@ -30,3 +30,24 @@ Learnings that prove useful in both projects are candidates to be ported back to
 - **Worked:** kickoff to baseline in a day. The PO answered nine questions with "Ok a todo" from the phone. The spec-reviewer pass still paid off: it found 5 blockers that would have reached the code (missing anchor rules, wrong example offsets, unhandled shares).
 - **Didn't:** hand-computed example offsets were off by one; a research report's claim about MRSF (0-based lines) was wrong and only the primary source caught it.
 - **Change:** compute worked examples by script from a fixture file kept in the repo, and check any format rule a spec relies on against the primary text before review, not after.
+
+---
+
+## 2026-11-18 — v0.1 built, verified and in use the same day
+
+- **Tried:** spike first, with written exit criteria (decisions.md — Selection approach decided in a spike); an emulator on the PC so the producer could test every build before sending it; phone checks sent to the PO as short numbered steps; a requirement-by-requirement walk over every Must before calling v0.1 done.
+- **Worked:**
+  - The spike retired the main risk in hours, and the JVM tests for E1–E7 passed before any UI existed.
+  - Numbered phone checks came back as numbered answers ("1. Funciona. 2. Funciona. 3. 77ms 4. Aparece").
+  - The emulator caught a leftover menu and a 1 MiB check before the PO saw them.
+  - The Must walk found two defects the PO's happy-path tests could not show: M4 replaced at start, and table columns ignoring the font scale.
+  - A PO request in the middle (file export) went research → one numbered proposal → "Ok" → decision and spec → code within the session.
+- **Didn't:**
+  - After the research message the PO looked for the feature in the app ("¿cómo se exporta? En el último APK no se puede guardar"): the message did not say clearly that nothing was built yet.
+  - An answer had to be interpreted ("Se selecciona un solo bloque"); stating the reading in the reply worked, but it was a guess.
+  - The PO's first file test attached the original instead of the export; the two routes look alike from the chat.
+  - Killing the emulator abruptly once lost its installed app.
+- **Change:**
+  - Research replies start with "no está programado; esto es lo que propongo".
+  - Run the Must walk before sending a release candidate, and keep `docs/verification/vX.Y_verification.md` as the release gate.
+  - Shut emulators down with a normal power-off.
