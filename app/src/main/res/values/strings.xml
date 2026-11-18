@@ -21,6 +21,11 @@
     <string name="anchor_line">Line %1$d</string>
     <string name="anchor_lines">Lines %1$d–%2$d</string>
     <string name="export_title">Export comments</string>
+    <string name="action_share_file">Share file</string>
+    <string name="action_save_file">Save file</string>
+    <string name="export_file_body">Or as a file: a copy of the document with each comment next to its passage. The original is not touched.</string>
+    <string name="saved">File saved</string>
+    <string name="save_failed">The file couldn\'t be saved</string>
     <string name="copied">Copied</string>
     <plurals name="comment_count">
         <item quantity="one">%d comment</item>

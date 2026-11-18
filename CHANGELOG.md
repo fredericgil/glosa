@@ -11,6 +11,8 @@ All notable changes to Glosa are listed here. The format follows [Keep a Changel
 - Comment list in source order: jump to a passage, edit, delete, delete all.
 - Recent documents, with Remove.
 - Export for review by copy or share: file name, fingerprint, line numbers, exact quote and comment.
+- Export as a file: an annotated copy of the document (`name.review.md`) with each comment next to its passage in CriticMarkup, shared or saved to a folder.
+- The comment field starts sentences with a capital letter.
 - Comments stored per document version in the open MRSF v1.0 format.
 - Light and dark theme, English and Spanish.
 - No network permission; Android backup and device transfer off; F-Droid metadata in English and Spanish.

@@ -20,6 +20,11 @@
     <string name="anchor_line">Línea %1$d</string>
     <string name="anchor_lines">Líneas %1$d–%2$d</string>
     <string name="export_title">Exportar comentarios</string>
+    <string name="action_share_file">Compartir fichero</string>
+    <string name="action_save_file">Guardar fichero</string>
+    <string name="export_file_body">O como fichero: una copia del documento con cada comentario junto a su pasaje. El original no se toca.</string>
+    <string name="saved">Fichero guardado</string>
+    <string name="save_failed">No se pudo guardar el fichero</string>
     <string name="copied">Copiado</string>
     <plurals name="comment_count">
         <item quantity="one">%d comentario</item>

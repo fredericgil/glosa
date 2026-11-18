@@ -5,6 +5,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -33,6 +35,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -251,33 +254,55 @@ fun DocumentScreen(state: Screen.Document, model: AppViewModel) {
             onDismiss = { confirmDeleteAll = false },
         )
     }
+    val context = LocalContext.current
+    val copied = stringResource(R.string.copied)
+    val saved = stringResource(R.string.saved)
+    val saveFailed = stringResource(R.string.save_failed)
+    val shareTitle = stringResource(R.string.action_share)
+    // FR-30: the system dialog always creates a new file, so nothing existing is overwritten.
+    val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { uri ->
+        if (uri != null) scope.launch { snackbar.showSnackbar(if (model.saveAnnotatedCopy(uri)) saved else saveFailed) }
+    }
     if (exporting) {
-        val context = LocalContext.current
-        val copied = stringResource(R.string.copied)
-        val shareTitle = stringResource(R.string.action_share)
+        fun shareText() = model.exportText()?.let { text ->
+            val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+            context.startActivity(Intent.createChooser(share, shareTitle))
+        }
+        fun copyText() = model.exportText()?.let { text ->
+            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Glosa", text))
+            // Android 13+ confirms copies itself.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) scope.launch { snackbar.showSnackbar(copied) }
+        }
+        fun shareFile() = scope.launch {
+            val uri = model.annotatedCopyUri() ?: return@launch
+            val share = Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            share.clipData = ClipData.newRawUri(null, uri)
+            context.startActivity(Intent.createChooser(share, shareTitle))
+        }
         AlertDialog(
             onDismissRequest = { exporting = false },
             title = { Text(stringResource(R.string.export_title)) },
-            text = { Text(pluralStringResource(R.plurals.export_body, state.comments.size, state.comments.size)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    exporting = false
-                    model.exportText()?.let { text ->
-                        val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-                        context.startActivity(Intent.createChooser(share, shareTitle))
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(pluralStringResource(R.plurals.export_body, state.comments.size, state.comments.size))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { exporting = false; copyText() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_copy)) }
+                        OutlinedButton(onClick = { exporting = false; shareText() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_share)) }
                     }
-                }) { Text(stringResource(R.string.action_share)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    exporting = false
-                    model.exportText()?.let { text ->
-                        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Glosa", text))
-                        // Android 13+ confirms copies itself.
-                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) scope.launch { snackbar.showSnackbar(copied) }
+                    Text(stringResource(R.string.export_file_body), modifier = Modifier.padding(top = 8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { exporting = false; shareFile() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_share_file)) }
+                        OutlinedButton(onClick = {
+                            exporting = false
+                            model.annotatedCopy()?.let { (name, _) -> saveLauncher.launch(name) }
+                        }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_save_file)) }
                     }
-                }) { Text(stringResource(R.string.action_copy)) }
+                }
             },
+            confirmButton = { TextButton(onClick = { exporting = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }

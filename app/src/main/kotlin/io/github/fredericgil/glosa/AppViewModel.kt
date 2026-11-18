@@ -9,9 +9,11 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.fredericgil.glosa.anchoring.AnnotatedCopy
 import io.github.fredericgil.glosa.anchoring.Anchor
 import io.github.fredericgil.glosa.anchoring.Comment
 import io.github.fredericgil.glosa.anchoring.DocumentStore
@@ -145,6 +147,35 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** FR-22: the §3.4 text for the current document. */
     fun exportText(): String? = (screen as? Screen.Document)?.let { Export.build(review(it, it.comments)) }
+
+    /** §3.5: file name and content of the annotated copy of the current document. */
+    fun annotatedCopy(): Pair<String, String>? = (screen as? Screen.Document)?.let {
+        AnnotatedCopy.fileName(it.name) to AnnotatedCopy.build(it.text.text, review(it, it.comments))
+    }
+
+    /** FR-29: writes the annotated copy to the app cache and returns a content URI for the share sheet. */
+    suspend fun annotatedCopyUri(): Uri? {
+        val (name, content) = annotatedCopy() ?: return null
+        val app = getApplication<Application>()
+        return withContext(storage) {
+            val dir = File(app.cacheDir, "exports").apply { deleteRecursively(); mkdirs() }
+            val file = File(dir, name).apply { writeText(content) }
+            FileProvider.getUriForFile(app, app.packageName + ".files", file)
+        }
+    }
+
+    /** FR-30: writes the annotated copy to a new file the PO created in the system dialog. */
+    suspend fun saveAnnotatedCopy(target: Uri): Boolean {
+        val (_, content) = annotatedCopy() ?: return false
+        val resolver = getApplication<Application>().contentResolver
+        return withContext(storage) {
+            try {
+                resolver.openOutputStream(target, "wt")?.use { it.write(content.toByteArray(Charsets.UTF_8)) } != null
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
 
     private fun updateComments(change: (Screen.Document) -> List<Comment>) {
         val doc = screen as? Screen.Document ?: return
