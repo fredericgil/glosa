@@ -85,4 +85,19 @@ class PositionMapTest {
         assertEquals("yaml", code.info)
         assertTrue("title: x" in code.text.text)
     }
+
+    @Test fun rawHtmlIsPlainTextAndImagesAreAltText() {
+        // FR-09: no HTML is interpreted and no image is loaded.
+        val src = "<div class=\"x\">block</div>\n\nSee <b>this</b> and ![a cat](https://example.com/cat.png).\n"
+        val blocks = MarkdownRenderer.render(src).blocks
+        val html = blocks[0] as Block.Code
+        assertEquals("html", html.info)
+        assertEquals("<div class=\"x\">block</div>", html.text.text)
+        val para = blocks[1].texts.single()
+        assertEquals("See <b>this</b> and a cat.", para.text)
+        assertTrue(para.styles.any { it.style == InlineStyle.IMAGE_ALT })
+        val s = para.text.indexOf("a cat")
+        val r = para.toSourceRange(s, s + 5)!!
+        assertEquals("a cat", src.substring(r.first, r.last + 1))
+    }
 }
