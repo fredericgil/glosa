@@ -1,0 +1,280 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.fredericgil.glosa.markdown
+
+import org.commonmark.ext.autolink.AutolinkExtension
+import org.commonmark.ext.front.matter.YamlFrontMatterBlock
+import org.commonmark.ext.front.matter.YamlFrontMatterExtension
+import org.commonmark.ext.gfm.strikethrough.Strikethrough
+import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension
+import org.commonmark.ext.gfm.tables.TableBlock
+import org.commonmark.ext.gfm.tables.TableCell
+import org.commonmark.ext.gfm.tables.TableHead
+import org.commonmark.ext.gfm.tables.TableRow
+import org.commonmark.ext.gfm.tables.TablesExtension
+import org.commonmark.ext.task.list.items.TaskListItemMarker
+import org.commonmark.ext.task.list.items.TaskListItemsExtension
+import org.commonmark.node.BlockQuote
+import org.commonmark.node.BulletList
+import org.commonmark.node.Code
+import org.commonmark.node.Emphasis
+import org.commonmark.node.FencedCodeBlock
+import org.commonmark.node.HardLineBreak
+import org.commonmark.node.Heading
+import org.commonmark.node.HtmlBlock
+import org.commonmark.node.HtmlInline
+import org.commonmark.node.Image
+import org.commonmark.node.IndentedCodeBlock
+import org.commonmark.node.Link
+import org.commonmark.node.LinkReferenceDefinition
+import org.commonmark.node.ListItem
+import org.commonmark.node.Node
+import org.commonmark.node.OrderedList
+import org.commonmark.node.Paragraph
+import org.commonmark.node.SoftLineBreak
+import org.commonmark.node.StrongEmphasis
+import org.commonmark.node.Text
+import org.commonmark.node.ThematicBreak
+import org.commonmark.parser.IncludeSourceSpans
+import org.commonmark.parser.Parser
+
+/**
+ * Turns LF-normalised Markdown source into a [MarkdownDocument]: blocks of rendered text, each
+ * with a map back to source positions (docs/v0.1_spec.md §3.2, §6).
+ */
+object MarkdownRenderer {
+    private val parser: Parser = Parser.builder()
+        .extensions(
+            listOf(
+                YamlFrontMatterExtension.create(),
+                TablesExtension.create(),
+                StrikethroughExtension.create(),
+                TaskListItemsExtension.create(),
+                AutolinkExtension.create(),
+            ),
+        )
+        .includeSourceSpans(IncludeSourceSpans.BLOCKS_AND_INLINES)
+        .build()
+
+    fun render(source: String): MarkdownDocument {
+        val root = parser.parse(source)
+        val out = mutableListOf<Block>()
+        Walker(source, out).blocks(root, quoteDepth = 0, listDepth = 0)
+        return MarkdownDocument(source, out)
+    }
+
+    private class Walker(private val src: String, private val out: MutableList<Block>) {
+        private val lineStarts: IntArray = buildList {
+            add(0)
+            src.forEachIndexed { i, c -> if (c == '\n') add(i + 1) }
+        }.toIntArray()
+
+        private var pendingMarker: String? = null
+
+        private fun lineStart(line: Int) = lineStarts[line]
+        private fun lineEnd(line: Int) = if (line + 1 < lineStarts.size) lineStarts[line + 1] - 1 else src.length
+
+        private fun container(q: Int, l: Int) = Container(q, l, pendingMarker).also { pendingMarker = null }
+
+        private fun segments(n: Node): List<IntRange> = n.sourceSpans.map {
+            val s = lineStart(it.lineIndex) + it.columnIndex
+            s until s + it.length
+        }
+
+        fun blocks(parent: Node, quoteDepth: Int, listDepth: Int) {
+            var n = parent.firstChild
+            while (n != null) {
+                block(n, quoteDepth, listDepth)
+                n = n.next
+            }
+        }
+
+        private fun block(n: Node, q: Int, l: Int) {
+            when (n) {
+                is Paragraph -> {
+                    (n.firstChild as? TaskListItemMarker)?.let { pendingMarker = taskMarker(it) }
+                    out += Block.Paragraph(container(q, l), inlineText(n))
+                }
+                is Heading -> out += Block.Heading(container(q, l), n.level, inlineText(n))
+                is FencedCodeBlock -> out += Block.Code(container(q, l), n.info.orEmpty(), codeText(n.literal, firstLine(n) + 1))
+                is IndentedCodeBlock -> out += Block.Code(container(q, l), "", codeText(n.literal, firstLine(n)))
+                is HtmlBlock -> out += Block.Code(container(q, l), "html", codeText(n.literal, firstLine(n)))
+                is YamlFrontMatterBlock -> out += Block.Code(container(q, l), "yaml", rawLines(n))
+                is ThematicBreak -> out += Block.ThematicBreak(container(q, l))
+                is BlockQuote -> blocks(n, q + 1, l)
+                is BulletList -> items(n, q, l + 1) { bullet(l + 1) }
+                is OrderedList -> {
+                    var number = n.markerStartNumber ?: 1
+                    val delimiter = n.markerDelimiter ?: "."
+                    items(n, q, l + 1) { "${number++}$delimiter" }
+                }
+                is TableBlock -> out += table(n, q, l)
+                is LinkReferenceDefinition -> Unit
+                is TaskListItemMarker -> pendingMarker = taskMarker(n)
+                else -> if (n.sourceSpans.isNotEmpty()) out += Block.Code(container(q, l), "", rawLines(n))
+            }
+        }
+
+        private inline fun items(list: Node, q: Int, l: Int, marker: () -> String) {
+            var item = list.firstChild
+            while (item != null) {
+                if (item is ListItem) {
+                    pendingMarker = marker()
+                    blocks(item, q, l)
+                    pendingMarker = null
+                }
+                item = item.next
+            }
+        }
+
+        private fun bullet(depth: Int) = when (depth) { 1 -> "•"; 2 -> "◦"; else -> "▪" }
+        private fun taskMarker(m: TaskListItemMarker) = if (m.isChecked) "☑" else "☐"
+
+        private fun firstLine(n: Node) = n.sourceSpans.firstOrNull()?.lineIndex ?: 0
+
+        private fun table(t: TableBlock, q: Int, l: Int): Block.Table {
+            val header = mutableListOf<RenderedText>()
+            val rows = mutableListOf<List<RenderedText>>()
+            val alignments = mutableListOf<Block.Alignment>()
+            var section = t.firstChild
+            while (section != null) {
+                var row = section.firstChild
+                while (row != null) {
+                    if (row is TableRow) {
+                        val cells = mutableListOf<RenderedText>()
+                        var cell = row.firstChild
+                        while (cell != null) {
+                            if (cell is TableCell) {
+                                cells += inlineText(cell)
+                                if (section is TableHead) alignments += alignment(cell)
+                            }
+                            cell = cell.next
+                        }
+                        if (section is TableHead) header += cells else rows += cells
+                    }
+                    row = row.next
+                }
+                section = section.next
+            }
+            return Block.Table(container(q, l), header, rows, alignments)
+        }
+
+        private fun alignment(c: TableCell) = when (c.alignment) {
+            TableCell.Alignment.LEFT -> Block.Alignment.LEFT
+            TableCell.Alignment.CENTER -> Block.Alignment.CENTER
+            TableCell.Alignment.RIGHT -> Block.Alignment.RIGHT
+            else -> Block.Alignment.NONE
+        }
+
+        // --- Inline content ---
+
+        private fun inlineText(parent: Node): RenderedText {
+            val b = TextBuilder(src)
+            inlines(parent, b)
+            return b.build()
+        }
+
+        private fun inlines(parent: Node, b: TextBuilder) {
+            var n = parent.firstChild
+            while (n != null) {
+                inline(n, b)
+                n = n.next
+            }
+        }
+
+        private fun inline(n: Node, b: TextBuilder) {
+            when (n) {
+                is Text -> b.appendAligned(n.literal, segments(n))
+                is HtmlInline -> b.appendAligned(n.literal, segments(n))
+                is Code -> {
+                    val start = b.length
+                    b.appendAligned(n.literal, codeContent(segments(n)))
+                    b.style(start, b.length, InlineStyle.CODE)
+                }
+                is Emphasis -> styled(n, b, InlineStyle.EMPHASIS)
+                is StrongEmphasis -> styled(n, b, InlineStyle.STRONG)
+                is Strikethrough -> styled(n, b, InlineStyle.STRIKETHROUGH)
+                is Link -> styled(n, b, InlineStyle.LINK, n.destination)
+                is Image -> styled(n, b, InlineStyle.IMAGE_ALT)
+                is SoftLineBreak -> {
+                    val nl = newlineAfter(b.lastSourceEnd)
+                    b.append(' ', nl, nl + 1)
+                }
+                is HardLineBreak -> {
+                    val nl = newlineAfter(b.lastSourceEnd)
+                    b.append('\n', maxOf(b.lastSourceEnd, 0), nl + 1)
+                }
+                is TaskListItemMarker -> Unit
+                else -> inlines(n, b)
+            }
+        }
+
+        private fun styled(n: Node, b: TextBuilder, style: InlineStyle, destination: String? = null) {
+            val start = b.length
+            inlines(n, b)
+            b.style(start, b.length, style, destination)
+        }
+
+        private fun newlineAfter(from: Int): Int {
+            val nl = src.indexOf('\n', maxOf(from, 0))
+            return if (nl < 0) maxOf(src.length - 1, 0) else nl
+        }
+
+        /** Source segments of a code span without its backtick runs and the one stripped space. */
+        private fun codeContent(segs: List<IntRange>): List<IntRange> {
+            if (segs.isEmpty()) return segs
+            val first = segs.first()
+            var ticks = 0
+            while (first.first + ticks <= first.last && src[first.first + ticks] == '`') ticks++
+            val inner = segs.toMutableList()
+            inner[0] = (first.first + ticks)..inner[0].last
+            inner[inner.size - 1] = inner.last().first..(inner.last().last - ticks)
+            if (inner.size == 1) {
+                val r = inner[0]
+                val content = if (r.isEmpty()) "" else src.substring(r.first, r.last + 1)
+                if (content.length >= 2 && content.first() == ' ' && content.last() == ' ' && content.isNotBlank()) {
+                    inner[0] = (r.first + 1)..(r.last - 1)
+                }
+            }
+            return inner
+        }
+
+        // --- Literal blocks ---
+
+        /**
+         * Code-like literal whose line i sits on source line [firstContentLine] + i, after a
+         * prefix (container markers, indentation) that the parser removed.
+         */
+        private fun codeText(literal: String, firstContentLine: Int): RenderedText {
+            val b = TextBuilder(src)
+            val lines = literal.removeSuffix("\n").split('\n')
+            for ((i, line) in lines.withIndex()) {
+                val srcLine = firstContentLine + i
+                if (srcLine >= lineStarts.size) {
+                    b.appendAligned(line, emptyList())
+                } else {
+                    val ls = lineStart(srcLine)
+                    val le = lineEnd(srcLine)
+                    val offset = (le - ls) - line.length
+                    if (offset >= 0 && src.regionMatches(ls + offset, line, 0, line.length)) {
+                        line.forEachIndexed { k, c -> b.append(c, ls + offset + k, ls + offset + k + 1) }
+                    } else {
+                        b.appendAligned(line, listOf(ls until le))
+                    }
+                    if (i < lines.lastIndex) b.append('\n', le, le + 1)
+                }
+            }
+            return b.build()
+        }
+
+        /** The source lines a block covers, as they are. */
+        private fun rawLines(n: Node): RenderedText {
+            val first = n.sourceSpans.first().lineIndex
+            val last = n.sourceSpans.last().lineIndex
+            val s = lineStart(first)
+            val e = lineEnd(last)
+            val b = TextBuilder(src)
+            for (i in s until e) b.append(src[i], i, i + 1)
+            return b.build()
+        }
+    }
+}
