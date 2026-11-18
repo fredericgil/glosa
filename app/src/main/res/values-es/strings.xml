@@ -1,4 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_empty">Abre un archivo Markdown para empezar a revisar.</string>
+    <string name="action_open">Abrir archivo</string>
+    <string name="action_open_sample">Abrir ejemplo (prototipo)</string>
+    <string name="action_open_perf">Abrir ejemplo de 40 KB (prototipo)</string>
+    <string name="action_back">Volver</string>
+    <string name="action_comment">Comentar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="comment_hint">Tu comentario</string>
+    <plurals name="comment_count">
+        <item quantity="one">%d comentario</item>
+        <item quantity="many">%d comentarios</item>
+        <item quantity="other">%d comentarios</item>
+    </plurals>
+    <string name="spike_rendered_in">mostrado en %1$d ms</string>
+    <string name="spike_anchor_one_line">Línea %1$d · columnas %2$d–%3$d</string>
+    <string name="spike_anchor_lines">Líneas %1$d–%2$d · columnas %3$d–%4$d</string>
+    <string name="msg_m1">En esta versión un comentario solo puede abarcar un bloque. Selecciona texto dentro de un único párrafo, elemento o celda.</string>
+    <string name="msg_m2">La selección es demasiado larga para un comentario (máx. 4096 caracteres).</string>
+    <string name="msg_m3">No se puede abrir este fichero: no es texto UTF-8 o supera 1 MB.</string>
+    <string name="msg_m4">Comparte el fichero, no su texto.</string>
 </resources>

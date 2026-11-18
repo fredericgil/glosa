@@ -11,7 +11,7 @@ android {
     defaultConfig {
         applicationId = "io.github.fredericgil.glosa"
         minSdk = 26
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
     }
@@ -42,6 +42,9 @@ android {
     }
 
     androidResources { localeFilters += listOf("en", "es") }
+
+    // Spike: the anchor and 40 KB fixtures are bundled so they can be opened without a file picker.
+    sourceSets.getByName("main").assets.directories.add(rootProject.file("docs/fixtures").path)
 }
 
 dependencies {

@@ -2,4 +2,23 @@
 <resources>
     <string name="app_name" translatable="false">Glosa</string>
     <string name="home_empty">Open a Markdown file to start reviewing.</string>
+    <string name="action_open">Open file</string>
+    <string name="action_open_sample">Open sample (spike)</string>
+    <string name="action_open_perf">Open 40 KB sample (spike)</string>
+    <string name="action_back">Back</string>
+    <string name="action_comment">Comment</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="comment_hint">Your comment</string>
+    <plurals name="comment_count">
+        <item quantity="one">%d comment</item>
+        <item quantity="other">%d comments</item>
+    </plurals>
+    <string name="spike_rendered_in">shown in %1$d ms</string>
+    <string name="spike_anchor_one_line">Line %1$d · columns %2$d–%3$d</string>
+    <string name="spike_anchor_lines">Lines %1$d–%2$d · columns %3$d–%4$d</string>
+    <string name="msg_m1">In this version a comment can cover one block only. Select text within a single paragraph, item or cell.</string>
+    <string name="msg_m2">This selection is too long for a comment (max. 4096 characters).</string>
+    <string name="msg_m3">This file can\'t be opened: it isn\'t UTF-8 text or it is larger than 1 MB.</string>
+    <string name="msg_m4">Share the file itself, not its text.</string>
 </resources>
