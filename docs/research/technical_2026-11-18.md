@@ -10,7 +10,7 @@
 - **Markwon and compose-richtext are weak choices.** Markwon has had no release since 2021-02-08, is View-based, and depends on commonmark 0.13.0, which has no source positions. compose-richtext describes itself as "very experimental", is still in alpha, and pins commonmark 0.26.0, which has the crash above.
 - **Files from "Open with" or share get no persistable permission.** Android's Files app sends `ACTION_VIEW` / `ACTION_SEND` without `FLAG_GRANT_PERSISTABLE_URI_PERMISSION`, so `takePersistableUriPermission` is not possible. Assessment: copy the text into the app when the file is opened.
 - **The MIME type of `.md` varies.** `text/markdown` is the platform mapping only from Android 11. Mature F-Droid apps (Markor, MarkReader) also accept `text/x-markdown`, `text/plain`, `text/*` and `application/octet-stream`.
-- **There is no official documentation on sharing into the Claude Android app.** User reports say text and images can be shared into it, and that file attachments through Remote Control fail silently on some devices. Assessment: plain text (share or copy) is the most robust route back to Claude.
+- **There is no official documentation on sharing into the agent's Android chat app.** User reports say text and images can be shared into it, and that file attachments through the remote session fail silently on some devices. Assessment: plain text (share or copy) is the most robust route back to the agent.
 - **`SelectionState` is in stable Compose foundation 1.12.0 / 1.12.1** with no experimental marker. It gives the selected text per Text composable, not offsets. A custom selection-menu item can be added with `Modifier.appendTextContextMenuComponents`, stable since 1.9.0.
 - **F-Droid rejects the build unless dependency metadata is disabled** (`dependenciesInfo { includeInApk = false; includeInBundle = false }`). None of the common AndroidX artifacts checked adds the `INTERNET` permission.
 
@@ -41,12 +41,12 @@
 - **Pitfalls:** path attributes only apply when scheme and host are also set, so matching the `.md` extension with `pathPattern` fails for content URIs from Downloads (assessment). MIME and scheme matching is case-sensitive.
 - **Assessment:** filter `ACTION_VIEW` and `ACTION_SEND` on `text/markdown`, `text/x-markdown` and `text/plain`, and consider `application/octet-stream` for Android 8–10. Read the text at once and keep a copy. Reopening the file later requires `ACTION_OPEN_DOCUMENT`.
 
-### Q3 — Sharing into the Claude Android app
+### Q3 — Sharing into the agent's Android chat app
 
 - No official Android documentation was found; the only official article covers iOS.
 - User reports in anthropics/claude-code (anecdotal):
   - #27739 (closed as not planned): `com.anthropic.claude` accepts `ACTION_SEND` with `text/plain`, `image/png` through `EXTRA_STREAM`, and `ACTION_PROCESS_TEXT`. Some shared text is dropped.
-  - #71954: attaching a `.md` through Remote Control fails silently on OneUI 7.
+  - #71954: attaching a `.md` through the remote session fails silently on OneUI 7.
   - #57882 (open): images are not sent in shared sessions.
 
 ### Q4 — Compose text selection
@@ -99,7 +99,7 @@
 
 - **Crash on older phones:** commonmark-java 0.24–0.31 crashes on API 26–29 without desugaring, and desugaring has a known reproducibility issue. Use 0.32.0 or later.
 - **No lasting file access** from "Open with" or share: the app needs its own copy of the document text.
-- **The route back to Claude** is undocumented; files and images through Remote Control are reported to fail.
+- **The route back to the agent** is undocumented; files and images through the remote session are reported to fail.
 - **Position units:** a Java String index counts UTF-16 units, not code points, and CRLF normalisation shifts offsets. The export format must say which unit it uses.
 - **F-Droid rejection** if the dependency metadata block is left in; baseline profiles may break reproducibility.
 - **Selection offsets:** `SelectionState` gives text, not ranges, so a selection's source position must be inferred.
@@ -107,7 +107,7 @@
 ## 4. Unverified or uncertain
 
 - MIME types reported by Chrome, Samsung and other download or file managers.
-- Whether the Claude app accepts `.md` or `.json` through `EXTRA_STREAM`.
+- Whether the agent's chat app accepts `.md` or `.json` through `EXTRA_STREAM`.
 - Whether `appendTextContextMenuComponents` applies inside `SelectionContainer`.
 - How TextView selection behaves inside Compose scrolling containers.
 - Whether F-Droid apps use commonmark-java, compose-richtext or JetBrains `markdown` directly.

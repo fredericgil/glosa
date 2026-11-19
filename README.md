@@ -18,7 +18,7 @@ An Android app to read Markdown files and comment on passages, without ever modi
 
 ## Build
 
-Requires JDK 17 or later and the Android SDK (platform 37).
+Requires JDK 21 and the Android SDK (platform 37).
 
 ```
 ./gradlew :app:assembleRelease     # release APK (v0.1: signed with the local debug key)

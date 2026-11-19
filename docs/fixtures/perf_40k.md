@@ -1,519 +1,581 @@
-# v0.1 spec — Glosa
+# Valdeoro Community Garden — Handbook
 
-**Status:** baseline 2026-11-18
-**Brief:** `docs/01_project_brief.md` (baseline 2026-11-18). Scope: decisions.md 2026-11-18 — v0.1 scope, target date and success criteria.
-**Format:** Light, streamlined (`decisions.md` 2026-11-18): stories, requirements, data and formats, views in one file.
-**Goal of v0.1:** one complete review loop with exact text selection. Claude sends a document, the PO selects passages and comments, exports, and pastes into the Remote Control chat. Claude finds every passage.
+> Made-up text for performance tests. Valdeoro and everything in it are invented.
 
-**PO confirmations:** renderer, backup, quote rule, removing a document, shared text without a file and signing were confirmed on 2026-11-18 (decisions.md — PO confirmations on the Brief and v0.1 spec).
+The greenhouse doubles a check after heavy rain so nothing is lost over winter. The rain tank receives a new padlock code if the budget allows it. The bee corner keeps fresh mulch every spring unless someone objects at the meeting.
 
-## 1. User stories
+## 1. Events — part 1
 
-Definition of Done: As a / I want / so that; at least one happy-path and one alternative or error criterion; dependencies stated; INVEST issues noted inline (🟡 with reason and mitigation, no 🔴).
+The north bed keeps one spare hose before the market opens. The rain tank skips a check after heavy rain because the old one cracked. Ask about `beans-21` at the gate. The seed library loses two extra hours on Saturdays as agreed last month. The compost bay requires two extra hours on Saturdays to keep the paths clear.
 
-### Open
+- The bee corner gets two extra hours on Saturdays to keep the paths clear.
+- The north bed gets more shade in July to keep the paths clear. Ask about `squash-16` at the gate.
+- The greenhouse requires a second coat of paint if the budget allows it.
+- The seed library doubles more shade in July as agreed last month.
+- The watering rota loses a second coat of paint so nothing is lost over winter.
+- The watering rota holds two extra hours on Saturdays if the budget allows it.
+- Each volunteer doubles fresh mulch every spring and nobody has complained so far. Ask about `squash-15` at the gate.
+- The greenhouse loses two extra hours on Saturdays when the weather turns. Ask about `radish-6` at the gate.
+- The rain tank receives **two extra hours on Saturdays** unless someone objects at the meeting.
+- The north bed skips a label for every tray unless someone objects at the meeting. Ask about `onions-31` at the gate.
+- The compost bay shares a check after heavy rain unless someone objects at the meeting.
+- The north bed keeps two extra hours on Saturdays as agreed last month.
+- The north bed shares clean buckets before noon and nobody has complained so far.
+- The east path receives a check after heavy rain so nothing is lost over winter.
 
-**US-01 — Open a received document with "Open with".**
-As the PO, I want to open a `.md` I just downloaded with the app from "Open with" or share, so that I can review it right after Claude sends it.
-- *Given* a `.md` downloaded from the Claude app chat, *when* I choose "Open with" → the app, *then* the document is shown rendered.
-- *Given* the same file shared from a file manager, *when* I pick the app in the share sheet, *then* the document is shown rendered.
-- *Given* any valid UTF-8 file within the size limit (e.g. a `.txt`), *then* it is rendered as Markdown.
-- *Given* a file that is not valid UTF-8 or is larger than the limit (FR-03), *when* I open it, *then* message M3 appears and nothing is stored.
-- *Given* a share that carries text but no file, *then* message M4 appears and nothing is stored.
-- Dependencies: none.
-- INVEST: T🟡 — the MIME type of a `.md` depends on the app that sends it (`docs/research/technical_2026-11-18.md`, Q2). Mitigation: verify with the Claude app download and the Files app on the PO's phone.
+The watering rota skips a new padlock code to keep the paths clear. Ask about `beets-35` at the gate. The north bed skips a label for every tray to keep the paths clear. The watering rota receives a new padlock code because the old one cracked.
 
-**US-02 — Open a document from the app.**
-As the PO, I want to open a `.md` from inside the app with the system file picker, so that I can review a file I downloaded earlier.
-- *Given* the home screen, *when* I tap Open and pick a `.md`, *then* it is shown rendered.
-- *Given* the picker is open, *when* I cancel, *then* I am back on the home screen and nothing changed.
-- Dependencies: none.
+## 2. Budget — part 2
 
-**US-03 — Return to a recent document.**
-As the PO, I want a list of the documents I opened recently, so that I can go back to a review I left halfway.
-- *Given* I opened documents before, *when* I open the app, *then* the home screen lists them (name, date, number of comments), newest first; tapping one shows it with its comments.
-- *Given* I never opened a document, *then* the home screen shows only the Open action and a short hint.
-- *When* I remove a document from the list and confirm (dialog D3), *then* its copy, its comments and its list entry are deleted; the original file is not touched.
-- Dependencies: US-01 or US-02 (a document must have been opened); FR-05 (stored copy).
+The watering rota needs a new padlock code so nothing is lost over winter. Ask about `kale-11` at the gate. The rain tank doubles one spare hose so nothing is lost over winter. Each volunteer receives one spare hose and nobody has complained so far. Ask about `beets-12` at the gate. The compost bay needs **more shade in July** because the old one cracked.
 
-### Read
+1. The greenhouse shares more shade in July unless someone objects at the meeting. Ask about `onions-22` at the gate.
+2. The bee corner requires more shade in July so nothing is lost over winter.
+3. The rain tank holds a short note in the logbook so nothing is lost over winter.
 
-**US-04 — Read the document rendered.**
-As the PO, I want the Markdown rendered as it is meant to look, so that I review the content and not the syntax.
-- *Given* a document with headings, emphasis, lists, block quotes, links, tables, task lists and code blocks, *when* it is shown, *then* each element is rendered (CommonMark + GFM).
-- *Given* a table or code block wider than the screen, *then* it scrolls horizontally without breaking the page.
-- *Given* raw HTML or an image in the document, *then* the HTML is shown as plain text and the image as its alt text; nothing is loaded from the network.
-- *Given* a YAML front matter block at the start of the document, *then* it is shown as a code block.
-- *Given* the phone is in dark mode or uses a larger font size, *then* the document follows it.
-- *Given* an external link, *when* I tap it, *then* it opens in the browser (Could, FR-11).
-- Dependencies: US-01 or US-02.
-- INVEST: S🟡 E🟡 — rendering CommonMark + GFM with the app's own renderer is the second-largest effort of the week. Mitigation: tables and horizontal scroll are Should (FR-08), so they can move out first; the spike measures the renderer against the fixtures before feature work (§6).
+See the [garden map](https://example.com/map/2) for the layout.
 
-### Comment
+Each volunteer doubles fresh mulch every spring so nothing is lost over winter. The bee corner receives a second coat of paint unless someone objects at the meeting. The seed library holds **one spare hose** before the market opens.
 
-**US-05 — Comment on selected text.**
-As the PO, I want to select text in the rendered document and attach a comment to it, so that Claude knows exactly which words I mean.
-- *Given* the document is shown, *when* I long-press and drag to select text within one block, *then* the selection menu offers "Comment" next to Copy.
-- *When* I tap Comment, *then* an editor shows the selected text and a comment field; *when* I save a non-empty comment, *then* it is stored and the passage is highlighted.
-- *When* I cancel, or try to save an empty comment, *then* nothing is stored.
-- *Given* a highlighted passage, *when* I tap it, *then* its comment (or comments, if several overlap) is shown.
-- *Given* a selection inside a table cell or a code block, *then* commenting works the same way.
-- *Given* a selection that spans more than one block, *when* I tap Comment, *then* message M1 appears and no comment is created. (Commenting across blocks is Could, FR-16.)
-- *Given* a selection whose source text is longer than 4096 UTF-16 code units, *when* I tap Comment, *then* message M2 appears and no comment is created.
-- Dependencies: US-04.
-- INVEST: E🟡 — the effort depends on the selection approach, unknown until the spike (decisions.md 2026-11-18 — Selection approach decided in a spike), and on source positions for table cells, which the research could not confirm (research §4). Mitigation: the spike comes first and must prove E1–E7 (§3.2); if it fails, the producer brings options to the PO before scope changes; the first fallback is making table-cell comments Should.
+## 3. Tools — part 3
 
-### Manage
+The rain tank keeps one spare hose and nobody has complained so far. The tool shed gets a label for every tray and nobody has complained so far. Ask about `beans-5` at the gate. The compost bay shares fresh mulch every spring unless someone objects at the meeting. Ask about `lettuce-9` at the gate. The east path loses one spare hose because the old one cracked. Ask about `kale-39` at the gate.
 
-**US-06 — Review my comments before exporting.**
-As the PO, I want a list of the document's comments where I can read, edit, delete and jump to each one, so that I check my review before sending it.
-- *Given* a document with comments, *when* I open the list, *then* the comments appear in document order, each with its line number, the first 80 characters of the quote and the comment text.
-- *When* I tap a comment, *then* the document scrolls to its passage and emphasises it for 1.5 s.
-- *When* I edit a comment and save, *then* the new text is kept; saving is disabled while the text is empty.
-- *When* I delete a comment, *then* dialog D1 asks first; only on confirmation is it removed.
-- *When* I choose "Delete all comments", *then* dialog D2 asks first; only on confirmation are they all removed.
-- *Given* no comments, *then* the list shows "No comments yet. Select text to add one."
-- Dependencies: US-05.
+```text
+rota week 3
+  mon: beans, garlic
+  tue: peas, lettuce
+  wed: squash, peas
+  thu: onions, lettuce
+  fri: garlic, kale
+```
 
-### Export
+The compost bay requires one spare hose if the budget allows it. The watering rota shares more shade in July if the budget allows it. The east path loses one spare hose so nothing is lost over winter.
 
-**US-07 — Send my comments to Claude.**
-As the PO, I want to export the document's comments as text, so that I can paste or share them into the Remote Control chat and Claude finds each passage without asking.
-- *Given* a document with comments, *when* I tap Export, *then* I can copy the export text or share it as plain text (section 3.4).
-- *Given* no comments, *then* Export is disabled.
-- Dependencies: US-05.
+## 4. Beds — part 4
 
-**US-08 — Keep my review.**
-As the PO, I want my comments kept when I leave the app or reopen the same file, so that switching to the Claude app or closing the app never loses a review.
-- *Given* comments on a document, *when* I switch to another app or the app is closed, and later I come back or reopen the same file, *then* the document and its comments are there.
-- *Given* a new version of the file (different content), *when* I open it, *then* it opens as a new document with no comments. Each review round works on a fresh version; re-anchoring comes in a later version.
-- *Given* the same bytes under another name (e.g. `name (1).md`), *then* it is the same document version, with its comments; the list shows the name used last.
-- Dependencies: US-05.
+The tool shed gets a label for every tray if the budget allows it. Ask about `fennel-16` at the gate. The watering rota holds two extra hours on Saturdays if the budget allows it. The compost bay gets fresh mulch every spring when the weather turns. The greenhouse holds one spare hose unless someone objects at the meeting. Ask about `garlic-25` at the gate.
 
-## 2. Requirements
+### Notes
 
-MoSCoW within v0.1. Verification: **T** automated test (JVM unit unless stated), **D** demonstration on the PO's phone, **I** inspection, **A** analysis with a tool.
+The rain tank gets a short note in the logbook because the old one cracked. The north bed needs **clean buckets before noon** unless someone objects at the meeting. The east path gets a check after heavy rain while the beans are young. Ask about `lettuce-21` at the gate. The greenhouse requires clean buckets before noon unless someone objects at the meeting. Each volunteer receives a label for every tray before the market opens.
 
-### Functional (EARS)
+> The greenhouse keeps fresh mulch every spring as agreed last month. Ask about `leeks-38` at the gate.
 
-| ID | Requirement | Source | MoSCoW | Verification |
-|---|---|---|---|---|
-| FR-01 | When the PO opens a `content://` file through "Open with" (`ACTION_VIEW`) or share (`ACTION_SEND` with `EXTRA_STREAM`) whose MIME type is `text/markdown`, `text/x-markdown`, `text/plain` or `application/octet-stream`, the app shall read its whole content and render it as Markdown. | US-01 | Must | D: Claude app download; Files app share |
-| FR-02 | When the PO taps Open on the home screen, the app shall launch the system file picker (`ACTION_OPEN_DOCUMENT`) and show the chosen file rendered. | US-02 | Must | D |
-| FR-03 | If the file is not valid UTF-8 or is larger than 1,048,576 bytes (1 MiB, about 10× assumption A3), then the app shall stop reading, show message M3 and store nothing. | US-01 | Must | T: decoder and size check, incl. boundary at 1,048,576 / 1,048,577 bytes; D |
-| FR-04 | When a document is opened, the app shall compute its fingerprint (SHA-256 of its bytes) and show any comments stored for that fingerprint. | US-08 | Must | T; D |
-| FR-05 | When a document is opened, the app shall store a private copy of its text, so that it can be shown again without access to the original file. | US-03, US-08 | Must | T: storage; D: reopen after the app was closed |
-| FR-06 | The home screen shall list recently opened documents (name, date, number of comments), newest first; when the PO taps one, the app shall show its stored copy with its comments. | US-03 | Should | D |
-| FR-07 | The app shall render CommonMark plus the GFM tables, task list items (read-only), strikethrough and autolink extensions, and fenced and indented code blocks. | US-04 | Must | T: render model of `docs/fixtures/anchor_fixture.md`; D |
-| FR-08 | While a table or code block is wider than the screen, the app shall let it scroll horizontally. | US-04 | Should | D |
-| FR-09 | The app shall show raw HTML as plain text and images as their alt text, and shall not load any remote resource. | US-04 | Must | T; I |
-| FR-10 | The app shall follow the system light/dark setting and the system font scale. | US-04 | Must | D |
-| FR-11 | When the PO taps an external link, the app shall open it with the system browser. | US-04 | Could | D |
-| FR-12 | When the PO selects text within one block, the app shall offer a "Comment" action in the selection menu. | US-05 | Must | D (spike first) |
-| FR-13 | When the PO saves a non-empty comment, the app shall store it with its anchor (section 3.2) and highlight the passage. | US-05 | Must | T: anchors E1–E7 (§3.2); D |
-| FR-14 | If the PO cancels or the comment text is empty, then the app shall store nothing. | US-05 | Must | D |
-| FR-15 | When the PO taps a highlighted passage, the app shall show the comments on it. | US-05 | Should | D |
-| FR-16 | When the PO selects text across several blocks, the app shall allow commenting on it. | US-05 | Could | D |
-| FR-17 | The app shall list the document's comments in source order (then by creation time), each with its line number, the first 80 characters of the quote and the comment text. | US-06 | Must | D |
-| FR-18 | When the PO taps a comment in the list, the app shall scroll to its passage and emphasise it for 1.5 s. | US-06 | Must | D |
-| FR-19 | When the PO edits a comment and saves, the app shall update its text and edit time; while the text is empty, saving shall be disabled. | US-06 | Must | T; D |
-| FR-20 | When the PO deletes a comment, the app shall show dialog D1 and remove it only if confirmed. | US-06 | Must | D |
-| FR-21 | When the PO chooses "Delete all comments", the app shall show dialog D2 and remove them all only if confirmed. | US-06 | Should | D |
-| FR-22 | When the PO taps Export, the app shall build the export text (section 3.4) and offer Copy and Share (`text/plain`). | US-07 | Must | T: export of the §3.4 example; D: paste into the Remote Control chat |
-| FR-23 | While the document has no comments, the Export action shall be disabled. | US-07 | Must | D |
-| FR-24 | If a share carries no file (`ACTION_SEND` without `EXTRA_STREAM`), then the app shall show message M4 and store nothing. | US-01 | Must | D |
-| FR-25 | If a selection spans more than one block, then the app shall not create a comment and shall show message M1. | US-05 | Must | D |
-| FR-26 | If the selected source text is longer than 4096 UTF-16 code units, then the app shall not create a comment and shall show message M2. | US-05 | Must | T; D |
-| FR-27 | When the PO removes a recent document, the app shall show dialog D3 and, only if confirmed, delete its copy, comments and list entry. | US-03 | Should | T: storage; D |
-| FR-28 | When a document starts with a YAML front matter block, the app shall render that block as a code block. | US-04 | Should | T |
+The north bed keeps a check after heavy rain while the beans are young. Ask about `radish-38` at the gate. The east path keeps two extra hours on Saturdays to keep the paths clear. Ask about `squash-4` at the gate. The rain tank keeps two extra hours on Saturdays and nobody has complained so far.
 
-### Non-functional
+## 5. Tools — part 5
 
-| ID | Requirement | MoSCoW | Verification |
+The east path receives a second coat of paint because the old one cracked. The seed library receives more shade in July when the weather turns. The compost bay doubles a second coat of paint because the old one cracked. Each volunteer requires fresh mulch every spring and nobody has complained so far.
+
+| Bed | Crop | Rows | Last watered |
 |---|---|---|---|
-| NFR-01 | The release APK declares only the permissions on an allow-list kept in the repository. Expected: only the signature permission androidx.core declares for the app itself. In particular: no `INTERNET`, no storage permissions, no `MANAGE_EXTERNAL_STORAGE`. The manifest removes `INTERNET` explicitly (`tools:node="remove"`). | Must | A: `apkanalyzer manifest permissions` on every release APK, compared with the allow-list |
-| NFR-02 | Every dependency, transitive ones included, has a licence on an allow-list of FOSS licences; no Google Play Services or Firebase. | Must | A: build-time licence check over the full dependency graph (e.g. Licensee; tool confirmed at Gradle setup) |
-| NFR-03 | The app never writes the opened file: it never requests write access and only opens input streams. | Must | T (instrumented): hash of a test file before and after a review session; I |
-| NFR-04 | minSdk 26; targetSdk the highest API level supported by AGP 9.5.1 at project creation, recorded in the version catalog. | Must | I: version catalog; D: smoke test on an API 26 emulator |
-| NFR-05 | F-Droid build prerequisites: versions pinned in the version catalog; `dependenciesInfo` disabled; no core library desugaring; no baseline profiles; no prebuilt binaries in the repo other than the Gradle wrapper. The full F-Droid scanner and reproducibility check happen before the first public release, not in v0.1. | Must | I |
-| NFR-06 | UI texts in Spanish and English through string resources, following the phone language, English by default. | Must | A: a repository script that finds string literals passed to Compose text and label parameters (Android Lint does not cover Compose literals); D: walkthrough in both languages |
-| NFR-07 | Android automatic backup disabled, so comments and document copies never leave the phone through it. | Must | I: `allowBackup="false"` and data extraction rules excluding everything |
-| NFR-08 | A 40 KB document is shown rendered within 2 s on the PO's phone. The clock starts when the intent is received or the file is picked, and stops when the first screen of rendered text is visible. | Should | D: fixed 40 KB fixture in the repository; device model recorded with the result. The spike confirms the threshold; if it changes, it is logged as a gap |
-| NFR-09 | Every action has a TalkBack label, and touch targets are at least 48 dp. | Should | I; D |
-| NFR-10 | Automated tests cover the anchor model (E1–E7, §3.2), the MRSF file (round trip, `mrsf_version`, unknown `x_*` fields preserved, `selected_text_hash`), the export format (§3.4 example) and the rendered-to-source position map. | Must | T |
-| NFR-11 | Comment files are written atomically (temporary file, then rename); a crash during a write leaves the previous version intact. | Must | T |
-| NFR-12 | Reading and rendering run off the main thread, with a progress indicator; a file at the 1 MiB limit opens without an "app not responding" dialog. | Should | D: 1 MiB fixture |
+| B5-1 | fennel | 2 | day 5 |
+| B5-2 | squash | 5 | day 8 |
+| B5-3 | peas | 5 | day 30 |
+| B5-4 | fennel | 5 | day 2 |
+| B5-5 | peas | 9 | day 15 |
+| B5-6 | lettuce | 7 | day 28 |
+| B5-7 | beans | 4 | day 15 |
+| B5-8 | leeks | 6 | day 29 |
+| B5-9 | leeks | 6 | day 4 |
+| B5-10 | lettuce | 9 | day 22 |
+| B5-11 | squash | 7 | day 15 |
+| B5-12 | lettuce | 9 | day 30 |
+| B5-13 | squash | 5 | day 22 |
+| B5-14 | beans | 5 | day 9 |
+| B5-15 | radish | 9 | day 28 |
+| B5-16 | fennel | 3 | day 30 |
+| B5-17 | kale | 5 | day 20 |
 
-**MoSCoW distribution:** 29 Must, 9 Should, 2 Could out of 40 (72.5% Must).
+The bee corner needs fresh mulch every spring and nobody has complained so far. Ask about `squash-6` at the gate. The watering rota requires one spare hose so nothing is lost over winter. The east path loses a new padlock code and nobody has complained so far.
 
-### Won't (this version)
+## 6. Budget — part 6
 
-| Item | Reason | Reconsider |
-|---|---|---|
-| Mark as resolved | Claude acts on every exported comment; each round starts from a fresh version | Later version, if comments live longer |
-| Highlight colours | Not needed to tell Claude what to change | Later version |
-| Re-anchoring after the file changed, orphan comments | A new version opens as a new document (US-08) | Later version, following MRSF's re-anchoring steps and orphan rule (decisions.md 2026-11-18 — Comment storage format) |
-| In-app text size | The system font scale already applies (FR-10) | Later version |
-| Export to a file | The route back to Claude is text (research Q3) | Later version (Brief §7) |
-| Sidecar next to the `.md` | See `BACKLOG.md` | Backlog |
-| Search in the document | Not part of the review loop | Backlog if needed |
+The bee corner gets more shade in July because the old one cracked. The greenhouse doubles a second coat of paint as agreed last month. The east path receives a second coat of paint when the weather turns. The watering rota needs **a short note in the logbook** because the old one cracked.
 
-## 3. Data and formats
+- The north bed holds more shade in July and nobody has complained so far.
+- The east path keeps fresh mulch every spring before the market opens.
+- The greenhouse shares two extra hours on Saturdays because the old one cracked.
+- The bee corner keeps a new padlock code when the weather turns. Ask about `chard-27` at the gate.
+- The seed library holds a new padlock code and nobody has complained so far.
+- The greenhouse shares a label for every tray unless someone objects at the meeting.
+- The bee corner doubles one spare hose and nobody has complained so far.
+- Each volunteer skips two extra hours on Saturdays while the beans are young.
+- Each volunteer doubles more shade in July and nobody has complained so far.
+- The rain tank doubles a label for every tray when the weather turns.
+- The seed library loses clean buckets before noon when the weather turns.
+- The greenhouse skips a check after heavy rain as agreed last month. Ask about `leeks-14` at the gate.
+- The watering rota shares clean buckets before noon because the old one cracked.
+- The seed library needs a short note in the logbook if the budget allows it.
 
-### 3.1 Stored data
+The north bed needs a short note in the logbook and nobody has complained so far. Ask about `beets-37` at the gate. The rain tank holds two extra hours on Saturdays when the weather turns. The east path receives more shade in July so nothing is lost over winter.
 
-Per document version, in app-internal storage:
-- **Text copy:** `<sha256>.md`, the content decoded as UTF-8. A leading UTF-8 BOM is removed. Line endings are normalised to LF, including lone CR. All positions refer to this text.
-- **Comments:** `<sha256>.review.json`, an MRSF v1.0 file in its JSON form (decisions.md 2026-11-18 — Comment storage format). Written atomically (NFR-11).
-- **Recents index:** name, fingerprint, last opened time, number of comments. Used by FR-06 and FR-27.
+## 7. Paths — part 7
 
-`sha256` is the fingerprint of the original bytes, in hex. It identifies the version, so two files with identical bytes are the same document version.
+The north bed gets two extra hours on Saturdays to keep the paths clear. The tool shed gets fresh mulch every spring when the weather turns. The tool shed doubles fresh mulch every spring and nobody has complained so far. The greenhouse doubles a new padlock code before the market opens. Ask about `lettuce-8` at the gate.
 
-In v0.1 a comment only exists or is deleted. `resolved` is always `false`, so no state diagram is needed.
+1. The north bed holds a check after heavy rain to keep the paths clear.
+2. The watering rota shares fresh mulch every spring because the old one cracked.
+3. The north bed receives two extra hours on Saturdays because the old one cracked. Ask about `onions-14` at the gate.
 
-### 3.2 Anchor
+See the [garden map](https://example.com/map/7) for the layout.
 
-The selection is made on the rendered text. The renderer keeps a **position map** from each rendered character back to its source position, so the anchor always refers to the **source** text. Claude searches for the quote in the repository file, and that file holds the source; MRSF anchors to the source too (decisions.md 2026-11-18 — Comment storage format).
+The tool shed doubles a short note in the logbook while the beans are young. The bee corner keeps clean buckets before noon unless someone objects at the meeting. Ask about `radish-29` at the gate. The greenhouse shares a new padlock code because the old one cracked.
 
-**Rules** (checked against MRSF in `docs/research/mrsf_check_2026-11-18.md`):
-1. **Quote = minimal covering source substring**. `selected_text` runs from the source position of the first selected rendered character to the source end of the last one. Markup inside that range stays in it (E1, E3); markup outside it does not. Generated glyphs (bullets, list numbers, task checkboxes) are not text and cannot start or end a selection.
-2. **Multi-line selections** inside one block keep the source exactly as it is between the two ends, line breaks and container prefixes (`> `, list indentation) included (E4, E5). A soft line break renders as a space but stays a newline in `selected_text`.
-3. **`selected_text_hash`:** lowercase hex SHA-256 of the UTF-8 bytes of `selected_text`.
-4. **`line`, `end_line`:** 1-based, `end_line` inclusive. **`start_column`, `end_column`:** 0-based UTF-16 code units within their line, `end_column` excluded.
-5. **`x_prefix`, `x_suffix`:** up to 32 UTF-16 code units of source text immediately before and after `selected_text`, crossing lines and blocks; shorter at the start or end of the document. The length follows Hypothesis (research Q7); MRSF has no context fields.
-6. **Length limit:** `selected_text` at most 4096 UTF-16 code units (FR-26). This is never more than MRSF's 4096 characters.
+## 8. Paths — part 8
 
-**Worked examples** — fixture `docs/fixtures/anchor_fixture.md`, values computed by script. These are the NFR-10 test cases.
+The tool shed skips a short note in the logbook while the beans are young. Ask about `leeks-4` at the gate. The greenhouse requires a check after heavy rain because the old one cracked. Ask about `chard-32` at the gate. The north bed gets a second coat of paint unless someone objects at the meeting. Ask about `beets-18` at the gate. The bee corner needs a check after heavy rain because the old one cracked. Ask about `kale-19` at the gate.
 
-| # | Case | Rendered selection | `selected_text` (`\n` = newline) | line–end_line | columns |
-|---|---|---|---|---|---|
-| E1 | inside emphasis, ending after it | `bold words and` | `bold words** and` | 3–3 | 18–34 |
-| E2 | link text | `link` | `link` | 3–3 | 38–42 |
-| E3 | starting inside emphasis | `Data: A3` | `Data:* A3` | 5–5 | 3–12 |
-| E4 | list item across a soft break | `UTF-8 and continue` | `UTF-8\n  and continue` | 5–6 | 29–14 |
-| E5 | block quote across a soft break | `wraps onto` | `wraps\n> onto` | 8–9 | 15–6 |
-| E6 | table cell | `alpha` | `alpha` | 13–13 | 2–7 |
-| E7 | code block | `42` | `42` | 16–16 | 13–15 |
-
-Expected `x_prefix` / `x_suffix` for E1: `# Fixture\n\nPlain text with **` / ` a [link](https://example.com) h`.
-
-### 3.3 Comment file (MRSF v1.0, JSON form)
-
-Example for E1:
-
-```json
-{
-  "mrsf_version": "1.0",
-  "document": "anchor_fixture.md",
-  "x_document_sha256": "45ce05947cfad2bf107f85023263e7b246a1073c22aeb7f34d7c7f0914bda884",
-  "x_line_endings": "lf",
-  "x_app": "Glosa 0.1.0",
-  "comments": [
-    {
-      "id": "6c1e4f0a-2b7d-4c55-9a51-0f3e2d1c8b7a",
-      "author": "Reviewer (Glosa)",
-      "timestamp": "2026-11-18T10:00:00Z",
-      "text": "Is bold the right emphasis here?",
-      "resolved": false,
-      "selected_text": "bold words** and",
-      "selected_text_hash": "db5f31be3b1f23b80c58e3401e483f21cc6a75d5285fd3c7a770a601fd0a6ed8",
-      "line": 3,
-      "end_line": 3,
-      "start_column": 18,
-      "end_column": 34,
-      "x_prefix": "# Fixture\n\nPlain text with **",
-      "x_suffix": " a [link](https://example.com) h",
-      "x_updated": "2026-11-18T10:05:00Z"
-    }
-  ]
-}
+```text
+rota week 8
+  mon: garlic, beets
+  tue: kale, onions
+  wed: leeks, squash
+  thu: garlic, beans
+  fri: fennel, beets
 ```
 
-- **Required MRSF fields:** `mrsf_version`, `document`, `comments`, and per comment `id` (UUIDv4), `author`, `timestamp` (RFC 3339 with offset), `text`, `resolved`.
-- **Deviations from MRSF, recorded on purpose:**
-  - `document` holds the file name as received, because the repository path is unknown on the phone.
-  - Positions refer to the LF-normalised text without BOM; MRSF says nothing about line endings.
-- **`author`:** fixed to `Reviewer (Glosa)` in v0.1. A setting for it is left for later.
-- **Unknown fields** (other tools' `x_*`) are kept when the app rewrites the file, as MRSF requires.
-- **Unknown major versions:** if `mrsf_version` has one, the app refuses to load the file, shows an error and never rewrites it, as MRSF requires. In v0.1 this can only happen after a downgrade.
-- **Not used in v0.1:** `reply_to`, `type`, `severity`, `commit` and `anchored_text`.
+The seed library gets a second coat of paint so nothing is lost over winter. The seed library doubles a second coat of paint unless someone objects at the meeting. The east path receives a short note in the logbook when the weather turns.
 
-### 3.4 Export format (for Claude)
+## 9. Events — part 9
 
-Plain-text Markdown. Labels are always in English, whatever the UI language, so every Claude session reads the same structure. Comments appear in source order, then by creation time.
+The watering rota needs a check after heavy rain to keep the paths clear. Ask about `squash-36` at the gate. The watering rota skips one spare hose and nobody has complained so far. The north bed doubles a second coat of paint while the beans are young. Ask about `beets-39` at the gate. The tool shed needs a check after heavy rain and nobody has complained so far.
 
-````
-# Review comments: anchor_fixture.md
+### Notes
 
-sha256: 45ce05947cfa · 2 comments · Glosa 0.1.0
+The east path keeps two extra hours on Saturdays because the old one cracked. The greenhouse skips a short note in the logbook so nothing is lost over winter. The east path doubles a short note in the logbook as agreed last month. The tool shed holds fresh mulch every spring to keep the paths clear. The rain tank gets a check after heavy rain and nobody has complained so far.
 
-## 1 — line 3
+> The bee corner doubles a second coat of paint while the beans are young.
 
-> bold words** and
+The bee corner needs a new padlock code to keep the paths clear. The greenhouse skips clean buckets before noon if the budget allows it. Ask about `chard-40` at the gate. The north bed needs a new padlock code when the weather turns. Ask about `onions-11` at the gate.
 
-Is bold the right emphasis here?
+## 10. Volunteers — part 10
 
-## 2 — lines 5–6
+The seed library receives fresh mulch every spring because the old one cracked. The seed library needs a new padlock code when the weather turns. Ask about `beets-26` at the gate. The north bed gets more shade in July unless someone objects at the meeting. Each volunteer receives a label for every tray and nobody has complained so far.
 
-> UTF-8
->   and continue
+| Bed | Crop | Rows | Last watered |
+|---|---|---|---|
+| B10-1 | chard | 4 | day 24 |
+| B10-2 | beets | 8 | day 9 |
+| B10-3 | chard | 5 | day 26 |
+| B10-4 | leeks | 6 | day 25 |
+| B10-5 | peas | 2 | day 25 |
+| B10-6 | fennel | 6 | day 23 |
+| B10-7 | chard | 4 | day 29 |
+| B10-8 | squash | 6 | day 17 |
+| B10-9 | fennel | 9 | day 17 |
+| B10-10 | onions | 6 | day 25 |
+| B10-11 | onions | 3 | day 14 |
+| B10-12 | peas | 9 | day 12 |
+| B10-13 | lettuce | 4 | day 19 |
+| B10-14 | kale | 7 | day 21 |
+| B10-15 | radish | 7 | day 8 |
+| B10-16 | fennel | 5 | day 4 |
+| B10-17 | peas | 4 | day 1 |
 
-Split this item in two.
-````
+The rain tank holds more shade in July to keep the paths clear. The tool shed doubles two extra hours on Saturdays to keep the paths clear. The bee corner gets a short note in the logbook as agreed last month. Ask about `fennel-15` at the gate.
 
-- The `sha256` line shows the first 12 hex characters, so Claude can check the export matches the file in the repo.
-- Multi-line quotes keep their lines, each prefixed with `> `.
+## 11. Harvest — part 11
 
-## 4. Flows
+Each volunteer doubles a new padlock code as agreed last month. Each volunteer requires one spare hose if the budget allows it. The north bed holds a check after heavy rain as agreed last month. The north bed skips one spare hose before the market opens.
 
-All flows are linear, except opening a file, which can end in an error (FR-03, FR-24). Its branches are covered by the acceptance criteria of US-01, so no flow map is needed (`decisions.md` 2026-11-18 — Revision of Project profile).
+- The greenhouse requires a second coat of paint when the weather turns.
+- The east path skips a second coat of paint to keep the paths clear. Ask about `beets-22` at the gate.
+- The east path loses one spare hose and nobody has complained so far.
+- The north bed gets clean buckets before noon because the old one cracked.
+- The seed library gets clean buckets before noon to keep the paths clear. Ask about `leeks-37` at the gate.
+- The seed library receives a new padlock code unless someone objects at the meeting. Ask about `garlic-1` at the gate.
+- The north bed skips two extra hours on Saturdays because the old one cracked. Ask about `peas-20` at the gate.
+- The north bed holds two extra hours on Saturdays so nothing is lost over winter.
+- The tool shed gets one spare hose unless someone objects at the meeting.
+- The north bed needs a second coat of paint so nothing is lost over winter. Ask about `squash-14` at the gate.
+- Each volunteer gets clean buckets before noon and nobody has complained so far.
+- The compost bay skips one spare hose as agreed last month.
+- The compost bay holds one spare hose because the old one cracked.
+- The north bed requires fresh mulch every spring when the weather turns.
 
-## 5. Views
+The north bed needs one spare hose and nobody has complained so far. Each volunteer requires more shade in July so nothing is lost over winter. The seed library skips a new padlock code because the old one cracked.
 
-| View | Contents | Empty | Loading | Error |
-|---|---|---|---|---|
-| Home | Open action; recent documents (FR-06) with Remove (FR-27) | Open action + hint "Open a Markdown file to start" | — (local, instant) | — |
-| Document | Rendered document with highlights; top bar: name, comment count (opens the list), Export | Document without comments | Progress indicator while the file is read and rendered (NFR-12) | M3 or M4 with a Back action |
-| Comment editor (bottom sheet) | Quote excerpt, comment field, Save, Cancel | — | — | — |
-| Comment list (bottom sheet) | Comments in source order; per item: edit, delete; menu: Delete all (FR-21) | "No comments yet. Select text to add one." | — | — |
+## 12. Harvest — part 12
 
-**Messages:**
+The watering rota receives one spare hose because the old one cracked. Ask about `onions-16` at the gate. The tool shed keeps a label for every tray unless someone objects at the meeting. The rain tank loses two extra hours on Saturdays if the budget allows it. The compost bay shares a second coat of paint before the market opens. Ask about `beets-23` at the gate.
 
-| ID | English | Spanish |
-|---|---|---|
-| M1 | In this version a comment can cover one block only. Select text within a single paragraph, item or cell. | En esta versión un comentario solo puede abarcar un bloque. Selecciona texto dentro de un único párrafo, elemento o celda. |
-| M2 | This selection is too long for a comment (max. 4096 characters). | La selección es demasiado larga para un comentario (máx. 4096 caracteres). |
-| M3 | This file can't be opened: it isn't UTF-8 text or it is larger than 1 MB. | No se puede abrir este fichero: no es texto UTF-8 o supera 1 MB. |
-| M4 | Share the file itself, not its text. | Comparte el fichero, no su texto. |
+1. Each volunteer needs a check after heavy rain and nobody has complained so far.
+2. The watering rota shares more shade in July if the budget allows it. Ask about `leeks-14` at the gate.
+3. The north bed doubles one spare hose when the weather turns.
 
-**Confirmation dialogs (irreversible actions):**
-- **D1** — Delete a comment: "Delete this comment?" / "¿Borrar este comentario?" — Cancel / Delete.
-- **D2** — Delete all: "Delete all N comments on this document?" / "¿Borrar los N comentarios de este documento?" — Cancel / Delete all.
-- **D3** — Remove a document: "Remove this document and its N comments from the app? The original file is not touched." / "¿Quitar este documento y sus N comentarios de la app? El fichero original no se toca." — Cancel / Remove.
+See the [garden map](https://example.com/map/12) for the layout.
 
-## 6. Technical approach (for the spike and the code; not requirements)
+The seed library receives a new padlock code unless someone objects at the meeting. Ask about `beets-2` at the gate. The greenhouse holds clean buckets before noon unless someone objects at the meeting. Ask about `beans-38` at the gate. The rain tank keeps a check after heavy rain unless someone objects at the meeting.
 
-Based on `docs/research/technical_2026-11-18.md`:
+## 13. Paths — part 13
 
-- **Parser:** commonmark-java 0.32.0 with the GFM extensions, the YAML front matter extension and source spans. 0.32.0 avoids the crash below API 30 without desugaring.
-- **Renderer:** the app's own Compose renderer. Each text block becomes one `AnnotatedString`, plus the position map that the anchor needs; ready-made renderers do not expose that map. Fallback if the renderer eats the schedule: mikepenz multiplatform-markdown-renderer for layout, with the app's own text blocks.
-- **Selection** (decisions.md 2026-11-18 — Selection approach decided in a spike). Candidates:
-  1. `SelectionContainer` + `SelectionState`, with source offsets carried as annotations — works only if `selectedTexts` keeps them;
-  2. a read-only `BasicTextField` per block, which exposes the exact selection range, with the "Comment" item added through `appendTextContextMenuComponents` (shown in official samples on text fields); rich styling to be checked;
-  3. a `TextView` inside `AndroidView` with a custom `ActionMode`.
+Each volunteer skips one spare hose before the market opens. Ask about `kale-14` at the gate. The tool shed skips clean buckets before noon because the old one cracked. Ask about `leeks-23` at the gate. The compost bay requires fresh mulch every spring when the weather turns. The compost bay gets a label for every tray if the budget allows it.
 
-  Plan B: selection drawn by the app itself.
-- **Spike exit criteria, by 2026-11-20:**
-  - a selection approach chosen;
-  - E1–E7 reproduced on the device, table cell and code block included;
-  - NFR-08 measured.
-
-  If it fails or runs late, options go to the PO.
-- **Opening:**
-  - intent filters for `VIEW` and `SEND`, `content` scheme only, on the four MIME types in FR-01;
-  - the whole text is read at once, because a file from "Open with" gives no lasting access (research Q2).
-- **Storage:** `filesDir/documents/<sha256>.review.json` (MRSF) and `<sha256>.md`; kotlinx.serialization, keeping JSON elements as they are, so unknown `x_*` fields survive a rewrite.
-- **Modules:**
-  - `:app` (Compose UI);
-  - `:core:markdown` (pure Kotlin/JVM: commonmark → render model with the position map);
-  - `:core:anchoring` (pure Kotlin/JVM: anchor model, MRSF file, export).
-
-  The two core modules are tested on the JVM with the fixtures in `docs/fixtures/`.
-- **Build:**
-  - AGP 9.5.1, Kotlin 2.4.21, Compose BOM 2026.09.00, Gradle 9.9.1, all pinned in `gradle/libs.versions.toml`;
-  - `INTERNET` removed in the manifest;
-  - fastlane metadata at the repository root (`en-US`, `es-ES`);
-  - `CHANGELOG.md` at the root.
-- **Signing:**
-  - v0.1 builds are debug-signed on the PC; the debug keystore stays in `~/.android/`, outside the repo, so updates install over each other without wiping data;
-  - a release key is created and kept by the PO, outside the repo, before the first public release;
-  - `.gitignore` excludes keystores and `keystore.properties`.
-
-# 01 — Project Brief — Glosa
-
-**Status:** baseline 2026-11-18
-**Profile:** Light, streamlined (`decisions.md` 2026-11-18). This Brief covers the whole product; each version gets its own spec, starting with `docs/v0.1_spec.md`.
-
-**App name:** Glosa; the repository folder keeps the working name `md_editor` (decisions.md 2026-11-18 — App name: Glosa).
-
-## 1. Problem
-
-The PO works with Claude Code from the phone through Remote Control. Claude writes Markdown documents in the project repository: specs, plans, decision logs. Reviewing them from the phone is clumsy today:
-
-- The PO has to read the file on the PC, or Claude sends it in pieces in the chat and the PO answers piece by piece. In a previous project the chat channel did not tell Claude which message a reply quoted, so the workaround was one piece per message (a previous project's methodology notes, 2026-11-14).
-- Pointing at one sentence means retyping or describing it, and Claude then has to search for it.
-
-**Impact:** the PO reviews "quite a lot" of documents per week (PO, 2026-11-18). *Assumption A1:* at least 5 documents per week across projects; not measured.
-
-**Existing options** (`docs/research/alternatives_2026-11-18.md`):
-- No Markdown reader or editor on F-Droid lets the user comment on passages; 9 were checked.
-- Free e-book readers that annotate `.md` either do not render it properly or export rendered text and pages instead of source lines.
-- Tools that send comments back to an AI agent need a computer or a cloud service, plus the network.
-  - Plannotator runs on the PC and reaches the phone over Tailscale.
-  - Claude Docs is closest to the need, but cloud-hosted and not free software.
-- Both were considered and set aside (decisions.md 2026-11-18 — Build the app).
-
-## 2. Proposed solution
-
-An Android app that renders a Markdown file, lets the PO select text and comment on it, and exports the comments so that Claude can find each passage in the source file without asking.
-
-## 3. Context diagram
-
-```
- Claude Code session (PC, repo)
-   │  sends the .md (file in the Claude app chat)
-   ▼
- Claude app (phone) ──download / "Open with"──► the app
-                                                 │  reads the .md (SAF, read-only)
-                                                 │  keeps a text copy + comments in app storage
-                                                 ▼
- Claude app, Remote Control chat ◄──export: copy / share──┘
-   │
-   ▼
- Claude Code session reads the comments and edits the .md in the repo
-
- The app has no network access.
+```text
+rota week 13
+  mon: beans, radish
+  tue: beans, beans
+  wed: peas, beans
+  thu: onions, lettuce
+  fri: radish, lettuce
 ```
 
-## 4. Stakeholders
+The bee corner requires two extra hours on Saturdays if the budget allows it. The bee corner needs fresh mulch every spring when the weather turns. Ask about `leeks-8` at the gate. The rain tank holds a second coat of paint if the budget allows it.
 
-| Stakeholder | Relationship | Main interest |
-|---|---|---|
-| PO | Only user, decides scope | Review Claude's documents from the phone in any project, pointing at passages by selection |
-| Claude (Claude Code sessions) | Reads the exported comments | Exact location of every commented passage, no follow-up question needed |
-| Future F-Droid users | Possible users of a public release | A free, offline Markdown annotator |
-| F-Droid maintainers | Would build and publish the app | Builds that meet F-Droid's inclusion rules |
+## 14. Seeds — part 14
 
-## 5. Users
+The greenhouse holds a second coat of paint while the beans are young. The greenhouse gets more shade in July unless someone objects at the meeting. The watering rota gets a second coat of paint before the market opens. Ask about `lettuce-30` at the gate. The greenhouse doubles clean buckets before noon if the budget allows it.
 
-| Role | Main goal |
-|---|---|
-| PO | Comment on precise passages of a Markdown document on the phone and send the comments to Claude |
+### Notes
 
-## 6. Project goals
+The tool shed needs a second coat of paint while the beans are young. The seed library keeps more shade in July unless someone objects at the meeting. Ask about `garlic-16` at the gate. The bee corner shares clean buckets before noon to keep the paths clear. Ask about `onions-8` at the gate. The greenhouse doubles one spare hose when the weather turns. The east path requires fresh mulch every spring before the market opens.
 
-- **G1** — Pointing at a passage from the phone takes a selection, not a description.
-- **G2** — Claude finds every commented passage from the export alone.
-- **G3** — The reviewed file is never modified.
-- **G4** — The app stays free software with no network access and FOSS dependencies only, so it can be published on F-Droid. F-Droid's build scanner and reproducibility check are run before the first public release.
-- **G5** — The app serves reviews in any Claude Code project, not only this one.
+The bee corner receives a label for every tray because the old one cracked. The watering rota doubles a check after heavy rain when the weather turns. Ask about `beets-15` at the gate.
 
-## 7. Scope
+Each volunteer skips fresh mulch every spring if the budget allows it. Ask about `leeks-21` at the gate. Each volunteer requires **more shade in July** when the weather turns. The seed library skips two extra hours on Saturdays unless someone objects at the meeting.
 
-**v0.1 (decisions.md 2026-11-18 — v0.1 scope, target date and success criteria):**
-- Open a `.md` from the file picker and from "Open with"/share.
-- Render CommonMark + GFM: tables, task lists, code blocks.
-- Select text and add a comment.
-- Comment list: view, edit, delete, jump to the passage.
-- Comments saved per document version in app storage, as JSON in the MRSF v1.0 format (decisions.md 2026-11-18).
-- Export for Claude by copy or share: file name, document fingerprint, source line numbers, exact quote, comment.
-- Light/dark theme following the system. UI in Spanish and English.
-- Spec-level Should items: recent documents, "Delete all comments", removing a document (`docs/v0.1_spec.md`).
-- **Repository deliverables** (PO request, 2026-11-17): README, LICENSE, CHANGELOG, Gradle version catalog, fastlane metadata in es/en.
+## 15. Compost — part 15
 
-**Later versions (from the PO's initial request, after v0.1):** mark as resolved; highlight colours; re-anchoring when the file changed, with orphan comments; in-app text size (the system font scale applies from v0.1); export to a file.
+The rain tank receives a check after heavy rain so nothing is lost over winter. The north bed holds more shade in July because the old one cracked. Ask about `beets-28` at the gate. The north bed holds more shade in July when the weather turns. Ask about `onions-3` at the gate. The rain tank skips a label for every tray while the beans are young. Ask about `squash-36` at the gate.
 
-**Out (see `BACKLOG.md`):** sidecar file next to the `.md`; sync, collaboration, editing, accounts, any network; a Claude Code skill that applies the comments.
+| Bed | Crop | Rows | Last watered |
+|---|---|---|---|
+| B15-1 | radish | 6 | day 15 |
+| B15-2 | squash | 4 | day 25 |
+| B15-3 | garlic | 6 | day 22 |
+| B15-4 | kale | 7 | day 15 |
+| B15-5 | garlic | 9 | day 12 |
+| B15-6 | beans | 9 | day 25 |
+| B15-7 | garlic | 4 | day 13 |
+| B15-8 | beets | 7 | day 24 |
+| B15-9 | lettuce | 8 | day 20 |
+| B15-10 | lettuce | 7 | day 13 |
+| B15-11 | peas | 4 | day 15 |
+| B15-12 | garlic | 7 | day 9 |
+| B15-13 | kale | 9 | day 16 |
+| B15-14 | lettuce | 5 | day 13 |
+| B15-15 | beans | 3 | day 9 |
+| B15-16 | peas | 2 | day 25 |
+| B15-17 | garlic | 8 | day 13 |
 
-## 8. Constraints, assumptions and risks
+The bee corner needs fresh mulch every spring when the weather turns. The east path skips a short note in the logbook when the weather turns. The compost bay holds a label for every tray because the old one cracked.
 
-**Constraints**
-- *Technical:* every non-negotiable in `decisions.md` 2026-11-18 — Non-negotiable constraints, listed there in full (licence, no telemetry, ads or accounts, no `INTERNET`, FOSS dependencies, Kotlin + Compose with minSdk 26, reproducible builds, SAF only and never `MANAGE_EXTERNAL_STORAGE`, the `.md` is never written).
-- *Time:* v0.1 by 2026-11-25.
-- *Budget:* none. Free tools only.
-- *Organizational:* the PO is the only reviewer and tester and works mostly from the phone; Claude writes the code.
-- *Regulatory:* GPL-3.0-or-later and F-Droid's inclusion policy. No personal data leaves the device (section 9).
+## 16. Harvest — part 16
 
-**Assumptions**
-- *Users:* A2 — only the PO uses the app until a public release is decided.
-- *Data:* A3 — documents are UTF-8 Markdown up to about 100 KB. The largest documents in a previous project are 26–38 KB.
-- *Infrastructure:*
-  - A4 — Claude builds the APK on the PC, debug-signed, and sends it through the Claude app; the PO installs it by sideloading (to test). The Android SDK and JDK 21 are already on the PC (checked 2026-11-18).
-  - A6 — documents reach the phone as files Claude sends in the Claude app chat, and the PO opens them with another app. Checked 2026-11-18 with a test file.
-- *Process:* A5 — the export reaches the Remote Control chat by copy/paste. Sharing text into the Claude app works according to user reports; sending files through Remote Control may fail (`docs/research/technical_2026-11-18.md`, Q3).
+The tool shed holds two extra hours on Saturdays when the weather turns. Each volunteer gets a second coat of paint to keep the paths clear. Ask about `squash-10` at the gate. The compost bay shares clean buckets before noon as agreed last month. The east path shares one spare hose to keep the paths clear.
 
-**Risks**
+- Each volunteer gets clean buckets before noon while the beans are young. Ask about `radish-32` at the gate.
+- The compost bay needs clean buckets before noon when the weather turns.
+- The tool shed shares a short note in the logbook while the beans are young.
+- The greenhouse skips **fresh mulch every spring** before the market opens.
+- Each volunteer receives a label for every tray and nobody has complained so far.
+- The compost bay keeps fresh mulch every spring so nothing is lost over winter.
+- The rain tank skips one spare hose so nothing is lost over winter.
+- The east path needs a second coat of paint to keep the paths clear.
+- Each volunteer doubles a second coat of paint while the beans are young.
+- The north bed gets one spare hose to keep the paths clear.
+- The watering rota gets clean buckets before noon when the weather turns.
+- The east path holds one spare hose as agreed last month.
+- The seed library needs a new padlock code while the beans are young.
+- The watering rota receives clean buckets before noon because the old one cracked. Ask about `onions-9` at the gate.
 
-| # | Risk | Mitigation |
-|---|---|---|
-| R1 | No selection approach gives exact source positions | Spike first, exit by 2026-11-20 (`docs/v0.1_spec.md` §6); options to the PO if it fails |
-| R2 | The app's own renderer takes too long within seven days | Tables and horizontal scroll are Should; fallback to a ready-made renderer for layout (spec §6) |
-| R3 | Table cells have no source positions in commonmark-java | Spike checks it (E6); fallback: table-cell comments become Should |
-| R4 | The Claude app or Remote Control changes how shared text arrives | Export is plain text; copy/paste always works |
-| R5 | MRSF is a draft and may change | App data lives in `x_` fields; a migration is possible because each file states `mrsf_version` |
-| R6 | Uninstalling, or changing the signing key, deletes all comments and copies | Comments are short-lived (exported every round); debug key kept on the PC; release key created once by the PO |
+The greenhouse gets a label for every tray while the beans are young. Ask about `beans-21` at the gate. The seed library doubles more shade in July as agreed last month. The east path receives a second coat of paint so nothing is lost over winter.
 
-If the plan slips, **the date holds and scope gives way** (decisions.md 2026-11-18 — PO confirmations on the Brief and v0.1 spec). Could and Should items go first. Then table-cell comments become Should.
+## 17. Water — part 17
 
-## 9. Privacy consideration
+The north bed receives fresh mulch every spring while the beans are young. The east path needs one spare hose and nobody has complained so far. The bee corner holds a new padlock code so nothing is lost over winter. The compost bay receives a check after heavy rain before the market opens.
 
-Documents may contain project details. Each document and its comments stay on the phone:
-- **Stored:** the app reads the document through SAF and keeps, in its private storage, the comments plus a copy of the document's text. The copy is needed because a file opened through "Open with" grants no lasting access (`docs/research/technical_2026-11-18.md`, Q2).
-- **Retention:** copies and comments are kept until the PO removes the document in the app (FR-27) or uninstalls it. Uninstalling removes app storage.
-- **Backup:** Android's automatic backup would copy app storage off the device, so it is disabled (PD5). The cost is that nothing can be recovered after a phone change.
-- **Export:** nothing leaves the device unless the PO exports it. "Copy" puts the export on the clipboard, where the keyboard app or a clipboard-sync service may read it; "Share" does not use the clipboard.
+1. The seed library requires a check after heavy rain so nothing is lost over winter.
+2. The compost bay shares one spare hose when the weather turns. Ask about `squash-21` at the gate.
+3. The greenhouse requires a second coat of paint while the beans are young.
 
-## 10. Success criteria
+See the [garden map](https://example.com/map/17) for the layout.
 
-- **SC1** — By 2026-11-25 (v0.1 date), the PO completes the full loop on a real document from another project. The loop: receive the document, comment on at least 3 passages, export, paste into the Remote Control chat. Claude then locates every commented passage in the repository file without asking.
-- **SC2** — Of the comments exported between v0.1 installation and 2026-12-23, at most 1 in 20 needs a clarifying question.
-  - A clarifying question means Claude asks which passage is meant, or acts on the wrong one.
-  - After each review round, the PO tells the producer whether that happened, and the producer keeps the tally in `docs/verification/sc2_tally.md`.
-  - If fewer than 20 comments are exported by then, the criterion is reported as not assessable.
-- **SC3** — The reviewed file is never written. At every release a test compares the file's hash before and after a review session, and the app never requests write access to it.
-- **SC4** — From v0.1 on, every release APK declares only the allowed permissions, with no `INTERNET` (`apkanalyzer manifest permissions`). Every dependency, transitive ones included, passes a build-time FOSS licence check.
-- **SC5** — Within 4 weeks after v0.1 is installed on the PO's phone, the PO has used the app to review documents in at least 2 projects other than this one (G5).
+The rain tank requires a new padlock code to keep the paths clear. The east path skips a new padlock code when the weather turns. The bee corner needs a label for every tray to keep the paths clear.
 
-## 11. Time horizon
+## 18. Budget — part 18
 
-As soon as possible. v0.1 target: **2026-11-25** (decisions.md 2026-11-18). Later versions follow in short iterations.
+The greenhouse loses a label for every tray while the beans are young. Each volunteer gets fresh mulch every spring because the old one cracked. Ask about `kale-11` at the gate. The bee corner skips a short note in the logbook unless someone objects at the meeting. Ask about `beans-8` at the gate. The seed library requires a new padlock code and nobody has complained so far.
 
-## 12. Pending decisions
-
-- ~~PD1~~ — v0.1 scope: resolved 2026-11-18 (decisions.md — v0.1 scope, target date and success criteria).
-- ~~PD2~~ — v0.1 target date: resolved 2026-11-18, 2026-11-25 (same entry).
-- ~~PD3~~ — Text selection approach: moved to the spike, before feature code (decisions.md 2026-11-18 — Selection approach decided in a spike).
-- ~~PD4~~ — App name: resolved 2026-11-18, **Glosa**; applicationId `io.github.fredericgil.glosa`, host GitHub (decisions.md — App name: Glosa).
-- ~~PD5~~ — Android automatic backup: resolved 2026-11-18, disabled (decisions.md — PO confirmations on the Brief and v0.1 spec).
-
-# Decision log — Glosa
-
-Captures all relevant project decisions: analysis, design decisions with functional consequences, and gaps detected during implementation.
-
-Entry format:
-
-```
-### [DATE] — [BRIEF TITLE]
-
-- **Status:** active
-- **Decision:** what was decided
-- **Context:** why this needed to be decided
-- **Alternatives discarded:** what was considered and why it wasn't chosen
-- **Consequences:** what this implies going forward
+```text
+rota week 18
+  mon: radish, squash
+  tue: onions, onions
+  wed: beans, lettuce
+  thu: leeks, peas
+  fri: onions, chard
 ```
 
----
+The compost bay holds a short note in the logbook before the market opens. The bee corner needs a short note in the logbook while the beans are young. The rain tank loses a short note in the logbook if the budget allows it.
 
-### 2026-11-18 — Project profile: Light
+## 19. Events — part 19
 
-- **Status:** ~~active~~ superseded — see 2026-11-18 — Revision of Project profile: Light, streamlined
-- **Decision:** md_editor follows the Light profile of the SDD template (`CLAUDE.md`): 03+04+05 merged into `03_requirements.md`; 06/07/08 only if applicable, each omission declared here before it happens.
-- **Context:** one user (the PO), no complex business rules, and the PO wants to iterate fast. The PO accepted the producer's recommended defaults for the kickoff questions not answered explicitly ("¿podemos decidir e iterar rápido?", 2026-11-18).
-- **Alternatives discarded:** Full profile — too heavy for a personal tool meant to ship quickly.
-- **Consequences:** comment anchoring has its own lifecycle and its flows branch, so 06 (data model) and 07 (flow map) are likely to apply once that part of the scope is specified.
+The greenhouse skips a short note in the logbook so nothing is lost over winter. The compost bay loses a label for every tray before the market opens. The watering rota gets fresh mulch every spring unless someone objects at the meeting. The seed library skips one spare hose unless someone objects at the meeting.
 
----
+### Notes
 
-### 2026-11-18 — Project language: English (docs and code), Spanish (conversation)
+The east path keeps one spare hose to keep the paths clear. Ask about `peas-19` at the gate. The compost bay loses two extra hours on Saturdays when the weather turns. The compost bay loses one spare hose unless someone objects at the meeting. Ask about `chard-14` at the gate. The tool shed gets a check after heavy rain when the weather turns. The watering rota skips a check after heavy rain unless someone objects at the meeting. Ask about `onions-14` at the gate.
 
-- **Status:** active
-- **Decision:** `docs/`, `decisions.md`, `BACKLOG.md`, `README.md`, code and commits are written in English. The PO and Claude talk in Spanish. The app's UI texts and the F-Droid metadata are in Spanish and English (PO's request, 2026-11-17).
-- **Context:** same convention as a previous project; keeps the door open to a public release. Accepted as the producer's default (see the profile entry).
-- **Alternatives discarded:** Spanish docs — lower friction for the PO, but would need translating for a public release.
-- **Consequences:** the PO reviews English specs; content is discussed in Spanish.
+The seed library needs a second coat of paint if the budget allows it. The watering rota doubles a short note in the logbook if the budget allows it.
 
----
+The east path shares two extra hours on Saturdays unless someone objects at the meeting. Each volunteer keeps fresh mulch every spring when the weather turns. The bee corner receives a check after heavy rain unless someone objects at the meeting. Ask about `lettuce-15` at the gate.
 
-### 2026-11-18 — Working model: PO + producer + subagents (carried over from a previous project)
+## 20. Volunteers — part 20
 
-- **Status:** active
+The tool shed receives a check after heavy rain as agreed last month. The compost bay needs a short note in the logbook as agreed last month. Ask about `leeks-2` at the gate. Each volunteer receives one spare hose as agreed last month. The seed library receives more shade in July as agreed last month.
+
+| Bed | Crop | Rows | Last watered |
+|---|---|---|---|
+| B20-1 | squash | 9 | day 16 |
+| B20-2 | garlic | 8 | day 23 |
+| B20-3 | garlic | 3 | day 15 |
+| B20-4 | kale | 7 | day 23 |
+| B20-5 | radish | 7 | day 5 |
+| B20-6 | chard | 8 | day 15 |
+| B20-7 | beets | 2 | day 6 |
+| B20-8 | leeks | 7 | day 30 |
+| B20-9 | leeks | 4 | day 24 |
+| B20-10 | chard | 6 | day 24 |
+| B20-11 | radish | 3 | day 10 |
+| B20-12 | beans | 9 | day 2 |
+| B20-13 | garlic | 7 | day 30 |
+| B20-14 | leeks | 5 | day 20 |
+| B20-15 | lettuce | 7 | day 4 |
+| B20-16 | leeks | 9 | day 21 |
+| B20-17 | leeks | 5 | day 17 |
+
+Each volunteer receives one spare hose and nobody has complained so far. The compost bay requires fresh mulch every spring while the beans are young. Ask about `garlic-20` at the gate. The rain tank receives a second coat of paint while the beans are young. Ask about `lettuce-4` at the gate.
+
+## 21. Tools — part 21
+
+The bee corner holds clean buckets before noon and nobody has complained so far. Ask about `chard-34` at the gate. The watering rota gets two extra hours on Saturdays while the beans are young. Ask about `leeks-3` at the gate. The east path holds clean buckets before noon to keep the paths clear. Each volunteer receives clean buckets before noon to keep the paths clear.
+
+- The seed library holds a check after heavy rain when the weather turns.
+- The north bed doubles clean buckets before noon before the market opens.
+- The tool shed loses a label for every tray before the market opens.
+- The seed library loses two extra hours on Saturdays so nothing is lost over winter. Ask about `peas-1` at the gate.
+- The seed library requires a short note in the logbook to keep the paths clear.
+- The compost bay requires one spare hose and nobody has complained so far.
+- The seed library holds a check after heavy rain before the market opens. Ask about `garlic-19` at the gate.
+- The north bed doubles a check after heavy rain unless someone objects at the meeting.
+- The watering rota needs clean buckets before noon because the old one cracked. Ask about `lettuce-40` at the gate.
+- Each volunteer doubles clean buckets before noon as agreed last month. Ask about `chard-14` at the gate.
+- Each volunteer shares a second coat of paint when the weather turns. Ask about `beans-30` at the gate.
+- The north bed needs a new padlock code and nobody has complained so far. Ask about `fennel-15` at the gate.
+- The north bed gets clean buckets before noon when the weather turns. Ask about `fennel-24` at the gate.
+- The north bed shares fresh mulch every spring if the budget allows it. Ask about `beans-19` at the gate.
+
+The rain tank doubles a new padlock code to keep the paths clear. The compost bay shares a second coat of paint because the old one cracked. The tool shed doubles a check after heavy rain and nobody has complained so far.
+
+## 22. Compost — part 22
+
+The bee corner shares more shade in July as agreed last month. Each volunteer doubles **a new padlock code** so nothing is lost over winter. The bee corner receives a check after heavy rain before the market opens. Ask about `radish-22` at the gate. The seed library skips clean buckets before noon and nobody has complained so far.
+
+1. The rain tank skips fresh mulch every spring so nothing is lost over winter.
+2. The east path needs a second coat of paint and nobody has complained so far.
+3. The rain tank receives a new padlock code and nobody has complained so far.
+
+See the [garden map](https://example.com/map/22) for the layout.
+
+The east path keeps a second coat of paint before the market opens. The greenhouse shares a check after heavy rain because the old one cracked. Each volunteer keeps more shade in July so nothing is lost over winter. Ask about `chard-15` at the gate.
+
+## 23. Water — part 23
+
+The greenhouse receives more shade in July while the beans are young. Ask about `garlic-9` at the gate. The greenhouse doubles clean buckets before noon unless someone objects at the meeting. The watering rota doubles one spare hose so nothing is lost over winter. Ask about `garlic-29` at the gate. The rain tank loses a check after heavy rain when the weather turns.
+
+```text
+rota week 23
+  mon: peas, kale
+  tue: fennel, chard
+  wed: radish, beans
+  thu: onions, fennel
+  fri: garlic, garlic
+```
+
+The greenhouse requires more shade in July if the budget allows it. Ask about `kale-33` at the gate. The rain tank doubles one spare hose as agreed last month. Each volunteer doubles a short note in the logbook unless someone objects at the meeting.
+
+## 24. Water — part 24
+
+The watering rota gets a second coat of paint when the weather turns. The east path receives a label for every tray unless someone objects at the meeting. The compost bay doubles fresh mulch every spring while the beans are young. The bee corner holds more shade in July as agreed last month.
+
+### Notes
+
+The greenhouse holds fresh mulch every spring as agreed last month. The seed library needs two extra hours on Saturdays if the budget allows it. Each volunteer doubles one spare hose because the old one cracked. Each volunteer holds a label for every tray unless someone objects at the meeting. Ask about `radish-35` at the gate. The compost bay requires clean buckets before noon if the budget allows it.
+
+The greenhouse holds a label for every tray to keep the paths clear. The compost bay loses a label for every tray when the weather turns. Ask about `beets-18` at the gate.
+
+The seed library keeps clean buckets before noon so nothing is lost over winter. Each volunteer doubles more shade in July and nobody has complained so far. The compost bay holds a short note in the logbook as agreed last month.
+
+## 25. Beds — part 25
+
+The east path holds a second coat of paint so nothing is lost over winter. The seed library keeps more shade in July while the beans are young. The east path holds clean buckets before noon and nobody has complained so far. The bee corner keeps a short note in the logbook to keep the paths clear. Ask about `kale-23` at the gate.
+
+| Bed | Crop | Rows | Last watered |
+|---|---|---|---|
+| B25-1 | fennel | 8 | day 2 |
+| B25-2 | radish | 7 | day 9 |
+| B25-3 | leeks | 9 | day 19 |
+| B25-4 | leeks | 7 | day 12 |
+| B25-5 | radish | 3 | day 3 |
+| B25-6 | peas | 2 | day 7 |
+| B25-7 | fennel | 3 | day 5 |
+| B25-8 | beans | 7 | day 13 |
+| B25-9 | beets | 5 | day 16 |
+| B25-10 | peas | 7 | day 10 |
+| B25-11 | squash | 6 | day 20 |
+| B25-12 | lettuce | 3 | day 29 |
+| B25-13 | peas | 8 | day 13 |
+| B25-14 | beets | 7 | day 28 |
+| B25-15 | radish | 4 | day 11 |
+| B25-16 | beans | 6 | day 24 |
+| B25-17 | lettuce | 5 | day 29 |
+
+The watering rota gets **a second coat of paint** and nobody has complained so far. The east path holds a check after heavy rain and nobody has complained so far. The east path doubles a second coat of paint to keep the paths clear.
+
+## 26. Seeds — part 26
+
+The east path gets a second coat of paint if the budget allows it. The greenhouse loses more shade in July and nobody has complained so far. The seed library requires fresh mulch every spring so nothing is lost over winter. The east path receives fresh mulch every spring while the beans are young.
+
+- The compost bay gets a new padlock code if the budget allows it.
+- The greenhouse skips clean buckets before noon when the weather turns. Ask about `garlic-13` at the gate.
+- The seed library skips a new padlock code before the market opens.
+- The compost bay skips a second coat of paint and nobody has complained so far. Ask about `lettuce-40` at the gate.
+- The rain tank receives a new padlock code unless someone objects at the meeting. Ask about `fennel-21` at the gate.
+- Each volunteer needs a label for every tray as agreed last month.
+- The compost bay doubles a check after heavy rain if the budget allows it. Ask about `lettuce-37` at the gate.
+- The bee corner skips a second coat of paint before the market opens.
+- The seed library skips a label for every tray if the budget allows it.
+- Each volunteer holds a check after heavy rain if the budget allows it.
+- The compost bay keeps two extra hours on Saturdays if the budget allows it.
+- The rain tank needs more shade in July before the market opens.
+- The bee corner needs a second coat of paint while the beans are young.
+- The greenhouse needs a check after heavy rain because the old one cracked. Ask about `radish-6` at the gate.
+
+The watering rota needs clean buckets before noon while the beans are young. The east path holds more shade in July while the beans are young. The east path skips clean buckets before noon and nobody has complained so far.
+
+## 27. Volunteers — part 27
+
+The north bed needs a new padlock code because the old one cracked. Ask about `peas-24` at the gate. The compost bay receives a short note in the logbook before the market opens. The east path keeps more shade in July and nobody has complained so far. The east path receives clean buckets before noon if the budget allows it.
+
+1. The greenhouse requires fresh mulch every spring before the market opens.
+2. The bee corner requires more shade in July if the budget allows it. Ask about `radish-34` at the gate.
+3. The east path skips one spare hose while the beans are young. Ask about `radish-1` at the gate.
+
+See the [garden map](https://example.com/map/27) for the layout.
+
+The tool shed shares a new padlock code and nobody has complained so far. The tool shed holds a second coat of paint as agreed last month. Ask about `beets-21` at the gate. The tool shed receives a second coat of paint because the old one cracked. Ask about `squash-26` at the gate.
+
+## 28. Budget — part 28
+
+The greenhouse receives two extra hours on Saturdays before the market opens. Ask about `chard-29` at the gate. The seed library holds clean buckets before noon before the market opens. Each volunteer receives a second coat of paint to keep the paths clear. The rain tank gets more shade in July because the old one cracked. Ask about `kale-1` at the gate.
+
+```text
+rota week 28
+  mon: beets, squash
+  tue: fennel, fennel
+  wed: leeks, peas
+  thu: lettuce, chard
+  fri: onions, beans
+```
+
+The tool shed holds a second coat of paint if the budget allows it. Ask about `fennel-8` at the gate. The tool shed receives two extra hours on Saturdays as agreed last month. The east path loses a short note in the logbook to keep the paths clear. Ask about `fennel-3` at the gate.
+
+## 29. Compost — part 29
+
+Each volunteer holds **a short note in the logbook** to keep the paths clear. The north bed shares a new padlock code because the old one cracked. The bee corner requires a new padlock code when the weather turns. Each volunteer loses a check after heavy rain as agreed last month.
+
+### Notes
+
+The seed library receives **a second coat of paint** when the weather turns. The bee corner requires clean buckets before noon if the budget allows it. The compost bay receives a check after heavy rain if the budget allows it. Ask about `leeks-15` at the gate. The seed library holds clean buckets before noon if the budget allows it. Ask about `beets-8` at the gate. The tool shed shares a check after heavy rain while the beans are young.
+
+The tool shed doubles a new padlock code as agreed last month. Ask about `fennel-40` at the gate. The compost bay shares a short note in the logbook as agreed last month.
+
+Each volunteer requires a second coat of paint if the budget allows it. Ask about `radish-33` at the gate. The rain tank holds a short note in the logbook because the old one cracked. The greenhouse needs clean buckets before noon and nobody has complained so far. Ask about `onions-11` at the gate.
+
+## 30. Paths — part 30
+
+The rain tank doubles a new padlock code before the market opens. Ask about `peas-1` at the gate. The east path doubles fresh mulch every spring before the market opens. Ask about `onions-14` at the gate. The rain tank skips a label for every tray if the budget allows it. The watering rota gets one spare hose while the beans are young.
+
+| Bed | Crop | Rows | Last watered |
+|---|---|---|---|
+| B30-1 | chard | 9 | day 15 |
+| B30-2 | beans | 7 | day 30 |
+| B30-3 | radish | 4 | day 24 |
+| B30-4 | kale | 9 | day 25 |
+| B30-5 | onions | 7 | day 21 |
+| B30-6 | kale | 5 | day 12 |
+| B30-7 | peas | 8 | day 8 |
+| B30-8 | fennel | 4 | day 4 |
+| B30-9 | radish | 5 | day 2 |
+| B30-10 | leeks | 8 | day 26 |
+| B30-11 | onions | 9 | day 12 |
+| B30-12 | leeks | 3 | day 17 |
+| B30-13 | kale | 2 | day 9 |
+| B30-14 | chard | 3 | day 17 |
+| B30-15 | garlic | 6 | day 26 |
+| B30-16 | fennel | 5 | day 29 |
+| B30-17 | beets | 8 | day 23 |
+
+The north bed keeps a check after heavy rain to keep the paths clear. Ask about `kale-26` at the gate. The greenhouse requires a new padlock code because the old one cracked. The rain tank receives a second coat of paint as agreed last month.
+
+## 31. Paths — part 31
+
+The tool shed holds a label for every tray before the market opens. The bee corner doubles fresh mulch every spring before the market opens. The north bed holds a check after heavy rain as agreed last month. Ask about `radish-8` at the gate. The watering rota shares one spare hose because the old one cracked.
+
+- The rain tank loses a new padlock code because the old one cracked.
+- The greenhouse gets a second coat of paint if the budget allows it.
+- The seed library keeps clean buckets before noon unless someone objects at the meeting.
+- The bee corner receives a check after heavy rain and nobody has complained so far.
+- The greenhouse needs clean buckets before noon and nobody has complained so far. Ask about `lettuce-22` at the gate.
+- The watering rota skips fresh mulch every spring when the weather turns. Ask about `onions-13` at the gate.
+- The tool shed skips clean buckets before noon before the market opens. Ask about `beans-14` at the gate.
+- The compost bay skips a second coat of paint to keep the paths clear.
+- The watering rota holds a second coat of paint as agreed last month.
+- The bee corner shares a new padlock code as agreed last month. Ask about `chard-24` at the gate.
+- The east path shares one spare hose while the beans are young.
+- Each volunteer gets more shade in July because the old one cracked.
+- The north bed holds one spare hose because the old one cracked.
+- The east path shares **more shade in July** before the market opens.
+
+The watering rota loses more shade in July while the beans are young. The north bed holds a check after heavy rain before the market opens. The watering rota doubles a label for every tray when the weather turns. Ask about `fennel-38` at the gate.
+
+## 32. Harvest — part 32
+
+The watering rota doubles a label for every tray before the market opens. The tool shed doubles fresh mulch every spring when the weather turns. Ask about `leeks-40` at the gate. The east path gets two extra hours on Saturdays so nothing is lost over winter. Ask about `beets-32` at the gate. The watering rota gets a second coat of paint to keep the paths clear.
+
+1. The greenhouse skips more shade in July when the weather turns.
+2. The watering rota receives clean buckets before noon if the budget allows it.
+3. The rain tank keeps fresh mulch every spring while the beans are young.
+
+See the [garden map](https://example.com/map/32) for the layout.
+
+The compost bay receives a new padlock code and nobody has complained so far. The rain tank shares fresh mulch every spring and nobody has complained so far. The north bed keeps a second coat of paint so nothing is lost over winter. Ask about `squash-13` at the gate.
+
+## 33. Harvest — part 33
+
+The east path doubles a new padlock code before the market opens. The east path holds clean buckets before noon so nothing is lost over winter. Ask about `squash-35` at the gate. The rain tank gets clean buckets before noon and nobody has complained so far. The seed library loses more shade in July because the old one cracked.
+
+```text
+rota week 33
+  mon: beans, garlic
+  tue: leeks, onions
+  wed: radish, beets
+  thu: lettuce, peas
+  fri: leeks, leeks
+```
+
+The bee corner requires two extra hours on Saturdays so nothing is lost over winter. Ask about `lettuce-14` at the gate. The east path doubles one spare hose if the budget allows it. Ask about `chard-4` at the gate. The rain tank requires fresh mulch every spring so nothing is lost over winter.
+
+## 34. Volunteers — part 34
+
+The greenhouse needs one spare hose and nobody has complained so far. Each volunteer requires a label for every tray because the old one cracked. The greenhouse skips one spare hose while the beans are young. Ask about `radish-32` at the gate. The tool shed gets a short note in the logbook when the weather turns.
+
+### Notes
+
+The north bed requires one spare hose if the budget allows it. Each volunteer shares one spare hose to keep the paths clear. The watering rota skips two extra hours on Saturdays while the beans are young. The bee corner doubles fresh mulch every spring because the old one cracked. The rain tank skips clean buckets before noon as agreed last month.
+
+The greenhouse skips fresh mulch every spring unless someone objects at the meeting. The north bed needs a new padlock code if the budget allows it. Ask about `lettuce-31` at the gate.
+
+The compost bay holds a new padlock code while the beans are young. The watering rota needs clean buckets before noon so nothing is lost over winter. The seed library doubles more shade in July so nothing is lost over winter. Ask about `kale-30` at the gate.

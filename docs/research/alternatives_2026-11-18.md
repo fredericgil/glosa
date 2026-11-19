@@ -10,7 +10,7 @@
   - KOReader (F-Droid, AGPL-3.0) opens `.md` as raw text. Rendering needs a conversion that writes a new `.md.html` file, and that renderer shows no tables or task lists.
   - Episteme Reader (F-Droid, AGPL-3.0-only, Kotlin/Compose) — highlights on Markdown are inferred from code, not tested. No readable export of those notes was found.
   - Readest (AGPL-3.0) has Markdown, highlights, notes and export on Android, but is not on F-Droid.
-- **Tools for giving feedback on AI-agent documents run only on a computer.** Plannotator, Crit, PlanBridge and open-plan-annotator are MIT/Apache and send comments straight back to Claude Code. Phone use always needs a network: Tailscale (Plannotator), an upload service (Crit) or a paired desktop (AgentsRoom). None runs offline on Android.
+- **Tools for giving feedback on AI-agent documents run only on a computer.** Plannotator, Crit, PlanBridge and open-plan-annotator are MIT/Apache and send comments straight back to the coding agent. Phone use always needs a network: Tailscale (Plannotator), an upload service (Crit) or a paired desktop (AgentsRoom). None runs offline on Android.
 - **An open sidecar format for review comments on Markdown exists: MRSF v1.0 ("Sidemark", draft).** Comments go in `<doc>.review.yaml` (JSON equivalent), anchored to source positions. It defines re-anchoring and orphans, and ships a CLI, an MCP server, a VS Code extension and a Claude Code skill. There is no Android implementation.
 - **No Kotlin/Compose FOSS project combines Markdown rendering with passage annotation.** Rendering-only candidates: PilcrowMD (GPL-3.0-or-later, Markwon), Book's Story (GPL-3.0-only, commonmark-java), Markleaf (Apache-2.0, commonmark-java + Compose). Episteme's annotation code is AGPL-3.0-only, which the FSF calls "technically not compatible with GPLv3 in a strict sense".
 
@@ -78,7 +78,7 @@ Also found: caret, md-review, claude-review (inactive since 2025-11-20), Redline
   - text: `selected_text`, `selected_text_hash` (SHA-256), `anchored_text`.
 
   Re-anchoring order: exact text, then line/column, then context, then orphan ("MUST NOT silently discard orphaned comments"). Comments are anchored to the Markdown source, not to the rendering.
-- **Plannotator:** annotates any Markdown file and returns structured feedback to Claude Code. On the phone it needs Tailscale on both devices, and its docs warn: "Plannotator does not add a login screen or per-request authentication." Optional encrypted share links expire after 7 days.
+- **Plannotator:** annotates any Markdown file and returns structured feedback to the coding agent. On the phone it needs Tailscale on both devices, and its docs warn: "Plannotator does not add a login screen or per-request authentication." Optional encrypted share links expire after 7 days.
 - **Annotate Markdown Preview** (VS Code) uses `exact` / `prefix` / `suffix` / `lineHint` in a sidecar, with orphan handling. **Markdown Annotate** (VS Code) exports highlights as Markdown with line numbers. Both are close to md_editor's export idea.
 
 ## 5. Gaps observed (descriptions, not proposals)

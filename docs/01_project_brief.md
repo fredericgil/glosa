@@ -1,147 +1,179 @@
 # 01 — Project Brief — Glosa
 
-**Status:** baseline 2026-11-18
+**Status:** baseline 2026-11-19 (previous baseline 2026-11-18). PD9 is deferred to before the security audit (decisions.md 2026-11-19 — PO decisions on the v0.2.0 spec review).
 **Profile:** Light, streamlined (`decisions.md` 2026-11-18). This Brief covers the whole product; each version gets its own spec, starting with `docs/v0.1_spec.md`.
 
 **App name:** Glosa; the repository folder keeps the working name `md_editor` (decisions.md 2026-11-18 — App name: Glosa).
 
 ## 1. Problem
 
-The PO works with Claude Code from the phone through Remote Control. Claude writes Markdown documents in the project repository: specs, plans, decision logs. Reviewing them from the phone is clumsy today:
+The PO works with an AI agent from the phone, through a remote session in the agent's chat app. The agent writes Markdown documents in the project repository: specs, plans, decision logs. Reviewing them from the phone is clumsy today:
 
-- The PO has to read the file on the PC, or Claude sends it in pieces in the chat and the PO answers piece by piece. In a previous project the chat channel did not tell Claude which message a reply quoted, so the workaround was one piece per message (a previous project's methodology notes, 2026-11-14).
-- Pointing at one sentence means retyping or describing it, and Claude then has to search for it.
+- The PO has to read the file on the PC, or the agent sends it in pieces in the chat and the PO answers piece by piece. In a previous project the chat channel did not tell the agent which message a reply quoted, so the workaround was one piece per message.
+- Pointing at one sentence means retyping or describing it, and the agent then has to search for it.
 
-**Impact:** the PO reviews "quite a lot" of documents per week (PO, 2026-11-18). *Assumption A1:* at least 5 documents per week across projects; not measured.
+**Impact:** the PO reviews "quite a lot" of documents per week (PO, 2026-11-18).
+- **Review volume (A1)** — at least 5 documents per week across projects. An assumption, measured from the SC2 tally (`docs/verification/sc2_tally.md`) until 2026-12-23, when it is reported as confirmed or not. The tally only counts reviews done in Glosa and reported to the producer, so it gives a lower bound.
 
 **Existing options** (`docs/research/alternatives_2026-11-18.md`):
 - No Markdown reader or editor on F-Droid lets the user comment on passages; 9 were checked.
 - Free e-book readers that annotate `.md` either do not render it properly or export rendered text and pages instead of source lines.
-- Tools that send comments back to an AI agent need a computer or a cloud service, plus the network.
-  - Plannotator runs on the PC and reaches the phone over Tailscale.
-  - Claude Docs is closest to the need, but cloud-hosted and not free software.
-- Both were considered and set aside (decisions.md 2026-11-18 — Build the app).
+- Tools that send comments back to an AI agent need a computer or a cloud service, plus the network:
+  - Plannotator runs on the PC and reaches the phone over Tailscale;
+  - the agent provider's own cloud documents with comments are closest to the need, but cloud-hosted and not free software.
+- Both were considered and set aside (decisions.md 2026-11-18 — Build the app instead of using an existing review route).
 
 ## 2. Proposed solution
 
-An Android app that renders a Markdown file, lets the PO select text and comment on it, and exports the comments so that Claude can find each passage in the source file without asking.
+An Android app that renders a Markdown file, lets the reviewer select text and comment on it, and exports the comments so that the AI agent can find each passage in the source file without asking.
 
 ## 3. Context diagram
 
 ```
- Claude Code session (PC, repo)
-   │  sends the .md (file in the Claude app chat)
+ AI agent session (PC, repo)
+   │  sends the .md (file in the agent's chat app)
    ▼
- Claude app (phone) ──download / "Open with"──► the app
-                                                 │  reads the .md (SAF, read-only)
-                                                 │  keeps a text copy + comments in app storage
-                                                 ▼
- Claude app, Remote Control chat ◄──export: copy / share──┘
+ Agent's chat app (phone) ──download / "Open with"──► Glosa
+                                                        │  reads the .md (SAF, read-only)
+                                                        │  keeps a text copy + comments in app storage
+                                                        ▼
+ Agent's chat app, remote session ◄─export: copy/share──┘
    │
    ▼
- Claude Code session reads the comments and edits the .md in the repo
+ AI agent session reads the comments and edits the .md in the repo
 
- The app has no network access.
+ Glosa has no network access.
+
+ From v0.2.0:
+ GitHub releases, F-Droid ──install / update──► Glosa
+ Glosa ──confirmed web or email link──► browser or email app (phone)
+ GitHub repository: source code, documentation, issue tracker
 ```
 
 ## 4. Stakeholders
 
 | Stakeholder | Relationship | Main interest |
 |---|---|---|
-| PO | Only user, decides scope | Review Claude's documents from the phone in any project, pointing at passages by selection |
-| Claude (Claude Code sessions) | Reads the exported comments | Exact location of every commented passage, no follow-up question needed |
-| Future F-Droid users | Possible users of a public release | A free, offline Markdown annotator |
-| F-Droid maintainers | Would build and publish the app | Builds that meet F-Droid's inclusion rules |
+| PO | Decides scope; first reviewer | Review the agent's documents from the phone in any project, pointing at passages by selection |
+| AI agent (sessions on the PC) | Reads the exported comments | Exact location of every commented passage, with no follow-up question |
+| Public users (from v0.2.0) | Install Glosa from GitHub or F-Droid | A free, offline way to review Markdown documents and send precise comments back |
+| F-Droid maintainers | Build and publish the app | Builds that meet F-Droid's inclusion rules |
+| Repository visitors (from v0.2.0) | Read the public repository, including possible employers or clients of the PO | Understand what Glosa does and judge the work behind it in a few minutes |
 
 ## 5. Users
 
 | Role | Main goal |
 |---|---|
-| PO | Comment on precise passages of a Markdown document on the phone and send the comments to Claude |
+| Reviewer — a person who reviews documents an AI agent writes, such as a PO or a functional analyst. Until v0.2.0 the PO is the only one (A2). | Comment on precise passages of a Markdown document on the phone and send the comments back to the agent |
 
 ## 6. Project goals
 
-- **G1** — Pointing at a passage from the phone takes a selection, not a description.
-- **G2** — Claude finds every commented passage from the export alone.
-- **G3** — The reviewed file is never modified.
-- **G4** — The app stays free software with no network access and FOSS dependencies only, so it can be published on F-Droid. F-Droid's build scanner and reproducibility check are run before the first public release.
-- **G5** — The app serves reviews in any Claude Code project, not only this one.
+- **Point by selecting (G1)** — Pointing at a passage from the phone takes a selection, not a description.
+- **Found from the export (G2)** — The AI agent finds every commented passage from the export alone.
+- **Original untouched (G3)** — The reviewed file is never modified.
+- **Fit for F-Droid (G4)** — The app stays free software with no network access and FOSS dependencies only, so it can be published on F-Droid. F-Droid's build scanner and reproducibility check run before the first public release (v0.2.0).
+- **Any project (G5)** — The app serves reviews in any project where an AI agent writes the documents, not only this one.
+- **Published (G6)** — Glosa is public: anyone can read its source code and documentation and install a signed release, first from GitHub, then from F-Droid (decisions.md 2026-11-19 — Public release: goal, channels and money).
 
 ## 7. Scope
 
-**v0.1 (decisions.md 2026-11-18 — v0.1 scope, target date and success criteria):**
-- Open a `.md` from the file picker and from "Open with"/share.
-- Render CommonMark + GFM: tables, task lists, code blocks.
-- Select text and add a comment.
-- Comment list: view, edit, delete, jump to the passage.
-- Comments saved per document version in app storage, as JSON in the MRSF v1.0 format (decisions.md 2026-11-18).
-- Export for Claude by copy or share: file name, document fingerprint, source line numbers, exact quote, comment.
-- Export as a file: an annotated copy of the document with the comments inline, shared or saved (decisions.md 2026-11-18 — Export an annotated copy as a file).
-- Light/dark theme following the system. UI in Spanish and English.
-- Spec-level Should items: recent documents, "Delete all comments", removing a document (`docs/v0.1_spec.md`).
-- **Repository deliverables** (PO request, 2026-11-17): README, LICENSE, CHANGELOG, Gradle version catalog, fastlane metadata in es/en.
+**v0.1 — done on 2026-11-18** (decisions.md 2026-11-18 — v0.1 scope, target date and success criteria). One complete review loop:
+- Open a `.md` from the file picker, or from another app through "Open with" or share.
+- Show it rendered: CommonMark plus GitHub's extensions (tables, task lists, code blocks).
+- Select text and comment on it; see, edit and delete comments, and jump from the list to a passage.
+- Keep the comments on the phone, per document version, in the open MRSF v1.0 format (decisions.md 2026-11-18 — Comment storage format).
+- Export the comments for the agent, either as text (file name, document fingerprint, line numbers, exact quote, comment) or as an annotated copy of the document (decisions.md 2026-11-18 — Export an annotated copy as a file).
+- Light or dark theme following the system; interface in Spanish and English.
+- Also: recent documents, "Delete all comments" and removing a document, plus the repository basics the PO asked for (README, LICENSE, CHANGELOG, Gradle version catalog, F-Droid metadata in Spanish and English).
 
-**Later versions (from the PO's initial request, after v0.1):** mark as resolved; highlight colours; re-anchoring when the file changed, with orphan comments; in-app text size (the system font scale applies from v0.1). Export to a file moved into v0.1 on 2026-11-18.
+**v0.2.0 — public release, in progress** (decisions.md 2026-11-19 — Public release; Release version v0.2.0; v0.2.0 app improvements). Spec: `docs/v0.2_spec.md`.
+- *Publication:* the repository becomes public on GitHub, with signed releases; then the app goes to the F-Droid main repository; Google Play comes later. This takes a privacy pass of the repository, an exhaustive security audit before anything is published (decisions.md 2026-11-19 — Security audit before publication), a release key, F-Droid's checks, store texts and screenshots, and a README for visitors.
+- *What a public first version needs* (UI/UX review, `docs/research/ux_review_2026-11-19.md`):
+  - colours that match Glosa's palette everywhere, and standard icons;
+  - a menu with Settings (theme and text size) and About (version, licence, source code, third-party licences);
+  - a short hint on the empty home screen that explains the three steps: open, select text and comment, export;
+  - destructive actions moved into menus, and a title on the comment list;
+  - web and email links that open, after a confirmation, in the phone's browser or email app;
+  - small polish (front matter, wide tables, the monochrome launcher icon) and a screen-reader (TalkBack) pass.
 
-**Out (see `BACKLOG.md`):** sidecar file next to the `.md`; sync, collaboration, editing, accounts, any network; a Claude Code skill that applies the comments.
+**Later** (from the PO's initial request; no version assigned yet):
+- *Mark a comment as resolved* — the comment stays visible but marked as done, so a review can be followed over several rounds.
+- *Highlight colours* — a colour per comment, for example to tell questions from requested changes.
+- *Re-anchoring, with orphan comments* — when the agent updates a document, its comments move to the same passages in the new version. A comment whose passage is gone is kept as an orphan comment instead of being lost.
+
+**Out** (see `BACKLOG.md`): a comments file next to the `.md`; sync, collaboration, editing, accounts, any network; a command for the AI agent that applies the comments.
 
 ## 8. Constraints, assumptions and risks
 
 **Constraints**
-- *Technical:* every non-negotiable in `decisions.md` 2026-11-18 — Non-negotiable constraints, listed there in full (licence, no telemetry, ads or accounts, no `INTERNET`, FOSS dependencies, Kotlin + Compose with minSdk 26, reproducible builds, SAF only and never `MANAGE_EXTERNAL_STORAGE`, the `.md` is never written).
-- *Time:* v0.1 by 2026-11-25.
-- *Budget:* none. Free tools only.
-- *Organizational:* the PO is the only reviewer and tester and works mostly from the phone; Claude writes the code.
-- *Regulatory:* GPL-3.0-or-later and F-Droid's inclusion policy. No personal data leaves the device (section 9).
+- *Technical:* every non-negotiable in decisions.md 2026-11-18 — Non-negotiable constraints, listed there in full (licence, no telemetry, ads or accounts, no `INTERNET`, FOSS dependencies, Kotlin + Compose with minSdk 26, reproducible builds, SAF only and never `MANAGE_EXTERNAL_STORAGE`, the `.md` is never written).
+- *Time:* v0.1 by 2026-11-25, met on 2026-11-18. v0.2.0 by 2026-11-30.
+- *Budget:* none; free tools only. GitHub and F-Droid cost nothing; Google Play, after v0.2.0, has a one-off registration fee.
+- *Organizational:* the PO is the only reviewer and tester and works mostly from the phone. An AI agent drafts the documents and writes the code under the PO's direction; the PO reviews and approves the documents (decisions.md 2026-11-19 — The PO reviews the documents before baseline).
+- *Regulatory:* GPL-3.0-or-later and F-Droid's inclusion policy. The app carries the licence and copyright notice of every third-party library it includes, as their licences require for binary distribution. No personal data leaves the device (section 9).
 
 **Assumptions**
-- *Users:* A2 — only the PO uses the app until a public release is decided.
-- *Data:* A3 — documents are UTF-8 Markdown up to about 100 KB. The largest documents in a previous project are 26–38 KB.
-- *Infrastructure:*
-  - A4 — Claude builds the APK on the PC, debug-signed, and sends it through the Claude app; the PO installs it by sideloading (to test). The Android SDK and JDK 21 are already on the PC (checked 2026-11-18).
-  - A6 — documents reach the phone as files Claude sends in the Claude app chat, and the PO opens them with another app. Checked 2026-11-18 with a test file.
-- *Process:* A5 — the export reaches the Remote Control chat by copy/paste. Sharing text into the Claude app works according to user reports; sending files through Remote Control may fail (`docs/research/technical_2026-11-18.md`, Q3).
+- **Review volume (A1)** — at least 5 documents per week (section 1).
+- **Single user (A2)** — only the PO uses the app until v0.2.0 is published (public release decided on 2026-11-19).
+- **Document size (A3)** — documents are UTF-8 Markdown up to about 100 KB. The largest documents in a previous project are 26–38 KB.
+- **Builds on the PC (A4)** — the agent builds the APK on the PC and sends it through its chat app; the PO installs it by sideloading. The Android SDK and JDK 21 are on the PC (checked 2026-11-18). Up to v0.1 the APK is signed with the PC's debug key; from v0.2.0, with a release key the PO keeps, the same for every channel (decisions.md 2026-11-19 — Release signing: one key for every channel, reproducible builds for F-Droid).
+- **Export reaches the agent (A5)** — by copy and paste or by sharing into the remote session. Sharing the annotated copy as a file reached the session on the PO's phone (`docs/verification/v0.1_verification.md`, FR-29).
+- **Documents reach the phone (A6)** — as files the agent sends in its chat app, which the PO opens with Glosa. Checked on 2026-11-18 with a test file.
 
-**Risks**
+**Open risks**
 
 | # | Risk | Mitigation |
 |---|---|---|
-| R1 | No selection approach gives exact source positions | Spike first, exit by 2026-11-20 (`docs/v0.1_spec.md` §6); options to the PO if it fails |
-| R2 | The app's own renderer takes too long within seven days | Tables and horizontal scroll are Should; fallback to a ready-made renderer for layout (spec §6) |
-| R3 | Table cells have no source positions in commonmark-java | Spike checks it (E6); fallback: table-cell comments become Should |
-| R4 | The Claude app or Remote Control changes how shared text arrives | Export is plain text; copy/paste always works |
+| R4 | The agent's chat app changes how shared text or files arrive | Export is plain text; copy and paste always works |
 | R5 | MRSF is a draft and may change | App data lives in `x_` fields; a migration is possible because each file states `mrsf_version` |
-| R6 | Uninstalling, or changing the signing key, deletes all comments and copies | Comments are short-lived (exported every round); debug key kept on the PC; release key created once by the PO |
+| R6 | Uninstalling, or changing the signing key, deletes all comments and copies. Installing v0.2.0 over v0.1 is such a key change | Comments are short-lived (exported every round): the PO exports pending comments before installing v0.2.0. One release key, created once by the PO, for every channel from then on (PD6) |
+| R7 | F-Droid's rebuild does not match the developer-signed APK | One day of work to make the build reproducible. If it still does not match, v0.2.0 is published on GitHub and the F-Droid request waits until it does. F-Droid never signs with its own key, because that could not be undone later (PD7) |
+| R8 | F-Droid's inclusion review takes weeks: the last 100 new apps took a median of 43 days, as measured by the research agent from F-Droid's GitLab (`docs/research/release_2026-11-19.md` Q3) | GitHub releases are available from day one; SC6 only requires the request to be submitted |
+| R9 | From 2027 Google plans to require registered developers for installs on certified Android devices worldwide; F-Droid advises against registering. Not in force in Spain or the EU in 2026 (research Q4) | Decide before the global rollout; with one key for every channel, registering it would also cover the F-Droid copy |
+| R10 | The release key is lost or leaked | Lost: no update with the same signature is possible on any channel, so the PO keeps copies in two places. Leaked: anyone could sign a fake update, so the passwords never pass through the chat or a file in the repository (decisions.md 2026-11-19 — Release signing) |
+| R11 | The public issue tracker brings more questions or reports than one maintainer who works from the phone can answer | The README states that Glosa is maintained in spare time and has no response time; issues are answered in batches |
+| R12 | From v0.2.0 strangers can open documents built to crash or freeze the app | The 1 MB size limit (v0.1 FR-03); the security audit tests hostile documents (NFR-16) |
 
-If the plan slips, **the date holds and scope gives way** (decisions.md 2026-11-18 — PO confirmations on the Brief and v0.1 spec). Could and Should items go first. Then table-cell comments become Should.
+**Closed in v0.1:** R1 — no selection approach gives exact source positions (the spike succeeded: decisions.md 2026-11-18 — Selection approach: one read-only text field per block). R2 — the app's own renderer takes too long (delivered a week early). R3 — table cells have no source positions (table-cell comments work).
+
+For v0.1, if the plan slipped, **the date held and scope gave way** (decisions.md 2026-11-18 — PO confirmations on the Brief and v0.1 spec). For v0.2.0 it is the other way round: **the date moves before the improvements or the security audit are cut**, because v0.2.0 is the first public impression and there is no external deadline (decisions.md 2026-11-19 — v0.2.0 release details).
 
 ## 9. Privacy consideration
 
-Documents may contain project details. Each document and its comments stay on the phone:
-- **Stored:** the app reads the document through SAF and keeps, in its private storage, the comments plus a copy of the document's text. The copy is needed because a file opened through "Open with" grants no lasting access (`docs/research/technical_2026-11-18.md`, Q2).
-- **Retention:** copies and comments are kept until the PO removes the document in the app (FR-27) or uninstalls it. Uninstalling removes app storage.
+Documents may contain project details. Each document and its comments stay on the phone. From v0.2.0 this holds for every user, not only the PO: Glosa collects nothing and sends nothing.
+- **Stored:** the app reads the document through SAF and keeps, in its private storage, the comments plus a copy of the document's text. The copy is needed because a file opened through "Open with" grants no lasting access (`docs/research/technical_2026-11-18.md`, Q2). From v0.2.0, the settings (theme, text size) are stored there too.
+- **Retention:** copies and comments are kept until the reviewer removes the document in the app (FR-27) or uninstalls it. Uninstalling removes app storage.
 - **Backup:** Android's automatic backup would copy app storage off the device, so it is disabled (PD5). The cost is that nothing can be recovered after a phone change.
-- **Export:** nothing leaves the device unless the PO exports it. "Copy" puts the export on the clipboard, where the keyboard app or a clipboard-sync service may read it; "Share" does not use the clipboard.
+- **Links (from v0.2.0):** when the reviewer confirms a web or email link, its address goes to the browser or email app; nothing else goes with it.
+- **Export:** nothing leaves the device unless the reviewer exports it. "Copy" puts the export on the clipboard, where the keyboard app or a clipboard-sync service may read it; "Share" does not use the clipboard.
 
 ## 10. Success criteria
 
-- **SC1** — By 2026-11-25 (v0.1 date), the PO completes the full loop on a real document from another project. The loop: receive the document, comment on at least 3 passages, export, paste into the Remote Control chat. Claude then locates every commented passage in the repository file without asking.
-- **SC2** — Of the comments exported between v0.1 installation and 2026-12-23, at most 1 in 20 needs a clarifying question.
-  - A clarifying question means Claude asks which passage is meant, or acts on the wrong one.
+- **First full loop (SC1)** — By 2026-11-25 (v0.1 date), the PO completes the full loop on a real document from another project. The loop: receive the document, comment on at least 3 passages, export, paste into the agent's remote session. The agent then locates every commented passage in the repository file without asking. *Met on 2026-11-18 (`docs/verification/v0.1_verification.md`).*
+- **No clarifying questions (SC2)** — Of the comments exported between v0.1 installation and 2026-12-23, at most 1 in 20 needs a clarifying question.
+  - A clarifying question means the agent asks which passage is meant, or acts on the wrong one.
   - After each review round, the PO tells the producer whether that happened, and the producer keeps the tally in `docs/verification/sc2_tally.md`.
   - If fewer than 20 comments are exported by then, the criterion is reported as not assessable.
-- **SC3** — The reviewed file is never written. At every release a test compares the file's hash before and after a review session, and the app never requests write access to it.
-- **SC4** — From v0.1 on, every release APK declares only the allowed permissions, with no `INTERNET` (`apkanalyzer manifest permissions`). Every dependency, transitive ones included, passes a build-time FOSS licence check.
-- **SC5** — Within 4 weeks after v0.1 is installed on the PO's phone, the PO has used the app to review documents in at least 2 projects other than this one (G5).
+- **Original never written (SC3)** — The reviewed file is never written. At every release a test compares the file's hash before and after a review session, and the app never requests write access to it.
+- **Only allowed permissions (SC4)** — From v0.1 on, every release APK declares only the allowed permissions, with no `INTERNET` (`apkanalyzer manifest permissions`). Every dependency, transitive ones included, passes a build-time FOSS licence check.
+- **Used across projects (SC5)** — Within 4 weeks after v0.1 is installed on the PO's phone, the PO has used the app to review documents in at least 2 projects other than this one (G5).
+- **Published (SC6)** — By 2026-11-30, v0.2.0 is published as a signed release in the public GitHub repository, and the F-Droid inclusion request is submitted (G6).
+- **F-Droid checks pass (SC7)** — Before the F-Droid inclusion request is submitted, F-Droid's scanner reports no warnings and F-Droid's rebuild matches the signed APK exactly (G4).
 
 ## 11. Time horizon
 
-As soon as possible. v0.1 target: **2026-11-25** (decisions.md 2026-11-18). Later versions follow in short iterations.
+Short iterations, as soon as possible. The reason: Glosa helps projects that work with an AI agent move forward, and that includes improving Glosa itself, so a usable MVP came first (PO, 2026-11-19). This Brief was reviewed with Glosa.
+- **v0.1:** target 2026-11-25 (decisions.md 2026-11-18); delivered on 2026-11-18.
+- **v0.2.0 (public release):** 2026-11-30 (decisions.md 2026-11-19 — v0.2.0 release details).
 
 ## 12. Pending decisions
 
-- ~~PD1~~ — v0.1 scope: resolved 2026-11-18 (decisions.md — v0.1 scope, target date and success criteria).
-- ~~PD2~~ — v0.1 target date: resolved 2026-11-18, 2026-11-25 (same entry).
-- ~~PD3~~ — Text selection approach: moved to the spike, before feature code (decisions.md 2026-11-18 — Selection approach decided in a spike).
-- ~~PD4~~ — App name: resolved 2026-11-18, **Glosa**; applicationId `io.github.fredericgil.glosa`, host GitHub (decisions.md — App name: Glosa).
-- ~~PD5~~ — Android automatic backup: resolved 2026-11-18, disabled (decisions.md — PO confirmations on the Brief and v0.1 spec).
+- ~~**v0.1 scope (PD1)**~~ — resolved 2026-11-18 (decisions.md — v0.1 scope, target date and success criteria).
+- ~~**v0.1 target date (PD2)**~~ — resolved 2026-11-18: 2026-11-25 (same entry).
+- ~~**Text selection approach (PD3)**~~ — moved to the spike, before feature code (decisions.md 2026-11-18 — Selection approach decided in a spike).
+- ~~**App name (PD4)**~~ — resolved 2026-11-18: **Glosa**; applicationId `io.github.fredericgil.glosa`, host GitHub (decisions.md — App name: Glosa).
+- ~~**Android automatic backup (PD5)**~~ — resolved 2026-11-18: disabled (decisions.md — PO confirmations on the Brief and v0.1 spec).
+- ~~**Release key and signing (PD6)**~~ — resolved 2026-11-19: one key for every channel, created and kept by the PO (decisions.md — Release signing: one key for every channel, reproducible builds for F-Droid).
+- ~~**Reproducible builds for F-Droid (PD7)**~~ — resolved 2026-11-19: F-Droid publishes the developer-signed APK from a reproducible build; if the build does not reproduce, the F-Droid request waits (decisions.md — Revision of Release signing: no F-Droid signature).
+- ~~**v0.2.0 date and success criteria (PD8)**~~ — resolved 2026-11-19: 2026-11-30, SC6 and SC7, with the other release details (decisions.md — v0.2.0 release details: name, donations, screenshots, README, date, success criteria).
+- **Publishing the commit history (PD9)** — publish it as it is, or rewrite details before the first push (names of other projects, session links). Deferred on 2026-11-19: decided after baseline and before the security audit, so that the audit checks the history that gets published (decisions.md — PO decisions on the v0.2.0 spec review).

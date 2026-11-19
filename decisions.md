@@ -39,7 +39,7 @@ Entry format:
 ### 2026-11-18 — Working model: PO + producer + subagents (carried over from a previous project)
 
 - **Status:** active
-- **Decision:** the user is Product Owner; Claude is producer (process, coordination, drafting, delegation to subagents). The working norms learned in a previous project's phases 01–03 apply from the start (`CLAUDE.md`, "Working norms carried over from a previous project"). The PO talks to the session mainly from the Claude mobile app through Remote Control.
+- **Decision:** the user is Product Owner; Claude is producer (process, coordination, drafting, delegation to subagents). The working norms learned in phases 01–03 of a previous project apply from the start (`CLAUDE.md`, "Working norms carried over from a previous project"). The PO talks to the session mainly from the Claude mobile app through Remote Control.
 - **Context:** the PO asked to use "the same methodology as [a previous project]" and to work from the phone (2026-11-17).
 - **Alternatives discarded:** starting from the bare template — would repeat lessons already learned.
 - **Consequences:** `STATUS.md` holds the producer's state; `docs/methodology_notes.md` records what changes in this second project.
@@ -246,3 +246,157 @@ Entry format:
   - Privacy pass, known items: the history quotes the PO, names two other projects of the PO and carries session links in every commit; commits already use the GitHub no-reply address, and the applicationId matches the PO's GitHub user.
   - Play, when it comes: one-off fee, identity verification, 12 testers for 14 days for new personal accounts, privacy policy, data safety form.
   - Donations: ask a tax adviser before enabling them.
+
+### 2026-11-19 — Release version v0.2.0: publication plus minimal app improvements
+
+- **Status:** active
+- **Decision:** the release version is v0.2.0 and holds the publication work plus the minimal app improvements a public first version needs. Which improvements is decided after a UI/UX review of v0.1.0 that the producer runs and brings to the PO as proposals; the PO named a settings menu as an example.
+- **Context:** first of five questions to scope the release spec (decisions.md 2026-11-19 — Public release). Options sent: (a) publication plus a minimal "About" screen (producer's default), (b) publication only, (c) publication plus one or two improvements. PO answer 2026-11-19: "C. Me gustaria revisar si falta algo minimo en la app (revision de ui y ux, añadir menu de ajustes, etc.)". Read as option (c), with the improvements chosen from a review instead of the existing candidate list.
+- **Alternatives discarded:** (a) and (b): faster, but the PO wants the app reviewed for missing basics before strangers see it.
+- **Consequences:** the release spec waits for the UI/UX review and the PO's choice of improvements; the other four scoping questions (history and privacy, release key, reproducible builds, minor details) can go in parallel. The review report goes to `docs/research/`.
+
+### 2026-11-19 — v0.2.0 app improvements: all ten review proposals
+
+- **Status:** active
+- **Decision:** v0.2.0 includes the ten proposals of the UI/UX review (`docs/research/ux_review_2026-11-19.md`, F1–F10): (1) a full colour scheme in Glosa's palette; (2) standard icons in the top bar; (3) a ⋮ menu with Settings and About; (4) Settings with theme (system, light, dark) and document text size; (5) About with version, licence, source link and third-party licences, and later the donation link; (6) a three-step hint on the empty Home; (7) "Remove" and "Delete all" moved into menus, and a title on the comment list; (8) tappable links (FR-11); (9) small polish: front matter, a scroll cue on wide tables, a proper monochrome launcher icon; (10) a TalkBack pass (NFR-09). Mark as resolved, highlight colours, re-anchoring and the backlog items stay out (v0.3 candidates).
+- **Context:** the producer sent F1–F10 with "Sí" as the default for each, an estimate (most under half a day, Settings about a day) and the question whether anything else is missing in daily use. PO answer 2026-11-19: "Todo ok". Read as all ten in and nothing else missing.
+- **Alternatives discarded:** a smaller set (only colours, About and the menu): faster, but the PO asked for the missing basics to be covered before strangers see the app.
+- **Consequences:** the v0.2.0 spec gets user stories and requirements for Settings, About, the first-run hint and tappable links; FR-11 moves from Could to Must; the in-app text size and theme choice move from Brief §7 "Later versions" into v0.2.0, so the Brief scope is updated when the spec is written. Settings are stored on the device only (no backup, no network), like everything else.
+
+### 2026-11-19 — The PO reviews the documents before baseline
+
+- **Status:** active
+- **Decision:** the PO reads and comments on the documents themselves, in Glosa on the phone, before they reach baseline. Order: (1) a PO review round on the Brief (baseline 2026-11-18), whose comments the producer applies together with the v0.2.0 scope changes; (2) the v0.2.0 spec, read in full before baseline; (3) optionally a light pass on `docs/v0.1_spec.md`, whose findings feed v0.2.0. The 2026-11-18 baseline stays in the log as it happened.
+- **Context:** the Brief and the v0.1 spec reached baseline on 2026-11-18 through the PO's "Ok a todo" to the open questions, read by the producer as approval of the baseline too (decisions.md 2026-11-18 — PO confirmations on the Brief and v0.1 spec). The spec-reviewer agent had read them; the PO had not. The producer proposed the review order above; PO answer 2026-11-19: "Si, pero revisare mas tarde. Te avisare".
+- **Alternatives discarded:** keeping the "Ok a todo" baseline for v0.2.0 too: faster, but an answer to questions is not a reading of the document. Rewriting the record of the 2026-11-18 baseline: discarded, the log records what happened.
+- **Consequences:** the Brief is frozen until the PO reports back (working norm "Freeze"). A "PO review" round is a new step before every baseline from v0.2.0 on; it is a candidate learning for `docs/methodology_notes.md` at the v0.2.0 retro. Question 2 of the release scoping (history and privacy) waits until after these review rounds.
+
+### 2026-11-19 — PO review of the Brief: four documentation conventions
+
+- **Status:** active
+- **Decision:**
+  - **Other projects:** no repository file names the PO's other projects or gives details of them. They appear only as "a previous project" or "another project", as cases and experience. This applies to every current file: past entries of this log (meaning unchanged; names inside quotes go in brackets), `CLAUDE.md`, notes, verification records and test fixtures. Names left in the commit history are settled with the history question of the release scoping.
+  - **The PO's role:** the README gets a "My role" section that states exactly what the PO did (brought the method, wrote the initial request, decided scope with reasons, reviewed and approved the documents) and what the AI agent did under the PO's direction (drafting, code). The Brief's user role becomes "Reviewer": a person who reviews documents an AI agent writes, such as a PO or a functional analyst.
+  - **IDs:** goals, assumptions, risks, success criteria and pending decisions keep their IDs, which other documents cite and which let a person or an AI cite without ambiguity. Each gets a short title in front ("**Single user (A2)** — …"), and they are listed in order.
+  - **Provider:** product documents (Brief, specs, glossary, app texts, F-Droid metadata) speak of "the AI agent" and do not name the provider. The provider is named only in documents about the project: the README section on how it was built, `CLAUDE.md`, `docs/methodology_notes.md` and this log. Past entries of this log keep their wording, except for the names of other projects.
+  - **Editorial, applied by the producer:** the Brief's scope section is rewritten in three blocks (v0.1 done, v0.2.0 in progress, later, each item with one sentence on what it is for); the time horizon gets the PO's reason for iterating fast.
+- **Context:** the PO reviewed the Brief in Glosa on the phone (6 comments, 2026-11-19; all located without a clarifying question, `docs/verification/sc2_tally.md`). Comments: "No quiero que nombres otros proyectos… prefiero que no des detalles"; "Creo que puede ser aclaratorio anotar que ademas de actuar como PO actuo como analista funcional"; the scope paragraph "esta muy compactado"; "¿Hace falta esta numeracion?… quiero que sea documentacion optima tanto para humanos como maquinas o IA"; "No se si quiero que se hable de Claude o de IA sin detallar el proveedor"; and the reason for the time horizon: the tool helps AI projects progress, including its own improvement, so iterating fast to an MVP made sense. The producer proposed the four conventions with a default each, and stated how it read the provider comment; PO answer 2026-11-19: "Lo veo todo bien". Read as all four defaults accepted, the provider reading included.
+- **Alternatives discarded:** names only out of the Brief (the comment asked for no names at all); the role stated in the Brief's impact line (that line is about review volume); dropping the IDs (other documents cite them); naming the provider in the Brief (the PO wants it only in project documents).
+- **Consequences:** the Brief goes back to `review` and reaches baseline with the v0.2.0 spec, once the release questions it depends on are resolved (its new pending decisions PD6–PD9). Success criteria SC1 and SC2 are reworded provider-neutral with the same meaning. `docs/v0.1_spec.md` and the glossary get the same wording change, with no requirement changed. The README's "My role" section is written with the portfolio README in v0.2.0.
+
+### 2026-11-19 — Brief A1 measured from the SC2 tally
+
+- **Status:** active
+- **Decision:** assumption A1 (at least 5 documents reviewed per week) is measured from `docs/verification/sc2_tally.md`, which already records every review round with its date and document. On 2026-12-23, when SC2 closes, the producer reports A1 as confirmed or not. The count is a lower bound: it only holds reviews done in Glosa and reported.
+- **Context:** in the second Brief review round the PO asked whether A1 was being measured ("Lo estamos midiendo?"). It was not. The producer proposed the tally, at no extra effort, with leaving A1 unmeasured as the alternative; PO answer 2026-11-19: "Si".
+- **Alternatives discarded:** leaving A1 unmeasured: it only supports the problem statement and the product exists, but a free measure is better than none.
+- **Consequences:** the Brief's A1 and the tally's header say so; the 2026-12-23 SC2 report includes A1.
+
+### 2026-11-19 — Release signing: one key for every channel, reproducible builds for F-Droid
+
+- **Status:** ~~active~~ superseded in its fallback only — see 2026-11-19 — Revision of Release signing: no F-Droid signature. Who signs is revised too: see 2026-11-19 — PO decisions on the v0.2.0 spec review, point 2.
+- **Decision:**
+  - One release key signs every channel: GitHub releases, the F-Droid build and, later, Google Play (Play App Signing with the developer's uploaded key).
+  - The PO creates the key in their own terminal, with a command the producer supplies; passwords never pass through the chat. The keystore stays outside the repository, with copies in two places (for example a password manager and an offline copy).
+  - F-Droid publishes the developer-signed APK, which takes a reproducible build: F-Droid rebuilds from source and ships the signed APK only if the two match (F-Droid metadata `Binaries` and `AllowedAPKSigningKeys`, `docs/research/technical_2026-11-18.md` Q5).
+  - Fallback: if the build does not reproduce after one day of work, F-Droid signs the app with its own key; the producer logs it as a gap and brings it to the PO.
+- **Context:** questions 3 and 4 of the release scoping, merged because one depends on the other. Options sent: (a) one key for every channel, with reproducible builds (producer's default); (b) one key per channel, F-Droid and Google signing with their own. PO answer 2026-11-19: "A".
+- **Alternatives discarded:** (b): simpler at first, but a user who changes channel has to uninstall and loses their comments. Keeping the PC's debug key: it is not meant for distribution.
+- **Consequences:**
+  - Installing v0.2.0 on the PO's phone needs an uninstall: comments, copies and recents are lost (backup is off, Brief R6). The PO exports pending comments first.
+  - Losing the key blocks updates with the same signature on every channel, so the copies matter.
+  - The build reads the signing data from a file outside version control (`keystore.properties` and keystores are already in `.gitignore`); the v0.2.0 spec states the key parameters, checked against Google's and F-Droid's requirements.
+  - Brief PD6 and PD7 are resolved.
+
+### 2026-11-19 — v0.2.0 release details: name, donations, screenshots, README, date, success criteria
+
+- **Status:** active
+- **Decision:**
+  1. **Repository name on GitHub:** `glosa`, like the app and its applicationId. The local folder keeps `md_editor`.
+  2. **Donations:** not in v0.2.0; added in a later version once a tax adviser confirms (decisions.md 2026-11-19 — Public release).
+  3. **Screenshots** for F-Droid and GitHub: taken by the producer on the emulator with a made-up document; 4 per language (home with the three-step hint, document with comments, comment editor, export) plus one in dark mode.
+  4. **README** in English: "My role" (what the PO did and what the AI agent did), "How it was built" (the only place that names the provider), the document table and the results against the success criteria.
+  5. **Date:** v0.2.0 published on **2026-11-30**. If the plan slips, the date moves before the improvements are cut: it is the first public impression and there is no external deadline (the opposite of the v0.1 rule).
+  6. **Success criteria:** SC6 — by 2026-11-30, v0.2.0 is published as a signed release in the public GitHub repository and the F-Droid inclusion request is submitted. SC7 — before that request is submitted, F-Droid's scanner reports no warnings and F-Droid's rebuild matches the signed APK exactly.
+- **Context:** question 5 of the release scoping, sent as a numbered list with a default each. PO answer 2026-11-19: "1. Ok 2. Ok 3. Ok 4. Ok 5. Ok 6. Ok".
+- **Alternatives discarded:** keeping `md_editor` as the repository name (the app does not edit); donations from day one (tax question open); the v0.1 rule "the date holds and scope gives way" (no external deadline, and v0.2.0 is what strangers see first).
+- **Consequences:** Brief PD8 is resolved; SC6 and SC7 are added to the Brief; the v0.2.0 spec plans backwards from 2026-11-30.
+
+### 2026-11-19 — Security audit before publication
+
+- **Status:** active
+- **Decision:** before the repository becomes public and before the first release, the project goes through an exhaustive security audit. It is a release gate in the v0.2.0 spec: nothing is published until its findings are fixed or accepted by the PO with a reason. Its scope is proposed by the producer and settled in the v0.2.0 spec, which the PO reads in full.
+- **Context:** PO, 2026-11-19, with the answers to question 5: "Antes de publicar necesitaremos hacer una auditoria de seguridad exhaustiva".
+- **Alternatives discarded:** none raised; publishing without an audit is ruled out by the PO.
+- **Consequences:** the audit adds work before 2026-11-30; by the date rule above, the date moves rather than the audit being cut. A professional external audit is outside the budget (none), so the audit uses free tools, the producer and an independent reviewer agent.
+
+### 2026-11-19 — The PO reviews every v0.2.0 document
+
+- **Status:** ~~active~~ superseded — see 2026-11-19 — Revision of The PO reviews every v0.2.0 document
+- **Decision:** the PO reviews every document v0.2.0 produces or changes before it is final or published, not only the spec: the v0.2.0 spec, the Brief, the glossary, the README, the store texts (fastlane), the CHANGELOG, the security audit report and the verification report. The producer sends each one when it is ready, one at a time. From v0.1, the spec (optional light pass, decisions.md 2026-11-19 — The PO reviews the documents before baseline) and the v0.1 verification report are offered too.
+- **Context:** PO, 2026-11-19: "Voy a querer revisar todos los documentos de la v2. ¿Tengo documentos pendientes de revisar de la v1?"
+- **Alternatives discarded:** reviewing only the spec and the Brief (the earlier decision): the README, store texts and reports are what the public reads first.
+- **Consequences:** review rounds are added to the release order (spec §6.1); a document is frozen while the PO reads it. Internal or supporting files (`decisions.md`, `STATUS.md`, `BACKLOG.md`, `docs/methodology_notes.md`, `docs/research/`) are not reviewed as documents; the privacy pass (NFR-17) covers them.
+
+### 2026-11-19 — Revision of The PO reviews every v0.2.0 document
+
+- **Status:** active
+- **Decision:** the earlier entry of the same day is revised: the PO reviews **every document that becomes public**, not only those v0.2.0 produces or changes. That includes the files the earlier entry left to the privacy pass (`decisions.md`, `STATUS.md`, `BACKLOG.md`, `docs/methodology_notes.md`, `docs/research/`, `CLAUDE.md`, agent definitions, test fixtures, store texts). The producer keeps track so that none is missed, and nothing is published until every public document has been reviewed in the version that gets published. How to track it and how to reduce the volume are proposals to the PO (same day).
+- **Context:** PO, 2026-11-19, right after the earlier entry: "Voy a querer revisar todo documento que se haga publico por lo que asegurate que los repaso todos ¿ok?".
+- **Alternatives discarded:** leaving internal files to the privacy pass (the earlier entry): the PO wants to read everything the public will see.
+- **Consequences:** a release gate is added to the v0.2.0 spec (NFR-24). Files that change often (`decisions.md`, `STATUS.md`) are reviewed last, just before publication. Source code and standard licence texts are not documents in this sense (producer's reading, stated to the PO).
+
+### 2026-11-19 — Revision of Release signing: no F-Droid signature
+
+- **Status:** active
+- **Decision:** the entry "Release signing: one key for every channel, reproducible builds for F-Droid" stands, except for its fallback, which is reverted. F-Droid never signs Glosa with its own key. If the build does not reproduce after one day of work, v0.2.0 is published on GitHub anyway; the F-Droid inclusion request waits until the build reproduces. The producer logs that as a gap and keeps working on reproducibility in a v0.2.x.
+- **Context:** the release research (`docs/research/release_2026-11-19.md` Q3) found that F-Droid's merge-request template warns that an app F-Droid has signed with its own key cannot move to the developer's key later. The fallback would have been permanent: F-Droid users could never move to the GitHub or Play builds without uninstalling and losing their comments. The producer explained this to the PO in plain terms and proposed delaying the F-Droid request instead; PO answer 2026-11-19: "Todo ok".
+- **Alternatives discarded:** keeping the fallback: Glosa reaches F-Droid sooner, but the one-key rule breaks for good.
+- **Consequences:**
+  - Only the F-Droid request can slip; the GitHub release keeps the date rule of decisions.md 2026-11-19 — v0.2.0 release details. If it slips past 2026-11-30, SC6 is not met on time and the v0.2.0 verification report says so; SC6 is not reworded.
+  - Brief R7 and PD7, and the v0.2.0 spec (US-16, US-17, release step 10) are updated.
+
+### 2026-11-19 — PO review of public documents: phone copies, review log, volume
+
+- **Status:** active
+- **Decision:**
+  - **Phone copies:** files keep their names in the repository. The copy the producer sends to the PO's phone gets the prefix `glosa_` (for example `glosa_v0.1_spec.md`), so files from different projects do not mix in the phone's downloads. The content is identical, so the fingerprint in Glosa's export matches the repository file; the producer ignores the prefix when reading an export.
+  - **Review log:** `docs/verification/document_reviews.md`, public, one row per review: date, file, the fingerprint the PO reviewed (the `sha256` in Glosa's export), number of comments and how the review was done. Before publication, a script compares each public document with its latest row; if the file changed after the review, the producer sends it to the PO again. When the producer applies a PO comment and shows the new text in the chat, and the PO approves it, that counts as a review of the change: a row with the new fingerprint and "change shown in chat" (producer's reading, stated to the PO). The PO can ask for a full re-read instead.
+  - **Less to read:** `docs/fixtures/perf_40k.md`, built from copies of old documents, is replaced with made-up text, so it needs no review beyond its header line. In `CLAUDE.md` the PO reviews the project section at the top; the rest is the PO's own SDD template, unmodified. `decisions.md` and `STATUS.md` change every day, so they are reviewed last, just before publication.
+- **Context:** PO, 2026-11-19: "No se si vale la pena poner el proyecto en los nombres de los ficheros. Al fin y al cabo me los descargo en el movil y se pueden mezclar ficheros de distintos proyectos" and "asegurate que los repaso todos". The producer proposed the three points above; PO answer 2026-11-19: "Todo ok".
+- **Alternatives discarded:** renaming the files in the repository: it breaks many cross-references, and inside the repository the folder already names the project. A private checklist: it would not show the review publicly and would not catch a change made after the review.
+- **Consequences:**
+  - NFR-24's verification method is the review log and the script, built in v0.2.0.
+  - The v0.1 performance result (NFR-08, 61–94 ms) was measured on the old fixture; the v0.2.0 regression run measures the new one.
+  - The prefix for phone copies is a candidate learning for the method (`docs/methodology_notes.md`), since other projects can do the same.
+
+### 2026-11-19 — PO decisions on the v0.2.0 spec review
+
+- **Status:** active
+- **Decision:** the producer's defaults for the ten questions left by the spec-reviewer triage of the v0.2.0 spec and the Brief are confirmed:
+  1. **Commit history (Brief PD9):** deferred. It is decided after baseline and before the security audit, so that the audit checks the history that gets published; the release order moves that step before the audit. NFR-17 gets a pass criterion for each option.
+  2. **Who signs:** the producer builds the release APK unsigned; the PO signs it in their own terminal with `apksigner` from build-tools 34, through a script that asks for the passwords. No file stores them, and the build has no signing settings.
+  3. **Third-party licences (FR-37):** Should → Must, with each library's copyright notice, because the BSD-2-Clause and MIT licences of commonmark-java and autolink-java require the notice in binary distributions.
+  4. **Review log rules (NFR-24):** a document read without comments is logged with the fingerprint of the copy the producer sent, once the PO says "read, no comments" in the chat (Glosa cannot export without comments, v0.1 FR-23). The log itself is exempt from the comparison; the PO reads it in the last round, and later rows are shown in the chat. Documents finished at the gate (verification report, audit report, README results) get their last change shown in the chat. "Public document" covers every published file except source code and standard licence texts: Markdown files, store texts, screenshots and the store icon (images are sent to the PO in the chat). After publication, only reviewed content is pushed to GitHub; in practice, one push per version.
+  5. **Date over Shoulds:** the date moves before any improvement is cut; a Should is cut only if the PO decides it.
+  6. **Calendar:** the release order gets target dates from 2026-11-20 to 2026-11-30. The PO's reading of every public document runs alongside, 30–40 minutes a day.
+  7. **Links:** dialog D4 before every link; only `http`, `https` and `mailto` are opened; for `mailto` only the address is passed and every other part (subject, body, attachments, copies) is dropped; D4 shows a host with non-ASCII letters in its ASCII form (`xn--…`) and makes invisible or direction-changing characters visible; links go only to apps that declare they can browse (`CATEGORY_BROWSABLE`).
+  8. **Audit additions:** hostile documents (very deep nesting, huge tables, very long lines, many links) must not crash or freeze the app; Gradle dependency verification with SHA-256 checksums is switched on.
+  9. **Small behaviour:** the privacy statement adds "unless you export or share them"; the in-app text size applies to the document, the comment list and the comment editor, not to bars, menus or dialogs; with no comments, the comment list has no ⋮ menu. The cold-start flash of the phone's theme (spec §7) is accepted.
+  10. **Provider and goals:** the provider is named only in the four project documents (decisions.md 2026-11-19 — PO review of the Brief: four documentation conventions); verification and research records become provider-neutral too, keeping source URLs, quoted identifiers and the names of third-party products (producer's reading, stated to the PO). File names and paths (`CLAUDE.md`, `.claude/`) stay. The Brief gets a goal G6, Published, measured by SC6.
+  
+  The product choices the spec already made are confirmed with this entry: D4 on every link and the `http`/`https`/`mailto` allow-list (point 7); FR-08, FR-21, FR-27, FR-28 (as changed) and NFR-23 as Shoulds; the security audit scope of NFR-16, which the PO accepted on 2026-11-19 ("Me vale").
+- **Context:** spec-reviewer (2026-11-19) reported 44 findings on the v0.2.0 spec and the Brief, 5 of them blockers. The producer applied the editorial ones and sent ten questions with a default each. PO answer 2026-11-19: "Ok" to each, and to the calendar "Me encaja. Lo tengo que leer todo" (read as: the calendar is accepted and the PO reads every public document, with no further reduction).
+- **Alternatives discarded:** listed per question in the message to the PO: deciding PD9 before baseline; the PO running the signed build, or the agent's build reading a password file; FR-37 left as a Should; a one-word comment to make zero-comment reviews exportable; Shoulds moving to a v0.2.1; moving the date now; links without confirmation; leaving the provider in the records.
+- **Consequences:**
+  - The Brief and the v0.2.0 spec are updated (PD9 note, G6, R12, regulatory constraint; NFR-13, NFR-16, NFR-17, NFR-24, FR-11, FR-33, FR-37, FR-40, texts AB1 and D4, release order with dates). MoSCoW becomes 27 Must, 5 Should of 32.
+  - "Release signing": its consequence that the build reads signing data from a file no longer applies.
+  - The spec and the Brief then go to the PO for a full reading before baseline.
+
+### 2026-11-19 — Baseline of the Brief and the v0.2.0 spec
+
+- **Status:** active
+- **Decision:** the Brief and `docs/v0.2_spec.md` reach baseline on 2026-11-19, a day ahead of the calendar (spec §6.1 step 1).
+- **Context:** after the spec-reviewer triage and the PO's answers (decisions.md 2026-11-19 — PO decisions on the v0.2.0 spec review), the producer sent both documents to the PO's phone with a summary of what had changed. PO answer 2026-11-19: "No veo mucho cambio sobre lo que ya te he comentado. Te diria leido sin comentarios". Read as: both documents read, no comments, baseline approved; the producer stated this reading to the PO. The review log (`docs/verification/document_reviews.md`) records the answer word for word.
+- **Alternatives discarded:** waiting for 2026-11-20 as planned: nothing was left to change.
+- **Consequences:** both documents are frozen; changes from now on follow the gap procedure of `CLAUDE.md`. The work moves to the app changes (spec §6.1 step 2). The pending work is committed now, as the PO asked (commit at the v0.2.0 spec baseline).
