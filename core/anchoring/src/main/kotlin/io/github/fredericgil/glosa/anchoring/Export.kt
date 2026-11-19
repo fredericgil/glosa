@@ -2,8 +2,8 @@
 package io.github.fredericgil.glosa.anchoring
 
 /**
- * The export text for Claude (docs/v0.1_spec.md §3.4). Labels are always English, whatever the
- * UI language, so every Claude session reads the same structure.
+ * The export text for the AI agent (docs/v0.1_spec.md §3.4). Labels are always English, whatever the
+ * UI language, so every agent session reads the same structure.
  */
 object Export {
     fun build(review: ReviewFile): String = buildString {
