@@ -63,7 +63,13 @@ sealed interface Block {
     }
 
     /** Fenced, indented, raw HTML or front matter: shown monospaced, as is. */
-    data class Code(override val container: Container, val info: String, val text: RenderedText) : Block {
+    data class Code(
+        override val container: Container,
+        val info: String,
+        val text: RenderedText,
+        /** A YAML front matter block at the start of the file (FR-28). */
+        val frontMatter: Boolean = false,
+    ) : Block {
         override val texts get() = listOf(text)
     }
 

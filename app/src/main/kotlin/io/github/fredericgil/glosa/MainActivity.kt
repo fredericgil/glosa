@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.fredericgil.glosa
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -19,9 +22,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,29 +38,48 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import io.github.fredericgil.glosa.anchoring.Recent
+import io.github.fredericgil.glosa.markdown.LinkTarget
+import io.github.fredericgil.glosa.markdown.Links
+import io.github.fredericgil.glosa.ui.AboutPage
 import io.github.fredericgil.glosa.ui.DocumentScreen
 import io.github.fredericgil.glosa.ui.GlosaTheme
+import io.github.fredericgil.glosa.ui.LicencePage
+import io.github.fredericgil.glosa.ui.MenuItem
+import io.github.fredericgil.glosa.ui.OverflowMenu
+import io.github.fredericgil.glosa.ui.SettingsPage
+import io.github.fredericgil.glosa.ui.ThirdPartyPage
+import io.github.fredericgil.glosa.ui.appMenuItems
+import io.github.fredericgil.glosa.ui.isDark
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val model: AppViewModel by viewModels()
@@ -61,7 +88,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) model.handleIntent(intent)
-        setContent { GlosaTheme { App(model) } }
+        setContent {
+            val dark = isDark(model.theme)
+            // FR-32: the system bar icons follow the app's theme, not only the phone's.
+            DisposableEffect(dark) {
+                val bars = if (dark) SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                else SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                onDispose {}
+            }
+            GlosaTheme(dark = dark, textScale = model.textScale) { App(model) }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -75,31 +112,110 @@ private val PICKER_TYPES = arrayOf("text/*", "application/octet-stream")
 
 @Composable
 private fun App(model: AppViewModel) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    var pendingLink by remember { mutableStateOf<LinkTarget.Open?>(null) }
+    val m6 = stringResource(R.string.msg_m6)
+    val m7 = stringResource(R.string.msg_m7)
+
+    // FR-11, FR-41: only absolute web and email addresses get as far as dialog D4.
+    fun onLink(destination: String?) {
+        when (val target = Links.classify(destination)) {
+            is LinkTarget.Open -> pendingLink = target
+            LinkTarget.Refused -> scope.launch { snackbar.showSnackbar(m6) }
+        }
+    }
+
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) model.open(uri)
     }
-    when (val s = model.screen) {
-        is Screen.Home -> HomeScreen(
-            recents = s.recents,
-            onOpen = { picker.launch(PICKER_TYPES) },
-            onOpenRecent = model::openRecent,
-            onRemove = model::removeRecent,
-        )
-        Screen.Loading -> Centered {
-            val label = stringResource(R.string.loading)
-            CircularProgressIndicator(Modifier.semantics { contentDescription = label })
-        }
-        is Screen.Error -> {
-            BackHandler(onBack = model::back)
-            Centered {
-                Text(stringResource(s.message), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
-                Button(onClick = model::back) { Text(stringResource(R.string.action_back)) }
+    val menu = appMenuItems(onSettings = { model.openPage(Page.Settings) }, onAbout = { model.openPage(Page.About) })
+    val covered = model.pages.isNotEmpty()
+
+    Box(Modifier.fillMaxSize()) {
+        // The screen stays composed under the pages, so a document keeps its scroll position and sheets.
+        Box(if (covered) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
+            when (val s = model.screen) {
+                is Screen.Home -> HomeScreen(
+                    recents = s.recents,
+                    menu = menu,
+                    onOpen = { picker.launch(PICKER_TYPES) },
+                    onOpenRecent = model::openRecent,
+                    onRemove = model::removeRecent,
+                )
+                Screen.Loading -> Centered {
+                    val label = stringResource(R.string.loading)
+                    CircularProgressIndicator(Modifier.semantics { contentDescription = label })
+                }
+                is Screen.Error -> {
+                    BackHandler(onBack = model::back)
+                    Centered {
+                        Text(stringResource(s.message), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+                        Button(onClick = model::back) { Text(stringResource(R.string.action_back)) }
+                    }
+                }
+                is Screen.Document -> {
+                    BackHandler(onBack = model::back)
+                    DocumentScreen(s, model, snackbar, menu, onLink = ::onLink)
+                }
             }
         }
-        is Screen.Document -> {
-            BackHandler(onBack = model::back)
-            DocumentScreen(s, model)
+
+        model.pages.lastOrNull()?.let { page ->
+            BackHandler(onBack = model::closePage)
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                when (page) {
+                    Page.Settings -> SettingsPage(model.theme, model.textScale, model::changeTheme, model::changeTextScale, model::closePage)
+                    Page.About -> {
+                        val gpl = stringResource(R.string.gpl_title)
+                        AboutPage(
+                            versionName = model.versionName,
+                            versionCode = model.versionCode,
+                            onLicence = { model.openPage(Page.Licence(gpl, null, "licences/GPL-3.0.txt")) },
+                            onThirdParty = { model.openPage(Page.ThirdParty) },
+                            onLink = ::onLink,
+                            onBack = model::closePage,
+                        )
+                    }
+                    Page.ThirdParty -> ThirdPartyPage(
+                        onOpen = { lib -> model.openPage(Page.Licence(lib.name, lib.notice, "licences/${lib.licence}.txt")) },
+                        onBack = model::closePage,
+                    )
+                    is Page.Licence -> LicencePage(page.title, page.notice, page.asset, model::closePage)
+                }
+            }
         }
+
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = 72.dp))
+    }
+
+    pendingLink?.let { link ->
+        // Dialog D4: the address as it will be opened, never shortened.
+        AlertDialog(
+            onDismissRequest = { pendingLink = null },
+            title = { Text(stringResource(R.string.dialog_d4)) },
+            text = {
+                Text(
+                    link.shown,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState()),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingLink = null
+                    // FR-11: only apps that can browse; FR-42: none installed.
+                    val intent = Intent(Intent.ACTION_VIEW, link.uri.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
+                    try {
+                        context.startActivity(intent)
+                    } catch (_: ActivityNotFoundException) {
+                        scope.launch { snackbar.showSnackbar(m7) }
+                    }
+                }) { Text(stringResource(R.string.action_open_link)) }
+            },
+            dismissButton = { TextButton(onClick = { pendingLink = null }) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
 }
 
@@ -107,20 +223,31 @@ private fun App(model: AppViewModel) {
 @Composable
 private fun HomeScreen(
     recents: List<Recent>,
+    menu: List<MenuItem>,
     onOpen: () -> Unit,
     onOpenRecent: (Recent) -> Unit,
     onRemove: (Recent) -> Unit,
 ) {
     var removing by remember { mutableStateOf<Recent?>(null) }
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }, actions = { OverflowMenu(menu) }) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = onOpen) { Text(stringResource(R.string.action_open)) }
+            if (recents.isNotEmpty()) {
+                ExtendedFloatingActionButton(onClick = onOpen) { Text(stringResource(R.string.action_open)) }
+            }
         },
     ) { padding ->
         if (recents.isEmpty()) {
+            // FR-39: the three steps above the Open file button.
             Box(Modifier.fillMaxSize().padding(padding).padding(24.dp), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.home_empty), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+                Column(Modifier.widthIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    for (step in listOf(R.string.step_st1, R.string.step_st2, R.string.step_st3)) {
+                        Text(stringResource(step), style = MaterialTheme.typography.bodyLarge)
+                    }
+                    Button(onClick = onOpen, modifier = Modifier.padding(top = 12.dp).align(Alignment.CenterHorizontally)) {
+                        Text(stringResource(R.string.action_open))
+                    }
+                }
             }
         } else {
             LazyColumn(contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 96.dp)) {
@@ -160,7 +287,8 @@ private fun RecentRow(recent: Recent, onClick: () -> Unit, onRemove: () -> Unit)
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TextButton(onClick = onRemove) { Text(stringResource(R.string.action_remove)) }
+        // FR-40: Remove sits in the row's menu.
+        OverflowMenu(listOf(MenuItem(stringResource(R.string.action_remove), onRemove)))
     }
 }
 

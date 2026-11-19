@@ -52,6 +52,41 @@ licensee {
     allow("Apache-2.0")
     allow("MIT")
     allow("BSD-2-Clause")
+    // FR-37: the dependency report goes into the APK's assets for the third-party list.
+    bundleAndroidAsset.set(true)
+}
+
+/** FR-36: the GPL text in the APK comes from the repository's LICENSE, so there is one copy to keep. */
+abstract class LicenceAssetTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val licence: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val dir = outputDir.get().asFile.resolve("licences").apply { mkdirs() }
+        licence.get().asFile.copyTo(dir.resolve("GPL-3.0.txt"), overwrite = true)
+    }
+}
+
+val licenceAsset = tasks.register<LicenceAssetTask>("licenceAsset") {
+    licence.set(rootProject.layout.projectDirectory.file("LICENSE"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(licenceAsset, LicenceAssetTask::outputDir)
+    }
+}
+
+// FR-37: ThirdPartyTest reads the release dependency report.
+tasks.withType<Test>().configureEach {
+    dependsOn("licenseeAndroidRelease")
+    systemProperty("glosa.licenseeReport", layout.buildDirectory.file("reports/licensee/androidRelease/artifacts.json").get().asFile.absolutePath)
+    systemProperty("glosa.licenceAssets", layout.projectDirectory.dir("src/main/assets/licences").asFile.absolutePath)
 }
 
 dependencies {

@@ -98,7 +98,7 @@ object MarkdownRenderer {
                 is FencedCodeBlock -> out += Block.Code(container(q, l), n.info.orEmpty(), codeText(n.literal, firstLine(n) + 1))
                 is IndentedCodeBlock -> out += Block.Code(container(q, l), "", codeText(n.literal, firstLine(n)))
                 is HtmlBlock -> out += Block.Code(container(q, l), "html", codeText(n.literal, firstLine(n)))
-                is YamlFrontMatterBlock -> out += Block.Code(container(q, l), "yaml", rawLines(n))
+                is YamlFrontMatterBlock -> out += Block.Code(container(q, l), "yaml", rawLines(n), frontMatter = true)
                 is ThematicBreak -> out += Block.ThematicBreak(container(q, l))
                 is BlockQuote -> blocks(n, q + 1, l)
                 is BulletList -> items(n, q, l + 1) { bullet(l + 1) }

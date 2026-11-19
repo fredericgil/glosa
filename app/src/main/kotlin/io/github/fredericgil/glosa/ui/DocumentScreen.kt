@@ -9,7 +9,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +30,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.contextmenu.builder.item
 import androidx.compose.foundation.text.contextmenu.modifier.appendTextContextMenuComponents
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -39,7 +42,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,9 +67,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -120,7 +124,13 @@ private const val EMPHASIS_MS = 1500L
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DocumentScreen(state: Screen.Document, model: AppViewModel) {
+fun DocumentScreen(
+    state: Screen.Document,
+    model: AppViewModel,
+    snackbar: SnackbarHostState,
+    menu: List<MenuItem>,
+    onLink: (String?) -> Unit,
+) {
     val source = state.text.text
     val blocks = state.rendered.blocks
     var active by remember(state.text) { mutableStateOf<ActiveSelection?>(null) }
@@ -132,7 +142,6 @@ fun DocumentScreen(state: Screen.Document, model: AppViewModel) {
     val focusManager = LocalFocusManager.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val snackbar = remember { SnackbarHostState() }
 
     val located = remember(state.comments, state.rendered) { locate(state.comments, source, blocks) }
 
@@ -158,28 +167,28 @@ fun DocumentScreen(state: Screen.Document, model: AppViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                navigationIcon = {
-                    val back = stringResource(R.string.action_back)
-                    TextButton(onClick = model::back, modifier = Modifier.semantics { contentDescription = back }) {
-                        Text("←", style = MaterialTheme.typography.titleLarge)
-                    }
-                },
+                navigationIcon = { BackButton(model::back) },
                 title = { Text(state.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 actions = {
-                    TextButton(onClick = { sheet = Sheet.List() }) {
-                        Text(pluralStringResource(R.plurals.comment_count, state.comments.size, state.comments.size))
+                    // NFR-22: standard icons; the count is a badge and part of the label.
+                    val count = state.comments.size
+                    val countLabel = pluralStringResource(R.plurals.comment_count, count, count)
+                    IconButton(onClick = { sheet = Sheet.List() }, modifier = Modifier.semantics { contentDescription = countLabel }) {
+                        BadgedBox(badge = { if (count > 0) Badge { Text(count.toString()) } }) {
+                            Icon(painterResource(R.drawable.ic_comment), contentDescription = null)
+                        }
                     }
                     // FR-23: disabled while there are no comments.
-                    TextButton(onClick = { exporting = true }, enabled = state.comments.isNotEmpty()) {
-                        Text(stringResource(R.string.action_export))
+                    IconButton(onClick = { exporting = true }, enabled = count > 0) {
+                        Icon(painterResource(R.drawable.ic_export), contentDescription = stringResource(R.string.action_export))
                     }
+                    OverflowMenu(menu)
                 },
             )
         },
         bottomBar = {
             if (active != null) SelectionBar(activeAnchor, tooLong = activeRange != null && activeAnchor == null, onComment = ::startComment)
         },
-        snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
             state = listState,
@@ -202,6 +211,7 @@ fun DocumentScreen(state: Screen.Document, model: AppViewModel) {
                         active = if (start == end) active?.takeIf { it.block != bi || it.text != ti } else ActiveSelection(bi, ti, start, end)
                     },
                     onTapHighlight = { ids -> sheet = Sheet.List(ids.toSet()) },
+                    onTapLink = onLink,
                     onComment = ::startComment,
                 )
             }
@@ -350,14 +360,16 @@ private fun lineLabel(anchor: Anchor): String =
 private fun CommentEditor(quote: String, initial: String, onCancel: () -> Unit, onSave: (String) -> Unit) {
     var text by remember { mutableStateOf(initial) }
     val focus = remember { FocusRequester() }
+    val scale = LocalTextScale.current
     ModalBottomSheet(onDismissRequest = onCancel, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(quote.replace('\n', ' '), maxLines = 3, overflow = TextOverflow.Ellipsis, fontStyle = FontStyle.Italic,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium.scaledBy(scale))
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
                 label = { Text(stringResource(R.string.comment_hint)) },
+                textStyle = MaterialTheme.typography.bodyLarge.scaledBy(scale),
                 // Start each sentence with a capital letter (PO request, 2026-11-18).
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 minLines = 3,
@@ -386,35 +398,42 @@ private fun CommentList(
     onDelete: (Comment) -> Unit,
     onDeleteAll: () -> Unit,
 ) {
+    val scale = LocalTextScale.current
     ModalBottomSheet(onDismissRequest = onDismiss) {
+        // FR-40: a title with the count; "Delete all comments" sits in its menu, only while there are comments.
+        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.comments_title, comments.size),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f).padding(vertical = 12.dp).semantics { heading() },
+            )
+            if (showDeleteAll && comments.isNotEmpty()) {
+                OverflowMenu(listOf(MenuItem(stringResource(R.string.action_delete_all), onDeleteAll)))
+            }
+        }
         if (comments.isEmpty()) {
             Text(
                 stringResource(R.string.list_empty),
-                modifier = Modifier.padding(24.dp).navigationBarsPadding(),
-                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp).navigationBarsPadding(),
+                style = MaterialTheme.typography.bodyLarge.scaledBy(scale),
             )
             return@ModalBottomSheet
         }
+        HorizontalDivider()
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
-            if (showDeleteAll) {
-                item {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = onDeleteAll) { Text(stringResource(R.string.action_delete_all)) }
-                    }
-                }
-            }
             items(comments, key = { it.comment.id }) { l ->
                 val c = l.comment
                 Column(Modifier.fillMaxWidth().clickable { onJump(l) }.padding(start = 24.dp, end = 8.dp, top = 12.dp)) {
-                    Text(lineLabel(c.anchor), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(lineLabel(c.anchor), style = MaterialTheme.typography.labelMedium.scaledBy(scale), color = MaterialTheme.colorScheme.primary)
                     Text(
                         c.anchor.selectedText.replace('\n', ' ').take(80),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontStyle = FontStyle.Italic,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium.scaledBy(scale),
                     )
-                    Text(c.text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp))
+                    Text(c.text, style = MaterialTheme.typography.bodyLarge.scaledBy(scale), modifier = Modifier.padding(top = 4.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         TextButton(onClick = { onEdit(c) }) { Text(stringResource(R.string.action_edit)) }
                         TextButton(onClick = { onDelete(c) }) { Text(stringResource(R.string.action_delete)) }
@@ -447,9 +466,11 @@ private fun BlockView(
     emphasized: String?,
     onSelectionChange: (text: Int, start: Int, end: Int) -> Unit,
     onTapHighlight: (List<String>) -> Unit,
+    onTapLink: (String?) -> Unit,
     onComment: () -> Unit,
 ) {
     val c = block.container
+    val scale = LocalTextScale.current
     val quoteColor = MaterialTheme.colorScheme.outlineVariant
     val quoteModifier = if (c.quoteDepth == 0) Modifier else Modifier
         .drawBehind {
@@ -463,7 +484,7 @@ private fun BlockView(
         if (c.listDepth > 0) {
             Box(Modifier.width(24.dp)) {
                 // Generated glyphs are not part of the selectable text (docs/v0.1_spec.md §3.2 rule 1).
-                c.marker?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                c.marker?.let { Text(it, style = MaterialTheme.typography.bodyLarge.scaledBy(scale)) }
             }
         }
         Box(Modifier.weight(1f)) {
@@ -472,12 +493,13 @@ private fun BlockView(
             @Composable
             fun field(index: Int, text: RenderedText, style: TextStyle) = SelectableText(
                 text = text,
-                style = style,
+                style = style.scaledBy(scale),
                 highlights = highlightsFor(text),
                 emphasized = emphasized,
                 selection = selectionFor(index),
                 onSelectionChange = { s, e -> onSelectionChange(index, s, e) },
                 onTapHighlight = onTapHighlight,
+                onTapLink = onTapLink,
                 onComment = onComment,
             )
 
@@ -493,10 +515,22 @@ private fun BlockView(
                         else -> typography.titleMedium
                     }.copy(fontWeight = FontWeight.SemiBold),
                 )
-                is Block.Code -> Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
-                    // FR-08: wide code scrolls horizontally.
-                    Box(Modifier.horizontalScroll(rememberScrollState()).padding(12.dp)) {
-                        field(0, block.text, typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
+                is Block.Code -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // FR-28: front matter gets a label; the block stays commentable.
+                    if (block.frontMatter) {
+                        Text(
+                            stringResource(R.string.front_matter),
+                            style = typography.labelMedium.scaledBy(scale),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    val codeBackground = MaterialTheme.colorScheme.surfaceVariant
+                    Surface(color = codeBackground, shape = MaterialTheme.shapes.small) {
+                        // FR-08: wide code scrolls horizontally, with a fade where more is hidden.
+                        val scroll = rememberScrollState()
+                        Box(Modifier.edgeFade(scroll, codeBackground).horizontalScroll(scroll).padding(12.dp)) {
+                            field(0, block.text, typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
+                        }
                     }
                 }
                 is Block.ThematicBreak -> HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -512,15 +546,18 @@ private fun BlockView(
 private fun TableView(table: Block.Table, cell: @Composable (index: Int, text: RenderedText, header: Boolean) -> Unit) {
     val columns = table.header.size
     val rows = listOf(table.header) + table.rows
-    // Column widths follow the system font scale (FR-10), so short cells do not wrap mid-word.
-    val scale = LocalDensity.current.fontScale
+    // Column widths follow the system font scale (FR-10) and the in-app text size (FR-33),
+    // so short cells do not wrap mid-word.
+    val fontScale = LocalDensity.current.fontScale
+    val textScale = LocalTextScale.current
     val widths = (0 until columns).map { col ->
         val longest = rows.maxOf { row -> row.getOrNull(col)?.text?.length ?: 0 }
-        ((longest * 9 + 24) * scale).coerceIn(72f * scale, 260f * scale).dp
+        tableColumnWidth(longest, fontScale, textScale).dp
     }
     val border = MaterialTheme.colorScheme.outlineVariant
-    // FR-08: wide tables scroll horizontally.
-    Column(Modifier.horizontalScroll(rememberScrollState())) {
+    // FR-08: wide tables scroll horizontally, with a fade where more is hidden.
+    val scroll = rememberScrollState()
+    Column(Modifier.edgeFade(scroll, MaterialTheme.colorScheme.background).horizontalScroll(scroll)) {
         var index = 0
         rows.forEachIndexed { r, row ->
             Row {
@@ -551,10 +588,11 @@ private fun SelectableText(
     selection: ActiveSelection?,
     onSelectionChange: (Int, Int) -> Unit,
     onTapHighlight: (List<String>) -> Unit,
+    onTapLink: (String?) -> Unit,
     onComment: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val dark = isSystemInDarkTheme()
+    val dark = LocalDarkTheme.current
     val annotated = remember(text, highlights, emphasized, colors, dark) {
         annotate(text, highlights, emphasized, colors.primary, colors.surfaceVariant, dark)
     }
@@ -568,8 +606,14 @@ private fun SelectableText(
             if (v.selection == range) return@BasicTextField
             onSelectionChange(v.selection.min, v.selection.max)
             if (v.selection.collapsed) {
-                // FR-15: a tap inside a highlighted passage shows its comments.
                 val at = v.selection.start
+                // FR-43: a tap on a link opens the link, inside a highlighted passage too.
+                val link = text.styles.firstOrNull { it.style == InlineStyle.LINK && at >= it.start && at <= it.end }
+                if (link != null) {
+                    onTapLink(link.destination)
+                    return@BasicTextField
+                }
+                // FR-15: a tap elsewhere in a highlighted passage shows its comments.
                 val hit = highlights.filter { at >= it.range.first && at <= it.range.last + 1 }.flatMap { it.ids }
                 if (hit.isNotEmpty()) onTapHighlight(hit)
             }
@@ -615,7 +659,8 @@ private fun annotate(
     for (h in highlights) {
         val strong = emphasized != null && emphasized in h.ids
         val color = when {
-            strong -> HighlightEmphasis
+            strong && dark -> HighlightEmphasisDark
+            strong -> HighlightEmphasisLight
             dark -> HighlightDark
             else -> HighlightLight
         }

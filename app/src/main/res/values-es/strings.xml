@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_empty">Abre un archivo Markdown para empezar.</string>
     <string name="loading">Abriendo…</string>
     <string name="action_open">Abrir archivo</string>
     <string name="action_back">Volver</string>
@@ -51,4 +50,31 @@
     <string name="msg_m3">No se puede abrir este fichero: no es texto UTF-8 o supera 1 MB.</string>
     <string name="msg_m4">Comparte el fichero, no su texto.</string>
     <string name="msg_m5">Los comentarios de este documento se guardaron con una versión más nueva de Glosa y no se pueden abrir aquí.</string>
+    <string name="action_more">Más opciones</string>
+    <string name="settings">Ajustes</string>
+    <string name="about">Acerca de Glosa</string>
+    <string name="theme">Tema</string>
+    <string name="theme_system">Según el sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="text_size">Tamaño del texto</string>
+    <string name="text_preview">Así se verán tus documentos.</string>
+    <string name="version">Versión %1$s (%2$d)</string>
+    <string name="description_de1">Lee Markdown y comenta pasajes sin modificar el archivo.</string>
+    <string name="about_ab1">Glosa no tiene acceso a internet ni recoge datos. Tus documentos y comentarios se quedan en este teléfono, salvo que los exportes o compartas.</string>
+    <string name="about_ab2">Glosa Copyright © 2026 Frederic Gil Gamez. Glosa se ofrece SIN NINGUNA GARANTÍA. Es software libre y puedes redistribuirlo según la Licencia Pública General de GNU, versión 3 o posterior; consulta Ver licencia.</string>
+    <string name="view_licence">Ver licencia</string>
+    <string name="gpl_title">Licencia Pública General de GNU v3.0</string>
+    <string name="third_party">Licencias de terceros</string>
+    <string name="source_code">Código fuente</string>
+    <string name="report_problem">Informar de un problema</string>
+    <string name="comments_title">Comentarios (%d)</string>
+    <string name="front_matter">Front matter</string>
+    <string name="step_st1">1. Abre un archivo Markdown.</string>
+    <string name="step_st2">2. Selecciona texto y pulsa Comentar.</string>
+    <string name="step_st3">3. Exporta los comentarios y envíaselos al autor: una persona o un agente de IA.</string>
+    <string name="msg_m6">Glosa solo abre enlaces web y de correo.</string>
+    <string name="msg_m7">Ninguna app de este teléfono puede abrir este enlace.</string>
+    <string name="dialog_d4">¿Abrir este enlace?</string>
+    <string name="action_open_link">Abrir</string>
 </resources>

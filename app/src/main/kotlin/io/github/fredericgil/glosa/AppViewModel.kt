@@ -2,15 +2,18 @@
 package io.github.fredericgil.glosa
 
 import android.app.Application
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.fredericgil.glosa.anchoring.AnnotatedCopy
@@ -49,18 +52,60 @@ sealed interface Screen {
     ) : Screen
 }
 
+/** Views shown on top of the current screen, so a document keeps its state underneath (docs/v0.2_spec.md §5). */
+sealed interface Page {
+    data object Settings : Page
+    data object About : Page
+    data object ThirdParty : Page
+    /** FR-36, FR-37: a bundled licence text, with an optional copyright notice. */
+    data class Licence(val title: String, val notice: String?, val asset: String) : Page
+}
+
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = DocumentStore(File(app.filesDir, "documents"))
 
     /** All storage access runs here, one operation at a time, off the main thread (NFR-12). */
     private val storage = Dispatchers.IO.limitedParallelism(1)
 
-    private val appVersion: String = "Glosa " + (
-        app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "?"
-    )
+    private val packageInfo = app.packageManager.getPackageInfo(app.packageName, 0)
+    val versionName: String = packageInfo.versionName ?: "?"
+    val versionCode: Long = PackageInfoCompat.getLongVersionCode(packageInfo)
+    private val appVersion: String = "Glosa $versionName"
+
+    private val settings = Settings(PreferencesStore(app.getSharedPreferences("settings", Context.MODE_PRIVATE)))
+
+    /** FR-31: read once at start, then kept here as state. */
+    var theme by mutableStateOf(settings.theme)
+        private set
+    var textScale by mutableFloatStateOf(settings.textScale)
+        private set
 
     var screen by mutableStateOf<Screen>(Screen.Home(emptyList()))
         private set
+
+    /** The pages open on top of [screen], last on top. */
+    var pages by mutableStateOf<List<Page>>(emptyList())
+        private set
+
+    fun openPage(page: Page) {
+        pages = pages + page
+    }
+
+    fun closePage() {
+        pages = pages.dropLast(1)
+    }
+
+    /** FR-31, FR-32: applied at once and kept. */
+    fun changeTheme(choice: ThemeChoice) {
+        settings.theme = choice
+        theme = choice
+    }
+
+    /** FR-31, FR-33. */
+    fun changeTextScale(scale: Float) {
+        settings.textScale = scale
+        textScale = settings.textScale
+    }
 
     init {
         showHome()
