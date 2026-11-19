@@ -400,3 +400,11 @@ Entry format:
 - **Context:** after the spec-reviewer triage and the PO's answers (decisions.md 2026-11-19 — PO decisions on the v0.2.0 spec review), the producer sent both documents to the PO's phone with a summary of what had changed. PO answer 2026-11-19: "No veo mucho cambio sobre lo que ya te he comentado. Te diria leido sin comentarios". Read as: both documents read, no comments, baseline approved; the producer stated this reading to the PO. The review log (`docs/verification/document_reviews.md`) records the answer word for word.
 - **Alternatives discarded:** waiting for 2026-11-20 as planned: nothing was left to change.
 - **Consequences:** both documents are frozen; changes from now on follow the gap procedure of `CLAUDE.md`. The work moves to the app changes (spec §6.1 step 2). The pending work is committed now, as the PO asked (commit at the v0.2.0 spec baseline).
+
+### 2026-11-19 — Gap detected: message ID M5 is already used by the code
+
+- **Status:** active
+- **Decision:** classification (a), the spec was wrong. The v0.2.0 spec goes back to messages M6 (only web and email links) and M7 (no app can open the link), and its texts table lists M5 as the v0.1 message for a comment file saved by a newer version of Glosa. In the same edit, the Spanish step text ST1 says "archivo", like the "Abrir archivo" button it refers to.
+- **Context:** the spec-reviewer triage renumbered M6 and M7 to M5 and M6 because no document defines M5. Starting the app changes, the producer found that the v0.1 code names that newer-version error `msg_m5` (v0.1 spec §3.3 calls it "an error" without an ID). The renumbering would have given M5 two meanings.
+- **Alternatives discarded:** renaming the string in the code: the spec should describe the existing message, not hide it.
+- **Consequences:** the change is shown to the PO in the chat and logged in the review log with the new fingerprint (NFR-24).
