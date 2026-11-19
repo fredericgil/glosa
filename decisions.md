@@ -224,3 +224,25 @@ Entry format:
 - **Context:** after the first real round the PO asked to export the file with the comments. The producer researched it (`docs/research/export_file_2026-11-18.md`): a `.md` attached in the Remote Control chat from the PO's phone reaches the session intact (tested 2026-11-18), and no new permission is needed. The producer proposed annotated copy + share + save, in v0.1; the PO answered "Ok" (2026-11-18).
 - **Alternatives discarded:** the MRSF sidecar as the exported file — it serves other MRSF tools, not the PO's reading (kept in the backlog); the text export saved as a file — no gain over pasting; waiting for v0.2 — small change, no new permission, and the PO wants it now.
 - **Consequences:** "Export to a file" leaves the Won't table and the Brief's later versions. Both actions are Should, so they are the first to go if the date is at risk. Whether the Claude app accepts a shared file from Glosa (as opposed to its own attach button) is checked on the PO's phone; Save file + attach is the fallback.
+
+---
+
+### 2026-11-19 — Public release: goal, channels and money
+
+- **Status:** active
+- **Decision:**
+  - **Goal:** visibility and portfolio, not income.
+  - **Repository:** becomes public on GitHub as part of the PO's portfolio, after a privacy pass.
+  - **Channels, in order:** GitHub (public repository and releases with the signed APK), then the F-Droid main repository; Google Play later. IzzyOnDroid is not planned.
+  - **Money:** donations only (link in the README and the F-Droid metadata). No paid Play listing. Any form of monetisation that hurts visibility or the portfolio is dropped (PO's condition).
+- **Context:** the PO asked to discuss publishing and monetising after v0.1.0; the producer sent channels, monetisation options, prerequisites and four questions with defaults. PO answers 2026-11-19: "Sobretodo busco visibilidad"; "Si, porque me interesaria explorar la posibilidad de incluir esto como mi porfolio"; "¿Que tal github y F-Droid oficial? Me gustaria acabar publicando en Play Store"; "Ok pero si afecta negativamente a mi visibilidad o porfolio no me importa prescindir de la monetizacion". The producer read the third answer as a proposal it agrees with, and the fourth as donations yes, paid Play listing no, by the PO's own condition; both readings stated in the reply.
+- **Alternatives discarded:**
+  - IzzyOnDroid first (the producer's default): faster than F-Droid, but GitHub releases already cover the wait and it is one channel less to maintain; can be added if the F-Droid review drags.
+  - Paid Play listing: a price cuts installs, and selling on Play in the EU makes the developer a "trader" under the Digital Services Act, whose address and phone are shown on the listing (third-party guides, 2026-11-19; to check in Google's help before Play).
+  - In-app purchases, ads, accounts: break the non-negotiables (decisions.md 2026-11-18 — Non-negotiable constraints).
+- **Consequences:**
+  - Release work needs a version spec scoped with the PO: privacy pass, release key, signing strategy, fastlane metadata and screenshots, F-Droid scanner and reproducible build, portfolio README. Brief A2 holds until that version ships.
+  - Signing, to settle in that spec: with a reproducible build F-Droid ships the developer-signed APK, and Play App Signing accepts an uploaded key, so one key could serve all three channels and users could move between them.
+  - Privacy pass, known items: the history quotes the PO, names two other projects of the PO and carries session links in every commit; commits already use the GitHub no-reply address, and the applicationId matches the PO's GitHub user.
+  - Play, when it comes: one-off fee, identity verification, 12 testers for 14 days for new personal accounts, privacy policy, data safety form.
+  - Donations: ask a tax adviser before enabling them.
