@@ -3,12 +3,12 @@
 ## Project-specific setup (read first)
 
 - **Project:** **Glosa** (repository folder and tmux session keep the working name `md_editor`; `decisions.md` 2026-11-18 — App name: Glosa) — an Android app to read Markdown files and annotate them with comments, without ever modifying the original file. First purpose: the PO reviews documents written by Claude on the phone, and Claude reads the comments (`decisions.md` 2026-11-18 — Purpose and users). PO's initial request: `docs/inputs/2026-11-17_po_request.md`.
-- **Profile:** Light, streamlined: one-page Brief + one spec per version (see `decisions.md` 2026-11-18 — Revision of Project profile).
+- **Profile:** Light, streamlined: short Brief + one spec per version (see `decisions.md` 2026-11-18 — Revision of Project profile).
 - **Language:** documentation, code and commits in English; conversation between the user and Claude in Spanish; app UI and F-Droid metadata in Spanish and English (see `decisions.md` 2026-11-18).
 - **Working model (carried over from a previous project, iteration 2):** the user acts as **Product Owner** (vision, priorities, decisions, baseline approval). Claude acts as **producer**: runs the SDD process, drafts documents with the PO, delegates bounded tasks to subagents (`.claude/agents/`), summarizes their output and brings decisions back to the PO. Subagents never decide scope; their findings reach the PO as proposals.
 - **Producer state lives in `STATUS.md`.** Read it at the start of every session; update it at the end of every session (current phase, next step, pending decisions, active agents, uncommitted work).
 - **Methodology learnings live in `docs/methodology_notes.md`.** A short retro is added after every phase. Learnings that prove useful in both projects are candidates for `sdd-template` v3.0, not before.
-- **Channel:** the PO talks to the producer from the Claude mobile app through **Remote Control** (session `md_editor`) or from the terminal. The session runs in the tmux session `md_editor`, started by the `md_editor` shell function in the PO's `~/.bashrc` (outside the repo). Never kill the tmux session `md_editor` from inside the session: the producer runs in it. No Telegram for this project; the Telegram bot of a previous project serves one session at a time.
+- **Channel:** the PO talks to the producer from the Claude mobile app through **Remote Control** or from the terminal. How the session is started and run is in the producer's memory, outside the repository.
 
 ### Working norms carried over from a previous project
 
@@ -16,6 +16,9 @@ Learned in phases 01–03 of a previous project (its methodology notes; location
 
 - **Decisions:** log each decision in `decisions.md` in the same turn the PO takes it, not at the end of the phase.
 - **Questions to the PO:** product questions go as a numbered list with a recommended default each, so the PO can answer "ok to all" or change only what matters. Ask one question per message when the answer needs explanation. If an answer is ambiguous ("me vale" covering two questions, a typo in a number), say how it was read so the PO can correct it.
+- **The spec holds only the app (learned in this project, 2026-11-20):** a version spec holds only what the app does or has. Work the project does to publish (signing procedure, builds, audits, documents, reviews, publication steps, order of work) goes to `docs/release_checklist.md`. Test for every requirement and story: "is this something the app does or has, or something we do?" A story whose "I want" names a solution, or that describes a deliverable, is rewritten or moved (decisions.md 2026-11-20 — The spec holds only what the app does or has).
+- **One requirement, one behaviour (learned in this project, 2026-11-20):** each requirement states one trigger and one response. A requirement with a list of rules, several "and"s joining different behaviours, or different verification methods for different parts is split before baseline (decisions.md 2026-11-19 — Publication readiness).
+- **Line breaks in Markdown (learned in this project, 2026-11-20):** one line break inside a paragraph shows as a space (CommonMark; GitHub and Glosa follow it). Consecutive lines that must show apart, such as header fields, a story's title and statement or the lines of a glossary entry, end with a backslash `\`, the hard line break (decisions.md 2026-11-20 — Gap detected: lines meant to show apart are joined when rendered).
 - **Usage first:** ask for real usage (what, how often, where) early in the Brief; in a previous project the most frequent use was almost left out of v1.
 - **Thresholds:** check every new threshold or number against the real constraint (API, platform, library) before writing it.
 - **Freeze:** do not edit a document while a reviewer agent or the PO is reading it.

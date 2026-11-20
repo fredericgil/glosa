@@ -1,6 +1,6 @@
 # 01 — Project Brief — Glosa
 
-**Status:** baseline 2026-11-19 (previous baseline 2026-11-18). PD9 is deferred to before the security audit (decisions.md 2026-11-19 — PO decisions on the v0.2.0 spec review).
+**Status:** baseline 2026-11-20, after the revision opened 2026-11-19 (decisions.md 2026-11-19 — Publication readiness; 2026-11-20 — Revision closed: v0.2.0 spec baseline); previous baselines 2026-11-19 and 2026-11-18.\
 **Profile:** Light, streamlined (`decisions.md` 2026-11-18). This Brief covers the whole product; each version gets its own spec, starting with `docs/v0.1_spec.md`.
 
 **App name:** Glosa; the repository folder keeps the working name `md_editor` (decisions.md 2026-11-18 — App name: Glosa).
@@ -15,13 +15,16 @@ The PO works with an AI agent from the phone, through a remote session in the ag
 **Impact:** the PO reviews "quite a lot" of documents per week (PO, 2026-11-18).
 - **Review volume (A1)** — at least 5 documents per week across projects. An assumption, measured from the SC2 tally (`docs/verification/sc2_tally.md`) until 2026-12-23, when it is reported as confirmed or not. The tally only counts reviews done in Glosa and reported to the producer, so it gives a lower bound.
 
-**Existing options** (`docs/research/alternatives_2026-11-18.md`):
-- No Markdown reader or editor on F-Droid lets the user comment on passages; 9 were checked.
-- Free e-book readers that annotate `.md` either do not render it properly or export rendered text and pages instead of source lines.
+**Existing options** (`docs/research/alternatives_2026-11-18.md`, checked against primary sources in `docs/research/source_check_2026-11-19.md`):
+- Of 9 Markdown readers and editors checked on F-Droid, 7 have no way to comment on passages. Two do, but their comments never leave the app as a file an agent can read, with source line and exact quote:
+  - Readwide keeps notes and highlights with source line numbers, and exports them only inside a backup of the whole app;
+  - LxReader comments on selected text and exports the comments with a percentage position.
+  - One more, Brevier (on F-Droid since October 2026), says its notes go out as Markdown; it was not confirmed that this works on a local `.md` file.
+- Free e-book readers that annotate `.md` either do not render it properly or locate the notes by page, chapter or percentage, not by source line.
 - Tools that send comments back to an AI agent need a computer or a cloud service, plus the network:
-  - Plannotator runs on the PC and reaches the phone over Tailscale;
-  - the agent provider's own cloud documents with comments are closest to the need, but cloud-hosted and not free software.
-- Both were considered and set aside (decisions.md 2026-11-18 — Build the app instead of using an existing review route).
+  - Plannotator runs on the PC and reaches the phone over Tailscale or a trusted local network, with no login on the session;
+  - the agent provider's own cloud documents with comments are closest to the need, but they are a commercial cloud service that needs an account.
+- None of these returns the comments to the agent in a file it can read without help, and the reviewer's phone is enough for none of them. They were considered and set aside (decisions.md 2026-11-18 — Build the app instead of using an existing review route), and the source check of 2026-11-19 did not change that.
 
 ## 2. Proposed solution
 
@@ -128,11 +131,11 @@ An Android app that renders a Markdown file, lets the reviewer select text and c
 | R5 | MRSF is a draft and may change | App data lives in `x_` fields; a migration is possible because each file states `mrsf_version` |
 | R6 | Uninstalling, or changing the signing key, deletes all comments and copies. Installing v0.2.0 over v0.1 is such a key change | Comments are short-lived (exported every round): the PO exports pending comments before installing v0.2.0. One release key, created once by the PO, for every channel from then on (PD6) |
 | R7 | F-Droid's rebuild does not match the developer-signed APK | One day of work to make the build reproducible. If it still does not match, v0.2.0 is published on GitHub and the F-Droid request waits until it does. F-Droid never signs with its own key, because that could not be undone later (PD7) |
-| R8 | F-Droid's inclusion review takes weeks: the last 100 new apps took a median of 43 days, as measured by the research agent from F-Droid's GitLab (`docs/research/release_2026-11-19.md` Q3) | GitHub releases are available from day one; SC6 only requires the request to be submitted |
+| R8 | F-Droid's inclusion review takes weeks: the last 100 new apps merged up to 2026-11-18 took a median of 44 days (interquartile range 25–70, maximum 251), and 497 requests were open on 2026-11-19, as measured from F-Droid's GitLab (`docs/research/source_check_2026-11-19.md`) | GitHub releases are available from day one; SC6 only requires the request to be submitted |
 | R9 | From 2027 Google plans to require registered developers for installs on certified Android devices worldwide; F-Droid advises against registering. Not in force in Spain or the EU in 2026 (research Q4) | Decide before the global rollout; with one key for every channel, registering it would also cover the F-Droid copy |
 | R10 | The release key is lost or leaked | Lost: no update with the same signature is possible on any channel, so the PO keeps copies in two places. Leaked: anyone could sign a fake update, so the passwords never pass through the chat or a file in the repository (decisions.md 2026-11-19 — Release signing) |
 | R11 | The public issue tracker brings more questions or reports than one maintainer who works from the phone can answer | The README states that Glosa is maintained in spare time and has no response time; issues are answered in batches |
-| R12 | From v0.2.0 strangers can open documents built to crash or freeze the app | The 1 MB size limit (v0.1 FR-03); the security audit tests hostile documents (NFR-16) |
+| R12 | From v0.2.0 strangers can open documents built to crash or freeze the app | The 1 MB size limit (v0.1 FR-03); the app must open them without a crash or a freeze (v0.2.0 spec NFR-25), and the security audit tests them (release checklist RC-04) |
 
 **Closed in v0.1:** R1 — no selection approach gives exact source positions (the spike succeeded: decisions.md 2026-11-18 — Selection approach: one read-only text field per block). R2 — the app's own renderer takes too long (delivered a week early). R3 — table cells have no source positions (table-cell comments work).
 
@@ -141,7 +144,7 @@ For v0.1, if the plan slipped, **the date held and scope gave way** (decisions.m
 ## 9. Privacy consideration
 
 Documents may contain project details. Each document and its comments stay on the phone. From v0.2.0 this holds for every user, not only the PO: Glosa collects nothing and sends nothing.
-- **Stored:** the app reads the document through SAF and keeps, in its private storage, the comments plus a copy of the document's text. The copy is needed because a file opened through "Open with" grants no lasting access (`docs/research/technical_2026-11-18.md`, Q2). From v0.2.0, the settings (theme, text size) are stored there too.
+- **Stored:** the app reads the document through SAF and keeps, in its private storage, the comments plus a copy of the document's text. The copy is needed because a file opened through "Open with" grants no lasting access unless the sending app adds a persistable permission, which Android's own Files app does not (`docs/research/technical_2026-11-18.md`, Q2; checked in `docs/research/source_check_2026-11-19.md`). From v0.2.0, the settings (theme, text size) are stored there too.
 - **Retention:** copies and comments are kept until the reviewer removes the document in the app (FR-27) or uninstalls it. Uninstalling removes app storage.
 - **Backup:** Android's automatic backup would copy app storage off the device, so it is disabled (PD5). The cost is that nothing can be recovered after a phone change.
 - **Links (from v0.2.0):** when the reviewer confirms a web or email link, its address goes to the browser or email app; nothing else goes with it.
@@ -176,4 +179,4 @@ Short iterations, as soon as possible. The reason: Glosa helps projects that wor
 - ~~**Release key and signing (PD6)**~~ — resolved 2026-11-19: one key for every channel, created and kept by the PO (decisions.md — Release signing: one key for every channel, reproducible builds for F-Droid).
 - ~~**Reproducible builds for F-Droid (PD7)**~~ — resolved 2026-11-19: F-Droid publishes the developer-signed APK from a reproducible build; if the build does not reproduce, the F-Droid request waits (decisions.md — Revision of Release signing: no F-Droid signature).
 - ~~**v0.2.0 date and success criteria (PD8)**~~ — resolved 2026-11-19: 2026-11-30, SC6 and SC7, with the other release details (decisions.md — v0.2.0 release details: name, donations, screenshots, README, date, success criteria).
-- **Publishing the commit history (PD9)** — publish it as it is, or rewrite details before the first push (names of other projects, session links). Deferred on 2026-11-19: decided after baseline and before the security audit, so that the audit checks the history that gets published (decisions.md — PO decisions on the v0.2.0 spec review).
+- ~~**Publishing the commit history (PD9)**~~ — resolved 2026-11-19: published as it is; only commit messages were rewritten (session links and the names of other projects removed), with authorship, dates and content unchanged (decisions.md — Publication readiness: README, measured problem, atomic requirements, verified sources, history (PD9)).

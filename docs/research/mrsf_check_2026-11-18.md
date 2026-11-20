@@ -1,6 +1,6 @@
 # MRSF v1.0 — rules used by md_editor, checked against the primary source
 
-> **Origin:** the producer, 2026-11-18, after spec-reviewer finding #1. **Source:** `MRSF-v1.0.md` at commit `bcbd15be8703a26a5c9f8cebabbbd3626fd2e74e` (2026-11-03), https://raw.githubusercontent.com/wictorwilen/MRSF/bcbd15be8703a26a5c9f8cebabbbd3626fd2e74e/MRSF-v1.0.md. Read directly; section numbers refer to that file.
+> **Origin:** the producer, 2026-11-18, after spec-reviewer finding #1. **Source:** `MRSF-v1.0.md` at commit `bcbd15be8703a26a5c9f8cebabbbd3626fd2e74e` (2026-11-03), https://raw.githubusercontent.com/wictorwilen/MRSF/bcbd15be8703a26a5c9f8cebabbbd3626fd2e74e/MRSF-v1.0.md. Read directly; section numbers refer to that file.\
 > **Status:** verified. The spec calls itself "Draft"; its text states no licence, and the repository is MIT.
 
 | Rule used in `docs/v0.1_spec.md` | MRSF says | Section |

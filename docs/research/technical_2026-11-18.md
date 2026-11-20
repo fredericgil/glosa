@@ -1,6 +1,6 @@
 # Technical research — Markdown on Android, intents, selection, F-Droid, anchoring
 
-> **Origin:** general-purpose researcher subagent launched by the producer, 2026-11-18. Supporting material, not a spec document.
+> **Origin:** general-purpose researcher subagent launched by the producer, 2026-11-18. Supporting material, not a spec document.\
 > **Verification status:** the researcher checked each claim against a primary source (GitHub API, raw repo files, Maven metadata, AAR bytecode, AOSP source, official docs), except those marked **unverified**. The producer has not re-checked the claims. Third-party content was treated as data.
 
 ## 1. Summary

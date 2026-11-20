@@ -408,3 +408,152 @@ Entry format:
 - **Context:** the spec-reviewer triage renumbered M6 and M7 to M5 and M6 because no document defines M5. Starting the app changes, the producer found that the v0.1 code names that newer-version error `msg_m5` (v0.1 spec §3.3 calls it "an error" without an ID). The renumbering would have given M5 two meanings.
 - **Alternatives discarded:** renaming the string in the code: the spec should describe the existing message, not hide it.
 - **Consequences:** the change is shown to the PO in the chat and logged in the review log with the new fingerprint (NFR-24).
+
+### 2026-11-19 — Publication readiness: README, measured problem, atomic requirements, verified sources, history (PD9)
+
+- **Status:** active
+- **Decision:**
+  1. **README as the summary.** The README is where a visitor gets the essentials and finds the right document: what Glosa is, a 10-minute reading path, a "My role" section that says what the PO did and what the AI agent did, and the results against the success criteria.
+  2. **Operational notes out of the public files.** Emulator paths, the debug keystore fingerprint, the terminal session setup and the naming rules move from `STATUS.md` and `CLAUDE.md` to the producer's memory, outside the repository. The README says in one line that `STATUS.md` is the agent's working state between sessions. The PO answered "Ok" to "remove them, or explain `STATUS.md` in the README"; read as both, and stated so to the PO.
+  3. **The problem is measured.** Two document reviews by chat and two in Glosa are timed: minutes, messages, comments, all per 1,000 words. One week after v0.1 (2026-11-25), the documents reviewed with Glosa are counted. Both results go to Brief §1.
+  4. **Atomic requirements.** Compound requirements of the v0.2.0 spec are split into one behaviour each, and the project's process requirements move to a release checklist. The spec is at baseline, so this follows the change procedure, with the PO taking part in the rewrite.
+  5. **Verified sources.** The research figures the Brief uses are checked against their primary sources before publication (`CLAUDE.md` — External citation verification).
+  6. **PD9 resolved: the history is published as it is.** Only commit messages are rewritten: the other project's name in the first commit goes. Authorship, dates and content stay. The commit hashes quoted in documents and the `v0.1.0` tag are updated, and the README says that messages were rewritten. The session-link lines and the date were settled the same day (next entry).
+- **Context:** preparing the repository for publication (Brief G6), the producer proposed these points to the PO on 2026-11-19. PO answers: README "Hagamoslo" and "Por supuesto. El readme debe ser una especie de summary"; operational notes "Ok"; measuring "Me parece muy interesante. Adelante", and on usage "Mide cuantas veces he usado la app, y sobre cuantos documentos tras una semana tras liberar v1"; requirements "Lo veo muy razonable. Quiero participar en ese proceso", "Sigo queriendo que la documentacion este enfocada a que la maquina lo entienda, sea determinista y sin ambiguedades ya que deben alimentar la construccion de la aplicacion"; PD9 "De acuerdo"; sources "Pues verifiquemos".
+- **Alternatives discarded:** rewriting authorship or spreading the dates of the history: the log and the verification report quote the history, and a rewrite of that kind would contradict them. Shorter specs with less precision: the specs feed the build, so they stay deterministic; length goes down by moving rationale to this log and process items to the checklist, not by loosening requirements.
+- **Consequences:**
+  - The v0.2.0 spec and the Brief open for revision: atomic requirements and release checklist, Brief §1 data, PD9 resolved, research figures as verified. Both go back to the PO for a full reading in Glosa before the new baseline, and the review log records how long the reading took. This happens before the verification report (spec §6.1 step 9), because that report quotes requirement IDs.
+  - Rewriting the history changes every later hash, so the earlier it is done, the fewer quoted hashes need updating; the old history is kept as a local bundle outside the repository.
+  - `CLAUDE.md` says "short Brief" instead of "one-page Brief".
+
+### 2026-11-19 — Publication readiness: PO answers on notes, FR-11, commit trailers, history rewrite, template
+
+- **Status:** active
+- **Decision:**
+  1. **Analyst's notes:** a separate one-page document written by the PO: the decisions that matter and why, where the PO corrected the agent, and what the PO would do differently. Any language; a Spanish text is published with the agent's translation, marked as such.
+  2. **FR-11:** the PO rewrites it as atomic requirements, with the producer's guidance. The producer does the heavy lifting: it lists the behaviours FR-11 mixes and what the code and tests do for each, then turns the PO's split into EARS wording and checks it. The PO decides the split and the wording.
+  3. **Commit trailers:** `Co-Authored-By` stays on every commit. The session-link lines leave the history and are no longer added.
+  4. **History rewrite, done 2026-11-19:** commit messages only. The 37 session-link lines were removed. The names of other projects were removed from two messages: the first commit, and the first SC2 round, which named the project reviewed in it. Trees, authors and dates are unchanged (checked commit by commit), and the `v0.1.0` tag was moved to the rewritten commit. The four commit hashes quoted in `STATUS.md` and `docs/verification/v0.1_verification.md` were updated. A bundle of the old history is kept outside the repository.
+  5. **SDD template:** it is not public, and the PO is not sure it will be. The README names it without a link; a link is added if it is ever published.
+- **Context:** the PO answers 2026-11-19: "1. Si 2. Ok pero con tu guia y ayuda. Recuerda que la gracia de trabajar con IA es que esta haga el trabajo pesado y la persona el pensante. 3. Si 4. Ok 5. No lo es y no se si quiero que lo sea". Point 5 is read as "name without a link"; the producer stated this reading to the PO. Removing the second project name goes beyond the first commit that decision 2026-11-19 (Publication readiness, point 6) names, under the same rule (no other project names in commit messages).
+- **Alternatives discarded:** removing `Co-Authored-By` as well: the history would hide how the project was built, which the README states openly. Leaving the history rewrite until 24 November: every commit made before it would have quoted hashes that change.
+- **Consequences:** from now on, commits end with `Co-Authored-By` only. The README says that commit messages were rewritten on 2026-11-19 and why.
+
+### 2026-11-19 — Source check of the Brief: the build decision holds; Brief corrected
+
+- **Status:** active
+- **Decision:**
+  1. The decision to build Glosa (decisions.md 2026-11-18 — Build the app instead of using an existing review route) holds after the source check.
+  2. The Brief is corrected in the revision already open: §1 "Existing options", risk R8 and the privacy line on "Open with". The producer showed the PO the new §1 in the chat before applying it; PO: "Lo veo bien" (2026-11-19).
+- **Context:** the source check (`docs/research/source_check_2026-11-19.md`) found Brief §1 wrong. Two of the 9 F-Droid apps the alternatives research had listed as having no passage comments do have them: Readwide keeps notes and highlights with source line numbers but exports them only inside a full app backup, and LxReader exports comments with a percentage position. The F-Droid review figure in R8 is confirmed (median 44 days, not 43), and the window the release report gives for it is wrong. The producer's reading: none of these apps returns the comments to an agent as a readable file with source line and exact quote, which is the need in Brief §2, so the argument of §1 changes from "no app lets the reviewer comment" to "no app returns the comments to the agent". PO answer 2026-11-19 to both questions: "6 y 7. Si".
+- **Alternatives discarded:** using Readwide: its notes keep source lines, but they leave the app only inside a JSON backup of the whole app, so the agent would need a converter and the reviewer an extra step each round. Leaving §1 as it was: it is false, and the repository becomes public.
+- **Consequences:** the Brief's status goes to review until the new baseline. The research reports keep their text, with a correction note in the header. A learning for the retro: an agent's "checked, nothing found" needs the same primary-source check as a figure.
+
+### 2026-11-20 — The spec holds only what the app does or has
+
+- **Status:** active
+- **Decision:**
+  1. A version spec holds only what the app does or has. The work the project does to publish moves to a release checklist, `docs/release_checklist.md`: checks and deliverables, each with its check and pass criterion, all mandatory, without MoSCoW. Test for every item: "is this something the app does or has, or something we do?"
+  2. From the v0.2.0 spec: NFR-14 to NFR-20, NFR-24 and story US-18 move to the checklist as RC-02 to RC-09. NFR-13 splits: the signature stays as NFR-13, and the procedure (key, tool, script, who signs) becomes RC-01. NFR-16 splits: the audit becomes RC-04, and its check that hostile documents neither crash nor freeze the app becomes NFR-25, because that is app behaviour. The order of work (§6.1) and the release notes of §7 move too. MoSCoW becomes 20 Must and 5 Should of 25 (80 %).
+  3. The rule is applied consistently: it is written in `CLAUDE.md` (working norms, with "one requirement, one behaviour") for the producer, and in the `spec-reviewer` agent's checks for the independent review.
+- **Context:** the producer proposed the checklist as part of the revision (decisions.md 2026-11-19 — Publication readiness, point 4). The PO did not follow the first explanation ("¿Por qué la firma se parte? No entiendo la regla. Explícamela otra vez más sencillo"); after a simpler one: "Gracias ahora lo entiendo. Correcto, ahora sí, la spec solo con cosas de la app. Muy bien localizado, asegúrate que es algo que el agente busque consistentemente". Read as approval of the rule and of the producer's classification. The checklist goes in its own file, as the producer recommended; asked again, the PO confirmed: "La lista la quiero aparte, si lo ponemos en la spec considero que disminuye su calidad".
+- **Alternatives discarded:** moving only the items an outside reading named (the audit, privacy pass, README, GitHub release and document review): a list without a rule cannot be applied the same way next time. A checklist section inside the spec: the spec would still mix the two kinds, and the checklist is meant to serve later releases.
+- **Consequences:** old IDs stay as note lines in the spec, pointing to their RC item. The glossary gains "Release checklist". The review log, Brief R12 and the glossary entries for the audit, the privacy pass and public documents point to the new IDs. The verification report gives a result for every checklist item. The changed `spec-reviewer` definition loads at the next session start.
+
+### 2026-11-20 — v0.2.0 spec revision: US-17 rewritten by the PO
+
+- **Status:** active
+- **Decision:** US-17 states the reviewer's goal instead of the solution: install, update and switch between any channel Glosa is published on without uninstalling or losing comments. The same-key solution stays in NFR-13. The criterion about a differently signed APK keeps only the refusal that protects the comments, as the story's error path. Its README half goes: no public user has v0.1, and the PO's own case is step 8 of the order of work. A verification note records that the switch is checked on the emulator until F-Droid publishes, then again on a real phone, with any difference logged as a gap.
+- **Context:** first item of the atomic-requirements revision (decisions.md 2026-11-19 — Publication readiness, point 4). The producer listed what was wrong and asked the PO two questions. The PO wrote the story: "As user I want to be capable of installing different versions and update of the app from different stores (F-Droid, GitHub, Play store) without needing to deinstall and install the new APK or loosing comments ir reveiewing progress on the documents". The PO also asked to document the emulator proxy "por si vemos discrepancias con un entorno real". The producer corrected the English, wrote "any channel it is published on" instead of naming Google Play, and showed the result. PO: "Si" (2026-11-20).
+- **Alternatives discarded:** naming Google Play in the story: Play is a Won't for v0.2.0 (reconsider after F-Droid, decisions.md 2026-11-19 — Public release), so the criterion could not be checked in this version. The release key already serves Play later, through Play App Signing with an uploaded key.
+- **Consequences:** RC-07 (README) needs no note about uninstalling v0.1.
+
+### 2026-11-20 — v0.2.0 spec revision: links inside a commented passage
+
+- **Status:** active
+- **Decision:**
+  1. FR-43 splits in two: a tap on a link inside a commented passage (FR-43), and a long press on any link (FR-44). Both sit with the other link requirements and trace to US-13. The reference to FR-15 stays inside FR-43, at the PO's request, as help for the build.
+  2. Option B: when the reviewer taps a link inside a commented passage, dialog D4 also offers "Show comments". Today a passage that is entirely a link cannot show its comments by touch, only from the comment list. This is new app behaviour, added within the open revision.
+  3. The PO revisits the rule "one requirement, one behaviour" after v0.2.0 (BACKLOG.md).
+- **Context:** the producer showed what FR-43 mixes and asked three questions. The PO asked how comments on linked text are edited; the producer found the gap (no part of such a passage can be tapped) and gave two options: (a) document it and use the comment list, recommended for v0.2.0; (b) a "Show comments" action in D4. PO answers 2026-11-20: "Por tu razonamiento digo que dos. Si es un comportamiento un requisito pero al terminar v2 quiero revisar esa regla y su lógica porque no sé si me convence"; "La B. Considero que es mejor experiencia de usuario y lo veo necesario para que la app no genere fricción en sus operaciones más básicas"; on the FR-15 reference: "Lo quiero dejar, para que en la construcción no te pierdas".
+- **Alternatives discarded:** one requirement for all link behaviour: a partly met requirement cannot be reported in the verification. Option (a): it works, but the comment, the app's core object, could not be reached from the text.
+- **Consequences:** the exact wording of FR-43 to FR-45 and of D4 went to the PO before it was applied, with two design details from the producer: the action appears whenever the link lies in a commented passage, and a link Glosa does not open shows the comments there instead of M6 (FR-45). PO: "Si" (2026-11-20). Implemented the same day: a pure tap decision (`LinkTap`, unit test), the third action in D4, an instrumented test of FR-43 to FR-45, and D4 added to the NFR-09 accessibility test; all instrumented tests pass on the Android 16 emulator. The change needs new texts (English and Spanish), a test and an emulator check, within the app slot already finished ahead of time; the date does not move.
+
+### 2026-11-20 — v0.2.0 spec revision: FR-11, first answers
+
+- **Status:** active
+- **Decision:**
+  1. Two behaviours the code has and the spec did not state are written into the spec: the scheme and host are shown and opened in lower case, and a `mailto` link with more than one address is not opened (it joins the list of FR-41).
+  2. Principle for links that could deceive: Glosa does not decide for the reviewer, but makes sure the decision is informed. It applies to addresses with a user part before the host (`https://google.com@other-site.com` goes to other-site.com), a gap the producer found while listing what FR-11 mixes. The exact behaviour goes back to the PO.
+- **Context:** the producer drafted FR-11 split into six requirements and asked three questions. PO answers 2026-11-20: on the undocumented behaviours, "Se escriben. Recuerda que la spec debe ser lo máximo determinista y mínimo ambigua"; on the user part, "Te diría que vayamos por la opción de máxima seguridad que es la c ¿es correcto? No obstante, siempre dar la opción al usuario pero tomando una decisión INFORMADA". Option (c) refuses such links, which leaves the reviewer no choice; the producer pointed out the tension and proposed a warning in D4 instead. The PO also proposed grouping the link requirements in three concepts (opening a link, email links, validation and presentation), and noted that FR-11 partly repeats what the spec already says elsewhere; both are answered in the chat.
+- **Alternatives discarded:** removing the two behaviours from the code: they make the address easier to read and refuse an ambiguous case; the spec should describe them.
+- **Consequences:** FR-11 is finished once the PO answers on the grouping and on the warning.
+- **Resolution (2026-11-20):** the PO asked "¿No deberíamos separar validación y presentación entonces?" and chose the warning: "Sí, la opción 4". FR-11 becomes FR-11 (tap: D4) and FR-46 to FR-50 (confirm, `mailto`, ASCII host, invisible characters, lower case), plus FR-51 (warning W1 naming the real host when a web address has a user part; the reviewer can still open it). FR-41 states what a well-formed address is, `mailto` with one address only. A "Links, by concept" index groups them in four concepts: opening a link, which links Glosa opens (validation), email links, how the address is shown (presentation). Dialog D4 refers to FR-47 to FR-51 instead of repeating them. MoSCoW: 28 Must, 5 Should of 33 (84.8 %); the split raised the count without adding scope. W1 implemented the same day with unit and instrumented tests; all 8 instrumented tests pass on the Android 16 emulator.
+
+### 2026-11-20 — v0.2.0 spec revision: FR-40, comment list from a passage
+
+- **Status:** active
+- **Decision:**
+  1. The spec states what the code already does: a comment list opened from a passage (FR-15) has no "Delete all comments" menu, because "all" would be ambiguous there.
+  2. Opened from a passage, the comment list's title says so: "Comments on this passage (N)" / "Comentarios de este pasaje (N)". Before, it said "Comments (N)" with the passage's count, while the top bar showed the document's total.
+- **Context:** the producer showed what FR-40 mixes and found both points in the code. PO answers 2026-11-20: "Claro, cero ambigüedades"; "Por supuesto, estaríamos dando información que confunde y eso no puede ser". The PO also asked whether the title and the menu should be one requirement because they fail separately; the producer explained the rule in the chat (things that can fail separately are separate requirements, so the verification can say which one fails).
+- **Alternatives discarded:** keeping "Comments (N)" from a passage: two different counts on the same screen.
+- **Consequences:** one new text in English and Spanish; the split of FR-40 waits for the PO's answer.
+- **Resolution (2026-11-20):** after the explanation, the PO: "Entiendo. Sí, implementa". FR-40 keeps the home-row menu; FR-52 is the list title (two forms) and FR-53 its "Delete all comments" menu. Implemented with an instrumented test of both titles and menus; a shared touch helper now serves the three instrumented test classes. All 10 instrumented tests pass on the Android 16 emulator. MoSCoW: 30 Must, 5 Should of 35 (85.7 %).
+
+### 2026-11-20 — v0.2.0 spec revision: FR-37, third-party licences
+
+- **Status:** active
+- **Decision:**
+  1. FR-37 is split in two: FR-37 is the list (every library and every other third-party material in the release APK, each with name, version and licence) and FR-54 is the entry (its copyright notice and the full text of its licence, both bundled in the app).
+  2. The spec follows the app: the copyright notice is shown on the entry's licence page, not in the list. The old FR-37 put the notice in the list.
+- **Context:** the last requirement of the atomic split. The producer proposed both points. PO answers 2026-11-20: "Hagámoslo dos requisitos para las pruebas. Pero honestamente podría ser uno perfectamente"; "Ajustemos la spec". The PO's doubt is logged as evidence for the backlog item "Revisit the rule 'one requirement, one behaviour'".
+- **Alternatives discarded:** one requirement, as the PO said would also work: the list and the entry fail separately and are tested separately. Changing the app to show the notice in the list: longer rows for no gain, since the notice belongs with the licence text it goes with.
+- **Consequences:** US-11 gets one criterion for the list and one for the entry. The Third-party licences and Licence text views say where the notice is shown. FR-37's verification claimed a test that did not exist (the list covers every library of the dependency report); an instrumented test now checks it. The bundled-files note refers to release checklist RC-02 instead of the moved NFR-14. MoSCoW: 31 Must, 5 Should of 36 (86.1 %). The atomic split of the v0.2.0 spec is finished; next is the PO's timed full reading of the spec, the Brief and the release checklist in Glosa, and the new baseline.
+
+### 2026-11-20 — Full reading before the new baseline: how it runs
+
+- **Status:** active
+- **Decision:** the PO reads the v0.2.0 spec, the Brief and the release checklist in Glosa, one at a time, in that order. Each reading starts when the producer sends the `glosa_` copy and ends when the PO replies; the producer records both times. No "what changed" summary goes with the documents. This reading counts as one of the two reviews in Glosa for measuring the problem (minutes, and comments per 1,000 words from the export).
+- **Context:** PO answer 2026-11-20: "De una en una. Considera la hora que me la mandas como el inicio y la hora que te respondo como la entrega. Sin resumen". Counting it as a measured review follows from the PO setting the timing rule; read this way and stated in the chat.
+- **Alternatives discarded:** sending the three documents at once; a summary of changes, which the `CLAUDE.md` baseline norm asks for: the PO declined it for a full reading.
+- **Consequences:** the spec is frozen from 16:35:34 CET (copy fingerprint `ca685d34de29`) until the PO replies; the Brief and the checklist go out only after that.
+- **Clarification (2026-11-20):** the PO sent one comment at 16:47:39 and the producer took it as the end of the reading; the PO: "No he terminado". The reading ends with the PO's message saying it is finished; a comment sent along the way does not end it. The time spent on the chat in between stays inside the measured time.
+
+### 2026-11-20 — Gap detected: lines meant to show apart are joined when rendered
+
+- **Status:** active
+- **Decision:** classified (a), the documents were wrong. Where consecutive lines must show apart (the header fields of every document, each story's title and statement, the lines of a glossary entry, the header lines of research and verification files), the line ends with a backslash, CommonMark's hard line break. Applied to 14 files, 125 lines; no word changed (checked by comparing every file with its earlier copy with the backslashes removed). Not applied to the unmodified template part of `CLAUDE.md`, the agent files' front matter, or the test fixture, whose line numbers the tests use.
+- **Context:** in the PO's full reading of the v0.2.0 spec, the PO commented on the header: "No tengo claro si no hay saltos de línea pero el lector se los peta". The source has the line breaks, but in Markdown one line break inside a paragraph is shown as a space: CommonMark says so, and GitHub and Glosa both follow it. So the header read as one paragraph on GitHub too; Glosa was right.
+- **Alternatives discarded:** a blank line between the lines: it works too, but turns each glossary entry into three or four paragraphs and blurs where one entry ends. Two trailing spaces: invisible, and editors strip them. Showing every line break in Glosa: it would differ from GitHub and break wrapped paragraphs in other people's documents.
+- **Consequences:** the changed public documents need their new version reviewed (RC-09); the v0.2.0 and v0.1 spec changes were shown in the chat. Whether this becomes a working norm in `CLAUDE.md` is asked to the PO.
+- **Freeze slip:** the producer applied the fix to the spec while the PO was still reading it (see the clarification in the previous entry). Only line ends changed and every line keeps its number, so the PO's copy and comments still match the file line by line; the PO goes on with the copy already open.
+- **Resolution (2026-11-20):** the PO, on making it a norm: "Sí". Added to the project's working norms in `CLAUDE.md`.
+
+### 2026-11-20 — Full reading of the v0.2.0 spec: PO comments
+
+- **Status:** active
+- **Decision:**
+  1. Comment 1 (header lines joined): see 2026-11-20 — Gap detected: lines meant to show apart are joined when rendered.
+  2. Comment 2: US-11 gets one criterion per link: Source code opens the repository's page on GitHub, Report a problem opens its issues page, where the problem is reported as an issue (it needs a GitHub account). FR-38 is split into FR-38 (Source code) and FR-55 (Report a problem), since the two can fail separately. Release checklist RC-08: issues enabled, and a test issue must reach the PO as a notification before the repository becomes public.
+  3. Comment 3: US-12 names the three steps: "the three steps of a review (open a file, comment on a passage, export the comments)".
+- **Context:** PO comments on the spec copy `ca685d34de29`: "Where does this link lead to. How do we (as the developers) know what are the reported issues"; "The three steps to what? I assume to start reviewing and commenting". PO answers 2026-11-20 to the producer's proposals: "Sí" to both. On comment 2 the PO added: "quiero saber si tenemos alternativa para quien no tenga cuenta de GitHub. Crear cuenta o incluso loguearse genera una fricción que puede hacer que alguien no deje su valioso feedback". The alternatives go to the PO as a question. On the reading time: "no he leído todo este tiempo. Leo mientras atiendo otras obligaciones y es el motivo por el que uso Claude Remote y por el que desarrollo esta app"; about 20 minutes of reading.
+- **Alternatives discarded:** keeping FR-38 as one requirement for both buttons: against the rule "one requirement, one behaviour".
+- **Consequences:** MoSCoW 32 Must, 5 Should of 37 (86.5 %). Measured review (Glosa): 6,372 words, about 20 minutes, 3 comments (0.47 per 1,000 words).
+
+### 2026-11-20 — Reporting a problem without a GitHub account
+
+- **Status:** active
+- **Decision:** the way to report a problem without a GitHub account is a "Report by email" row in About that opens a `mailto` link to an address only for Glosa (option B). It is not in v0.2.0: it goes to the backlog, and the spec's Won't list says so. v0.2.0 keeps Report a problem on GitHub issues only (FR-55).
+- **Context:** the PO, on comment 2 of the spec reading: GitHub needs an account, and "crear cuenta o incluso loguearse genera una fricción que puede hacer que alguien no deje su valioso feedback". The producer noted that Glosa has no network permission, so any channel is a link to another app, and proposed three options. PO answer 2026-11-20: "Hagamos B pero dejémoslo en el backlog". Read as: B is the chosen design, deferred past v0.2.0; stated in the chat.
+- **Alternatives discarded:** a web form without an account (C): a third party would collect the reports, against the app's privacy line, and it is one more account to manage. Email in v0.2.0: the address must be created and checked before the 25 Nov store texts and screenshots, and the PO chose to keep scope.
+- **Consequences:** a new Won't row in the v0.2.0 spec (section 2.4); backlog item "Report a problem by email, without a GitHub account" with the open questions (mailbox or alias, spam).
+
+### 2026-11-20 — Revision closed: v0.2.0 spec baseline
+
+- **Status:** active
+- **Decision:** the revision opened 2026-11-19 is closed without more reading rounds. The v0.2.0 spec is baseline 2026-11-20: the PO read it in full in Glosa the same day. The Brief's full reading stops; the Brief goes to baseline once the PO has seen, in the chat, the four changes not yet shown word for word (R8, R12, the privacy line, PD9). The release checklist stays in review: it is a public document, so the PO reads it before publication with the other public documents (RC-09).
+- **Context:** PO, 2026-11-20, during the Brief's reading: "Cerrémoslo ya. Estaba refinado y hemos comentado poco por lo que no veo sentido a hacer tantos ciclos de revisión". The spec reading gave 3 comments in 6,372 words. The producer flagged that four Brief changes had never been shown word for word, and pasted them in the chat so that one answer closes the Brief.
+- **Alternatives discarded:** finishing the timed readings of the Brief and the checklist: the PO sees no value in more rounds. Baselining the Brief without showing the four changes: its baseline would cover text the PO had not seen.
+- **Consequences:** the Brief's reading is not a measured review; the second measured review in Glosa is still to do, on another document. After the Brief's baseline: the docs commit, then the code commit.
+- **Resolution (2026-11-20):** the PO, on the four Brief changes: "Ok". The Brief is baseline 2026-11-20, and the spec's Brief reference says so.

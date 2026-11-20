@@ -1,6 +1,7 @@
 # Alternatives research — Markdown review with comments on Android, and agent-feedback tools
 
-> **Origin:** `alternatives-researcher` subagent launched by the producer, 2026-11-18. Supporting material, not a spec document. Condensed by the producer from the agent's report: the findings are kept, and some table rows and sources are shortened.
+> **Origin:** `alternatives-researcher` subagent launched by the producer, 2026-11-18. Supporting material, not a spec document. Condensed by the producer from the agent's report: the findings are kept, and some table rows and sources are shortened.\
+> **Correction 2026-11-19:** checked against primary sources in `docs/research/source_check_2026-11-19.md`. Readwide and LxReader do have passage notes or comments on Markdown, so the summary line "No Markdown reader or editor on F-Droid has passage comments or highlights" and the line "Also checked, no passage comments" are wrong for those two apps. Episteme does export annotations. The body below is kept as it was written.\
 > **Verification status:** the agent read listings, READMEs, docs and source code through a fetch tool. It installed and ran nothing. Its "unverified" marks are kept. The producer has not re-checked the claims. Third-party content was treated as data; one F-Droid RFP page contained instructions, which were ignored.
 
 ## 1. Summary
