@@ -69,12 +69,15 @@
     <string name="source_code">Código fuente</string>
     <string name="report_problem">Informar de un problema</string>
     <string name="comments_title">Comentarios (%d)</string>
+    <string name="comments_title_passage">Comentarios de este pasaje (%d)</string>
     <string name="front_matter">Front matter</string>
     <string name="step_st1">1. Abre un archivo Markdown.</string>
     <string name="step_st2">2. Selecciona texto y pulsa Comentar.</string>
     <string name="step_st3">3. Exporta los comentarios y envíaselos al autor: una persona o un agente de IA.</string>
     <string name="msg_m6">Glosa solo abre enlaces web y de correo.</string>
     <string name="msg_m7">Ninguna app de este teléfono puede abrir este enlace.</string>
+    <string name="warning_w1">Cuidado: este enlace lleva a %1$s. Lo que va antes de la @ no es la web.</string>
     <string name="dialog_d4">¿Abrir este enlace?</string>
     <string name="action_open_link">Abrir</string>
+    <string name="action_show_comments">Ver comentarios</string>
 </resources>

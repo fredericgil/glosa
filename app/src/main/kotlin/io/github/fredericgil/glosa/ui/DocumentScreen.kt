@@ -107,6 +107,9 @@ private data class ActiveSelection(val block: Int, val text: Int, val start: Int
 /** Where a stored comment sits in this document: its source range and the block showing it. */
 private data class Located(val comment: Comment, val source: IntRange, val block: Int)
 
+/** A tap on a link: its destination, and how to show the comments when it lies in a highlighted passage (FR-43, FR-45). */
+typealias LinkHandler = (destination: String?, showComments: (() -> Unit)?) -> Unit
+
 /** A highlighted rendered range in one text, with the comments it belongs to. */
 private data class Highlight(val range: IntRange, val ids: List<String>)
 
@@ -129,7 +132,7 @@ fun DocumentScreen(
     model: AppViewModel,
     snackbar: SnackbarHostState,
     menu: List<MenuItem>,
-    onLink: (String?) -> Unit,
+    onLink: LinkHandler,
 ) {
     val source = state.text.text
     val blocks = state.rendered.blocks
@@ -233,7 +236,7 @@ fun DocumentScreen(
         )
         is Sheet.List -> CommentList(
             comments = located.filter { s.only == null || it.comment.id in s.only },
-            showDeleteAll = s.only == null,
+            showsAll = s.only == null,
             onDismiss = { sheet = null },
             onJump = { l ->
                 sheet = null
@@ -391,7 +394,7 @@ private fun CommentEditor(quote: String, initial: String, onCancel: () -> Unit, 
 @Composable
 private fun CommentList(
     comments: List<Located>,
-    showDeleteAll: Boolean,
+    showsAll: Boolean,
     onDismiss: () -> Unit,
     onJump: (Located) -> Unit,
     onEdit: (Comment) -> Unit,
@@ -400,14 +403,15 @@ private fun CommentList(
 ) {
     val scale = LocalTextScale.current
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        // FR-40: a title with the count; "Delete all comments" sits in its menu, only while there are comments.
+        // FR-52: the title says whether the list shows all comments or one passage's, with the count.
+        // FR-53: "Delete all comments" sits in its menu, only in the full list and while there are comments.
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(R.string.comments_title, comments.size),
+                stringResource(if (showsAll) R.string.comments_title else R.string.comments_title_passage, comments.size),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f).padding(vertical = 12.dp).semantics { heading() },
             )
-            if (showDeleteAll && comments.isNotEmpty()) {
+            if (showsAll && comments.isNotEmpty()) {
                 OverflowMenu(listOf(MenuItem(stringResource(R.string.action_delete_all), onDeleteAll)))
             }
         }
@@ -466,7 +470,7 @@ private fun BlockView(
     emphasized: String?,
     onSelectionChange: (text: Int, start: Int, end: Int) -> Unit,
     onTapHighlight: (List<String>) -> Unit,
-    onTapLink: (String?) -> Unit,
+    onTapLink: LinkHandler,
     onComment: () -> Unit,
 ) {
     val c = block.container
@@ -588,7 +592,7 @@ private fun SelectableText(
     selection: ActiveSelection?,
     onSelectionChange: (Int, Int) -> Unit,
     onTapHighlight: (List<String>) -> Unit,
-    onTapLink: (String?) -> Unit,
+    onTapLink: LinkHandler,
     onComment: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -607,14 +611,15 @@ private fun SelectableText(
             onSelectionChange(v.selection.min, v.selection.max)
             if (v.selection.collapsed) {
                 val at = v.selection.start
-                // FR-43: a tap on a link opens the link, inside a highlighted passage too.
+                val hit = highlights.filter { at >= it.range.first && at <= it.range.last + 1 }.flatMap { it.ids }
+                // FR-43, FR-45: a tap on a link is a link tap, inside a highlighted passage too, and the
+                // passage's comments stay one tap away.
                 val link = text.styles.firstOrNull { it.style == InlineStyle.LINK && at >= it.start && at <= it.end }
                 if (link != null) {
-                    onTapLink(link.destination)
+                    onTapLink(link.destination, if (hit.isNotEmpty()) ({ onTapHighlight(hit) }) else null)
                     return@BasicTextField
                 }
                 // FR-15: a tap elsewhere in a highlighted passage shows its comments.
-                val hit = highlights.filter { at >= it.range.first && at <= it.range.last + 1 }.flatMap { it.ids }
                 if (hit.isNotEmpty()) onTapHighlight(hit)
             }
         },

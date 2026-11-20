@@ -60,4 +60,15 @@ class LinksTest {
         assertEquals(open("https://example.com/‮fdp.exe", "https://example.com/<U+202E>fdp.exe"), target)
         assertEquals("a<U+200B>b", Links.visible("a​b"))
     }
+
+    @Test
+    fun aUserPartBeforeTheHostNamesTheRealHost() {
+        // FR-51: what comes before the @ is not the site the link goes to.
+        val trap = Links.classify("https://google.com@other.example/login") as LinkTarget.Open
+        assertEquals("https://google.com@other.example/login", trap.uri)
+        assertEquals("other.example", trap.realHost)
+        assertEquals("xn--pple-43d.com", (Links.classify("https://me@\u0430pple.com/") as LinkTarget.Open).realHost)
+        assertEquals(null, (Links.classify("https://example.com/a@b") as LinkTarget.Open).realHost)
+        assertEquals(null, (Links.classify("mailto:someone@example.com") as LinkTarget.Open).realHost)
+    }
 }

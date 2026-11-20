@@ -3,7 +3,7 @@ package io.github.fredericgil.glosa
 
 import org.json.JSONArray
 
-/** One entry of the third-party list (docs/v0.2_spec.md FR-37). */
+/** One entry of the third-party list (docs/v0.2_spec.md FR-37, FR-54). */
 data class Library(val name: String, val version: String, val licence: String, val notice: String)
 
 /**

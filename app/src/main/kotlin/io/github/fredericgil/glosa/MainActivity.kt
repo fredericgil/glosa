@@ -66,7 +66,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import io.github.fredericgil.glosa.anchoring.Recent
 import io.github.fredericgil.glosa.markdown.LinkTarget
-import io.github.fredericgil.glosa.markdown.Links
 import io.github.fredericgil.glosa.ui.AboutPage
 import io.github.fredericgil.glosa.ui.DocumentScreen
 import io.github.fredericgil.glosa.ui.GlosaTheme
@@ -115,15 +114,17 @@ private fun App(model: AppViewModel) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    var pendingLink by remember { mutableStateOf<LinkTarget.Open?>(null) }
+    var pendingLink by remember { mutableStateOf<PendingLink?>(null) }
     val m6 = stringResource(R.string.msg_m6)
     val m7 = stringResource(R.string.msg_m7)
 
     // FR-11, FR-41: only absolute web and email addresses get as far as dialog D4.
-    fun onLink(destination: String?) {
-        when (val target = Links.classify(destination)) {
-            is LinkTarget.Open -> pendingLink = target
-            LinkTarget.Refused -> scope.launch { snackbar.showSnackbar(m6) }
+    // FR-43, FR-45: inside a highlighted passage, the comments stay one tap away.
+    fun onLink(destination: String?, showComments: (() -> Unit)?) {
+        when (val tap = LinkTap.of(destination, inCommentedPassage = showComments != null)) {
+            is LinkTap.Confirm -> pendingLink = PendingLink(tap.target, showComments)
+            LinkTap.ShowComments -> showComments?.invoke()
+            LinkTap.Refused -> scope.launch { snackbar.showSnackbar(m6) }
         }
     }
 
@@ -174,7 +175,7 @@ private fun App(model: AppViewModel) {
                             versionCode = model.versionCode,
                             onLicence = { model.openPage(Page.Licence(gpl, null, "licences/GPL-3.0.txt")) },
                             onThirdParty = { model.openPage(Page.ThirdParty) },
-                            onLink = ::onLink,
+                            onLink = { onLink(it, null) },
                             onBack = model::closePage,
                         )
                     }
@@ -190,17 +191,25 @@ private fun App(model: AppViewModel) {
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = 72.dp))
     }
 
-    pendingLink?.let { link ->
+    pendingLink?.let { pending ->
+        val link = pending.target
         // Dialog D4: the address as it will be opened, never shortened.
         AlertDialog(
             onDismissRequest = { pendingLink = null },
             title = { Text(stringResource(R.string.dialog_d4)) },
             text = {
-                Text(
-                    link.shown,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState()),
-                )
+                Column(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
+                    // FR-51: an address with a user part before the host names the site it really goes to.
+                    link.realHost?.let { host ->
+                        Text(
+                            stringResource(R.string.warning_w1, host),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(bottom = 12.dp),
+                        )
+                    }
+                    Text(link.shown, style = MaterialTheme.typography.bodyMedium)
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -214,10 +223,24 @@ private fun App(model: AppViewModel) {
                     }
                 }) { Text(stringResource(R.string.action_open_link)) }
             },
-            dismissButton = { TextButton(onClick = { pendingLink = null }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = {
+                Row {
+                    // FR-43: the comments of the passage the link lies in.
+                    pending.showComments?.let { show ->
+                        TextButton(onClick = {
+                            pendingLink = null
+                            show()
+                        }) { Text(stringResource(R.string.action_show_comments)) }
+                    }
+                    TextButton(onClick = { pendingLink = null }) { Text(stringResource(R.string.action_cancel)) }
+                }
+            },
         )
     }
 }
+
+/** A link waiting in dialog D4, with the comments action when it lies in a highlighted passage (FR-43). */
+private class PendingLink(val target: LinkTarget.Open, val showComments: (() -> Unit)?)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

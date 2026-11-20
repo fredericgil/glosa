@@ -78,8 +78,9 @@ class AccessibilityTest {
         waitUntil { model.screen is Screen.Document }
         rule.runOnUiThread {
             val text = (model.screen as Screen.Document).text.text
-            val start = text.indexOf("bold")
-            model.addComment(Anchor.fromSourceRange(text, start, start + 4)!!, "A comment")
+            // On the link, so that dialog D4 shows all three actions (FR-43).
+            val start = text.indexOf("map")
+            model.addComment(Anchor.fromSourceRange(text, start, start + 3)!!, "A comment")
         }
         waitUntil { (model.screen as? Screen.Document)?.comments?.size == 1 }
         checkControls("Document")
@@ -94,6 +95,10 @@ class AccessibilityTest {
 
         rule.onAllNodes(hasContentDescription(rule.activity.getString(R.string.action_more)) and hasClickAction()).onFirst().performClick()
         checkControls("Document menu")
+        pressBack()
+
+        rule.touchWord("map")
+        checkControls("Link dialog")
         pressBack()
 
         // Pages on top of the document.

@@ -66,12 +66,15 @@
     <string name="source_code">Source code</string>
     <string name="report_problem">Report a problem</string>
     <string name="comments_title">Comments (%d)</string>
+    <string name="comments_title_passage">Comments on this passage (%d)</string>
     <string name="front_matter">Front matter</string>
     <string name="step_st1">1. Open a Markdown file.</string>
     <string name="step_st2">2. Select text and tap Comment.</string>
     <string name="step_st3">3. Export the comments and send them to the author: a person or an AI agent.</string>
     <string name="msg_m6">Glosa only opens web and email links.</string>
     <string name="msg_m7">No app on this phone can open this link.</string>
+    <string name="warning_w1">Careful: this link goes to %1$s. The part before the @ is not the website.</string>
     <string name="dialog_d4">Open this link?</string>
     <string name="action_open_link">Open</string>
+    <string name="action_show_comments">Show comments</string>
 </resources>

@@ -136,7 +136,7 @@ fun AboutPage(
     }
 }
 
-/** FR-38: the repository address. */
+/** FR-38: the repository address; its issues page is FR-55. */
 const val SOURCE_URL = "https://github.com/fredericgil/glosa"
 
 @Composable
@@ -150,7 +150,7 @@ private fun ActionRow(label: String, onClick: () -> Unit) {
     )
 }
 
-/** FR-36, FR-37: a licence text bundled in the app, with an optional copyright notice above it. */
+/** FR-36, FR-54: a licence text bundled in the app, with an optional copyright notice above it. */
 @Composable
 fun LicencePage(title: String, notice: String?, asset: String, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -172,7 +172,7 @@ fun LicencePage(title: String, notice: String?, asset: String, onBack: () -> Uni
     }
 }
 
-/** FR-37: every library in the APK with its version and licence; a row opens its licence text. */
+/** FR-37: every library in the APK with its version and licence; a row opens its notice and licence text (FR-54). */
 @Composable
 fun ThirdPartyPage(onOpen: (Library) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current

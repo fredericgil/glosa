@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * docs/v0.2_spec.md FR-37: every library in the build's dependency report has a copyright notice,
+ * docs/v0.2_spec.md FR-54: every library in the build's dependency report has a copyright notice,
  * and every licence in it has a bundled full text. The report comes from Licensee
  * (`licenseeAndroidRelease`, which this test task depends on).
  */

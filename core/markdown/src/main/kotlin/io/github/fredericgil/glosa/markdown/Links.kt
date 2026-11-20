@@ -3,14 +3,16 @@ package io.github.fredericgil.glosa.markdown
 
 import java.net.IDN
 
-/** What a tap on a link may lead to (docs/v0.2_spec.md FR-11, FR-41). */
+/** What a tap on a link may lead to (docs/v0.2_spec.md FR-11, FR-41, FR-47 to FR-51). */
 sealed interface LinkTarget {
     /**
      * An address Glosa may hand to another app once the reviewer confirms dialog D4.
      * [uri] is what gets opened; [shown] is what D4 displays, with a non-ASCII host in its
      * ASCII form and invisible or direction-changing characters as visible codes.
+     * [realHost] is set when a web address has a user part before the host (`user@host`):
+     * the host it really goes to, for warning W1 (FR-51).
      */
-    data class Open(val uri: String, val shown: String) : LinkTarget
+    data class Open(val uri: String, val shown: String, val realHost: String? = null) : LinkTarget
 
     /** Anything else: relative paths, `#headings`, other schemes, malformed addresses (message M6). */
     data object Refused : LinkTarget
@@ -46,7 +48,7 @@ object Links {
         if (port.isNotEmpty() && !port.substring(1).all(Char::isDigit)) return LinkTarget.Refused
         val asciiHost = asciiHost(host) ?: return LinkTarget.Refused
         val uri = "$scheme://$userInfo$asciiHost$port$tail"
-        return LinkTarget.Open(uri, visible(uri))
+        return LinkTarget.Open(uri, visible(uri), realHost = if (userInfo.isNotEmpty()) visible(asciiHost) else null)
     }
 
     /** Only the address is kept; subject, body, attachments and copies are dropped. */

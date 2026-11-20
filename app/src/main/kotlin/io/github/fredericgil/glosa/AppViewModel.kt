@@ -57,7 +57,7 @@ sealed interface Page {
     data object Settings : Page
     data object About : Page
     data object ThirdParty : Page
-    /** FR-36, FR-37: a bundled licence text, with an optional copyright notice. */
+    /** FR-36, FR-54: a bundled licence text, with an optional copyright notice. */
     data class Licence(val title: String, val notice: String?, val asset: String) : Page
 }
 

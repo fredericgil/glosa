@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.fredericgil.glosa
+
+import android.net.Uri
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.fredericgil.glosa.anchoring.Anchor
+import java.io.File
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * docs/v0.2_spec.md FR-11, FR-43, FR-44, FR-45, FR-51: a tap on a link asks first; inside a commented
+ * passage the comments stay one tap away; a long press opens nothing; an address with a user part
+ * before the host names the site it really goes to.
+ */
+@RunWith(AndroidJUnit4::class)
+class LinkTapUiTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<MainActivity>()
+
+    private lateinit var model: AppViewModel
+    private fun text(id: Int) = rule.activity.getString(id)
+
+    @Before
+    fun openDocumentWithComments() {
+        model = ViewModelProvider(rule.activity)[AppViewModel::class.java]
+        // A fresh document each run: comments are stored per document version.
+        val file = File(rule.activity.cacheDir, "links.md").apply {
+            writeText(
+                "# Links ${System.nanoTime()}\n\nRead the [map](https://example.com/map) today.\n\n" +
+                    "See [notes](notes.md) here.\n\nAlso [site](https://example.org/) here.\n\n" +
+                    "Mind the [trap](https://google.com@other.example/login) here.\n",
+            )
+        }
+        rule.runOnUiThread { model.open(Uri.fromFile(file)) }
+        rule.waitUntil(10_000) { model.screen is Screen.Document }
+        rule.runOnUiThread {
+            val source = (model.screen as Screen.Document).text.text
+            val map = source.indexOf("map")
+            val notes = source.indexOf("notes")
+            model.addComment(Anchor.fromSourceRange(source, map, map + 3)!!, "Map comment")
+            model.addComment(Anchor.fromSourceRange(source, notes, notes + 5)!!, "Notes comment")
+        }
+        rule.waitUntil(10_000) { (model.screen as? Screen.Document)?.comments?.size == 2 }
+    }
+
+    @After
+    fun removeDocument() {
+        rule.runOnUiThread { model.back() }
+        rule.waitUntil(10_000) { model.screen is Screen.Home }
+        rule.runOnUiThread { (model.screen as Screen.Home).recents.forEach(model::removeRecent) }
+    }
+
+    @Test
+    fun aLinkThatIsAWholeCommentedPassageOffersItsComments() {
+        rule.touchWord("map")
+        rule.onNodeWithText(text(R.string.dialog_d4)).assertExists()
+        rule.onNodeWithText(text(R.string.action_show_comments)).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText(text(R.string.dialog_d4)).assertDoesNotExist()
+        rule.onNodeWithText("Map comment").assertExists()
+    }
+
+    @Test
+    fun aLinkOutsideAnyCommentAsksWithoutTheCommentsAction() {
+        rule.touchWord("site")
+        rule.onNodeWithText(text(R.string.dialog_d4)).assertExists()
+        rule.onNodeWithText(text(R.string.action_show_comments)).assertDoesNotExist()
+    }
+
+    @Test
+    fun aLongPressOnALinkOpensNothing() {
+        rule.touchWord("map", long = true)
+        rule.onNodeWithText(text(R.string.dialog_d4)).assertDoesNotExist()
+        rule.onNodeWithText("Map comment").assertDoesNotExist()
+    }
+
+    @Test
+    fun aLinkGlosaDoesNotOpenInsideACommentShowsTheComments() {
+        rule.touchWord("notes")
+        rule.onNodeWithText("Notes comment").assertExists()
+        rule.onNodeWithText(text(R.string.msg_m6)).assertDoesNotExist()
+    }
+
+    @Test
+    fun anAddressWithAUserPartWarnsWhereItReallyGoes() {
+        rule.touchWord("trap")
+        rule.onNodeWithText(text(R.string.dialog_d4)).assertExists()
+        rule.onNodeWithText(rule.activity.getString(R.string.warning_w1, "other.example")).assertExists()
+        rule.onNodeWithText(text(R.string.action_open_link)).assertExists()
+    }
+
+    @Test
+    fun aLinkWithoutAUserPartHasNoWarning() {
+        rule.touchWord("site")
+        rule.onNodeWithText(rule.activity.getString(R.string.warning_w1, "example.org")).assertDoesNotExist()
+    }
+}
