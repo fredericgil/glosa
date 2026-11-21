@@ -13,19 +13,20 @@ android {
         applicationId = "io.github.fredericgil.glosa"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0"
+        // NFR-34
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
-            isShrinkResources = true
+            // Release checklist RC-02: no resource shrinker (F-Droid discourages it for reproducible builds).
+            isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // v0.1: signed with the PC's debug key so updates install over each other
-            // (docs/v0.1_spec.md §6). A release key, kept outside the repo, replaces it later.
-            signingConfig = signingConfigs.getByName("debug")
+            // RC-01: no signing settings. The build gives the same unsigned APK here and on F-Droid's
+            // servers; the PO signs it with scripts/sign_release.sh and the release key.
             vcsInfo.include = false
         }
     }
