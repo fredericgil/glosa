@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Glosa</string>
     <string name="loading">Opening…</string>
     <string name="action_open">Open file</string>
@@ -58,7 +58,7 @@
     <string name="text_preview">This is how your documents will look.</string>
     <string name="version">Version %1$s (%2$d)</string>
     <string name="description_de1">Read Markdown and comment on passages without changing the file.</string>
-    <string name="about_ab1">Glosa has no internet access and collects no data. Your documents and comments stay on this phone unless you export or share them.</string>
+    <string name="about_ab1">Glosa has no internet access and collects no data. Your documents and comments stay on this phone unless you export or share them. Links you open are opened by another app.</string>
     <string name="about_ab2">Glosa Copyright © 2026 Frederic Gil Gamez. Glosa comes with ABSOLUTELY NO WARRANTY. This is free software, and you are welcome to redistribute it under the GNU General Public License, version 3 or later; see View licence.</string>
     <string name="view_licence">View licence</string>
     <string name="gpl_title">GNU General Public License v3.0</string>
@@ -73,7 +73,16 @@
     <string name="step_st3">3. Export the comments and send them to the author: a person or an AI agent.</string>
     <string name="msg_m6">Glosa only opens web and email links.</string>
     <string name="msg_m7">No app on this phone can open this link.</string>
+    <!-- %1$d is a line number, not a count. -->
+    <string name="msg_m8" tools:ignore="PluralsCandidate">This file can\'t be shown: line %1$d has a word of more than 50,000 characters without spaces.</string>
+    <!-- %1$d is a line number, not a count. -->
+    <string name="msg_m9" tools:ignore="PluralsCandidate">This file can\'t be shown: the text starting on line %1$d has more than 1,000 styles (bold, italics, links and the like).</string>
+    <!-- %1$d is a line number, not a count. -->
+    <string name="msg_m10" tools:ignore="PluralsCandidate">This file can\'t be shown: the table starting on line %1$d has more than 1,000 cells.</string>
+    <string name="msg_m11">This file can\'t be shown: it has more than 100,000 blocks of text (paragraphs, headings, code blocks and table cells).</string>
+    <string name="msg_m12">This file can\'t be shown: Glosa ran out of memory or could not process its Markdown.</string>
     <string name="warning_w1">Careful: this link goes to %1$s. The part before the @ is not the website.</string>
+    <string name="warning_w2">Careful: this link has hidden characters, shown as &lt;U+…&gt;. Normal links do not have them.</string>
     <string name="dialog_d4">Open this link?</string>
     <string name="action_open_link">Open</string>
     <string name="action_show_comments">Show comments</string>

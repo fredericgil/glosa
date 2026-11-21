@@ -2,6 +2,7 @@
 package io.github.fredericgil.glosa
 
 import android.app.Application
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -24,10 +25,12 @@ import io.github.fredericgil.glosa.anchoring.DocumentText
 import io.github.fredericgil.glosa.anchoring.Export
 import io.github.fredericgil.glosa.anchoring.Recent
 import io.github.fredericgil.glosa.anchoring.ReviewFile
+import io.github.fredericgil.glosa.markdown.DisplayLimits
 import io.github.fredericgil.glosa.markdown.MarkdownDocument
 import io.github.fredericgil.glosa.markdown.MarkdownRenderer
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -41,7 +44,8 @@ import kotlinx.coroutines.withContext
 sealed interface Screen {
     data class Home(val recents: List<Recent>) : Screen
     data object Loading : Screen
-    data class Error(@StringRes val message: Int) : Screen
+    /** [line], when set, fills the message's line number (FR-66). */
+    data class Error(@StringRes val message: Int, val line: Int? = null) : Screen
     data class Document(
         val name: String,
         val text: DocumentText,
@@ -111,18 +115,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         showHome()
     }
 
-    /** FR-01, FR-24. Returns true if the intent carried a document. */
+    /**
+     * FR-01, FR-24. Returns true if the intent carried a document. NFR-32: only `content:` addresses
+     * are opened; any other kind, such as `file:`, opens nothing, even when another app names this
+     * screen directly and so bypasses the manifest's intent filters.
+     */
     fun handleIntent(intent: Intent?): Boolean {
         when (intent?.action) {
-            Intent.ACTION_VIEW -> intent.data?.let(::open) ?: return false
+            Intent.ACTION_VIEW -> intent.data?.takeIf(::isContent)?.let(::open) ?: return false
             Intent.ACTION_SEND -> {
                 val stream = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
-                if (stream != null) open(stream) else screen = Screen.Error(R.string.msg_m4)
+                when {
+                    stream == null -> screen = Screen.Error(R.string.msg_m4)
+                    isContent(stream) -> open(stream)
+                    else -> return false
+                }
             }
             else -> return false
         }
         return true
     }
+
+    private fun isContent(uri: Uri) = uri.scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true)
 
     /** FR-01, FR-02: read the whole file once, keep a private copy (FR-05), show its comments (FR-04). */
     fun open(uri: Uri) {
@@ -134,10 +148,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val bytes = resolver.openInputStream(uri)?.use(::readCapped) ?: return@load Screen.Error(R.string.msg_m3)
             when (val r = DocumentText.decode(bytes)) {
                 DocumentText.Result.Rejected -> Screen.Error(R.string.msg_m3)
-                is DocumentText.Result.Ok -> {
-                    store.open(name, r.document, System.currentTimeMillis())
-                    document(name, r.document)
-                }
+                is DocumentText.Result.Ok -> shown(name, r.document) { store.open(name, r.document, System.currentTimeMillis()) }
             }
         }
     }
@@ -145,13 +156,38 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** FR-06: show a stored copy with its comments. */
     fun openRecent(recent: Recent) = load {
         val text = store.text(recent.sha256) ?: return@load Screen.Error(R.string.msg_m3)
-        store.open(recent.name, text, System.currentTimeMillis())
-        document(recent.name, text)
+        shown(recent.name, text) { store.open(recent.name, text, System.currentTimeMillis()) }
     }
 
-    private fun document(name: String, text: DocumentText): Screen = try {
+    /**
+     * FR-66, FR-67: renders the document and checks the display limits before [keep] stores it;
+     * a document that can't be shown gets its message and is not stored.
+     */
+    private fun shown(name: String, text: DocumentText, keep: () -> Unit): Screen {
+        val rendered: MarkdownDocument
+        val broken: DisplayLimits.Broken?
+        try {
+            rendered = MarkdownRenderer.render(text.text)
+            broken = DisplayLimits.check(rendered)
+        } catch (_: Throwable) {
+            // FR-67: out of memory, nesting too deep, or any other failure while rendering.
+            return Screen.Error(R.string.msg_m12)
+        }
+        if (broken != null) return limitMessage(broken)
+        keep()
+        return document(name, text, rendered)
+    }
+
+    private fun limitMessage(broken: DisplayLimits.Broken): Screen.Error = when (broken) {
+        DisplayLimits.Broken.TooManyTexts -> Screen.Error(R.string.msg_m11)
+        is DisplayLimits.Broken.LargeTable -> Screen.Error(R.string.msg_m10, broken.line)
+        is DisplayLimits.Broken.LongWord -> Screen.Error(R.string.msg_m8, broken.line)
+        is DisplayLimits.Broken.ManyStyles -> Screen.Error(R.string.msg_m9, broken.line)
+    }
+
+    private fun document(name: String, text: DocumentText, rendered: MarkdownDocument): Screen = try {
         val stored = store.review(text.sha256)
-        Screen.Document(name, text, MarkdownRenderer.render(text.text), stored?.comments.orEmpty(), stored)
+        Screen.Document(name, text, rendered, stored?.comments.orEmpty(), stored)
     } catch (_: ReviewFile.UnsupportedVersionException) {
         // §3.3: refuse to load a file from an unknown major version and never rewrite it.
         Screen.Error(R.string.msg_m5)
@@ -193,9 +229,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** FR-22: the §3.4 text for the current document. */
     fun exportText(): String? = (screen as? Screen.Document)?.let { Export.build(review(it, it.comments)) }
 
-    /** §3.5: file name and content of the annotated copy of the current document. */
+    /** §3.5: file name and content of the annotated copy of the current document (NFR-33: a safe name). */
     fun annotatedCopy(): Pair<String, String>? = (screen as? Screen.Document)?.let {
-        AnnotatedCopy.fileName(it.name) to AnnotatedCopy.build(it.text.text, review(it, it.comments))
+        ExportName.annotatedCopy(it.name) to AnnotatedCopy.build(it.text.text, review(it, it.comments))
     }
 
     /** FR-29: writes the annotated copy to the app cache and returns a content URI for the share sheet. */
@@ -203,9 +239,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val (name, content) = annotatedCopy() ?: return null
         val app = getApplication<Application>()
         return withContext(storage) {
-            val dir = File(app.cacheDir, "exports").apply { deleteRecursively(); mkdirs() }
-            val file = File(dir, name).apply { writeText(content) }
-            FileProvider.getUriForFile(app, app.packageName + ".files", file)
+            try {
+                val dir = File(app.cacheDir, "exports").apply { deleteRecursively(); mkdirs() }
+                val file = ExportName.fileIn(dir, name)?.apply { writeText(content) } ?: return@withContext null
+                FileProvider.getUriForFile(app, app.packageName + ".files", file)
+            } catch (_: IOException) {
+                null
+            }
         }
     }
 

@@ -84,6 +84,8 @@ sealed interface Block {
         val header: List<RenderedText>,
         val rows: List<List<RenderedText>>,
         val alignments: List<Alignment>,
+        /** The source line where the table starts, from 0 (FR-66, display limit L2). */
+        val sourceLine: Int = 0,
     ) : Block {
         override val texts get() = header + rows.flatten()
     }

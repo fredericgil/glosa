@@ -152,7 +152,9 @@ private fun App(model: AppViewModel) {
                 is Screen.Error -> {
                     BackHandler(onBack = model::back)
                     Centered {
-                        Text(stringResource(s.message), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
+                        // FR-66: messages M8 to M10 name the line where the file breaks a display limit.
+                        val message = s.line?.let { stringResource(s.message, it) } ?: stringResource(s.message)
+                        Text(message, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge)
                         Button(onClick = model::back) { Text(stringResource(R.string.action_back)) }
                     }
                 }
@@ -203,6 +205,15 @@ private fun App(model: AppViewModel) {
                     link.realHost?.let { host ->
                         Text(
                             stringResource(R.string.warning_w1, host),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(bottom = 12.dp),
+                        )
+                    }
+                    // FR-64: hidden characters, shown as codes in the address below (FR-49).
+                    if (link.hidden) {
+                        Text(
+                            stringResource(R.string.warning_w2),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(bottom = 12.dp),

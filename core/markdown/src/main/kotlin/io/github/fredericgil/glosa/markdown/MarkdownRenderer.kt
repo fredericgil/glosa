@@ -155,7 +155,7 @@ object MarkdownRenderer {
                 }
                 section = section.next
             }
-            return Block.Table(container(q, l), header, rows, alignments)
+            return Block.Table(container(q, l), header, rows, alignments, sourceLine = firstLine(t))
         }
 
         private fun alignment(c: TableCell) = when (c.alignment) {

@@ -13,8 +13,9 @@ import androidx.compose.ui.graphics.Color
 import io.github.fredericgil.glosa.ThemeChoice
 
 /**
- * NFR-21: every colour role comes from Glosa's palette (green, cream, warm dark, amber), in both
- * schemes, so no Material default colour shows. ThemeContrastTest checks the WCAG pairs.
+ * NFR-21: every colour role of Material 3's ColorScheme comes from Glosa's palette (green, cream,
+ * warm dark, amber), in both schemes, so no Material default colour shows. ThemeContrastTest
+ * checks the WCAG pairs and that no role is left at the default.
  */
 val GlosaLight: ColorScheme = lightColorScheme(
     primary = Color(0xFF2E5E4E),
@@ -53,6 +54,19 @@ val GlosaLight: ColorScheme = lightColorScheme(
     surfaceContainer = Color(0xFFF1EBE1),
     surfaceContainerHigh = Color(0xFFECE6DB),
     surfaceContainerHighest = Color(0xFFE6E0D4),
+    // Fixed roles keep the same colour in both schemes (Material 3 tones 90, 80, 10 and 30).
+    primaryFixed = Color(0xFFCDE8DD),
+    primaryFixedDim = Color(0xFF8FCFB7),
+    onPrimaryFixed = Color(0xFF0F2B21),
+    onPrimaryFixedVariant = Color(0xFF1F4D3D),
+    secondaryFixed = Color(0xFFD6E7DF),
+    secondaryFixedDim = Color(0xFFB3CCC1),
+    onSecondaryFixed = Color(0xFF0C1F18),
+    onSecondaryFixedVariant = Color(0xFF354B43),
+    tertiaryFixed = Color(0xFFFFDEA3),
+    tertiaryFixedDim = Color(0xFFF0C06A),
+    onTertiaryFixed = Color(0xFF271900),
+    onTertiaryFixedVariant = Color(0xFF5D4200),
 )
 
 val GlosaDark: ColorScheme = darkColorScheme(
@@ -92,6 +106,19 @@ val GlosaDark: ColorScheme = darkColorScheme(
     surfaceContainer = Color(0xFF262523),
     surfaceContainerHigh = Color(0xFF31302D),
     surfaceContainerHighest = Color(0xFF3C3A37),
+    // Fixed roles keep the same colour in both schemes (Material 3 tones 90, 80, 10 and 30).
+    primaryFixed = Color(0xFFCDE8DD),
+    primaryFixedDim = Color(0xFF8FCFB7),
+    onPrimaryFixed = Color(0xFF0F2B21),
+    onPrimaryFixedVariant = Color(0xFF1F4D3D),
+    secondaryFixed = Color(0xFFD6E7DF),
+    secondaryFixedDim = Color(0xFFB3CCC1),
+    onSecondaryFixed = Color(0xFF0C1F18),
+    onSecondaryFixedVariant = Color(0xFF354B43),
+    tertiaryFixed = Color(0xFFFFDEA3),
+    tertiaryFixedDim = Color(0xFFF0C06A),
+    onTertiaryFixed = Color(0xFF271900),
+    onTertiaryFixedVariant = Color(0xFF5D4200),
 )
 
 /** Background of commented passages, drawn over the document background. */

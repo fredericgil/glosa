@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.fredericgil.glosa.markdown
+
+import io.github.fredericgil.glosa.markdown.DisplayLimits.Broken
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** docs/v0.2_spec.md FR-66: each display limit at its value passes, one above is broken, with its line. */
+class DisplayLimitsTest {
+    private fun check(source: String) = DisplayLimits.check(MarkdownRenderer.render(source))
+
+    private fun table(cells: Int): String = "| h |\n|---|\n" + "| x |\n".repeat(cells - 1)
+
+    @Test
+    fun l1TooManyTexts() {
+        assertEquals(null, check("a\n\n".repeat(100_000)))
+        assertEquals(Broken.TooManyTexts, check("a\n\n".repeat(100_001)))
+    }
+
+    @Test
+    fun l2TableCells() {
+        assertEquals(null, check("Intro\n\n" + table(1_000)))
+        assertEquals(Broken.LargeTable(3), check("Intro\n\n" + table(1_001)))
+        assertEquals(Broken.LargeTable(5), check("Intro\n\n- item\n\n  " + table(1_001).replace("\n|", "\n  |")))
+    }
+
+    @Test
+    fun l3RunWithoutSpaces() {
+        assertEquals(null, check("Intro\n\nx " + "a".repeat(50_000) + " y"))
+        assertEquals(Broken.LongWord(3), check("Intro\n\nx " + "a".repeat(50_001) + " y"))
+        assertEquals(Broken.LongWord(5), check("Intro\n\n```\nfirst line\n" + "b".repeat(50_001) + "\n```\n"))
+        // A soft line break inside the paragraph ends the run.
+        assertEquals(null, check("Intro\n\n" + "a".repeat(30_000) + "\n" + "a".repeat(30_000)))
+    }
+
+    @Test
+    fun l4InlineStyles() {
+        val styles = { n: Int -> (1..n).joinToString(" ") { "*a*" } }
+        assertEquals(null, check("Intro\n\n" + styles(1_000)))
+        assertEquals(Broken.ManyStyles(3), check("Intro\n\n" + styles(1_001)))
+        assertEquals(Broken.ManyStyles(1), check((1..1_001).joinToString(" ") { "[l](https://example.com/$it)" }))
+    }
+
+    @Test
+    fun theFirstLimitInReadingOrderWins() {
+        val longWord = "x " + "a".repeat(50_001)
+        assertEquals(Broken.LongWord(1), check(longWord + "\n\n" + table(1_001)))
+        assertEquals(Broken.LargeTable(1), check(table(1_001) + "\n" + longWord))
+        // Within one text, a long run is reported before many styles.
+        assertEquals(Broken.LongWord(1), check("[*".repeat(60_000)))
+    }
+}

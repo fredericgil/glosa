@@ -5,10 +5,15 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** docs/v0.2_spec.md NFR-21: WCAG 2.2 AA contrast of every listed pair, in both schemes. */
+/**
+ * docs/v0.2_spec.md NFR-21: both schemes set every colour role, none left at the default.
+ * NFR-28, NFR-29: WCAG 2.2 AA contrast of every listed pair, in both schemes.
+ */
 class ThemeContrastTest {
     private fun ratio(a: Color, b: Color): Double {
         val la = a.luminance() + 0.05
@@ -56,5 +61,21 @@ class ThemeContrastTest {
         val failures = pairs("light", GlosaLight, HighlightLight, HighlightEmphasisLight) +
             pairs("dark", GlosaDark, HighlightDark, HighlightEmphasisDark)
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
+    }
+
+    @Test
+    fun bothSchemesSetEveryColourRole() {
+        // The roles are the Color getters of Material 3's ColorScheme (`getPrimary-0d7_KjU` and so on).
+        val roles = ColorScheme::class.java.methods
+            .filter { it.name.startsWith("get") && it.parameterCount == 0 && it.returnType == Long::class.javaPrimitiveType }
+            .map { it.name.removePrefix("get").substringBefore('-').replaceFirstChar(Char::lowercaseChar) }
+            .toSet()
+        assertEquals(48, roles.size, "Material 3 roles: $roles")
+        val source = File("src/main/kotlin/io/github/fredericgil/glosa/ui/Theme.kt").readText()
+        for (scheme in listOf("GlosaLight", "GlosaDark")) {
+            val body = source.substringAfter("val $scheme: ColorScheme = ").substringBefore("\n)\n")
+            val set = Regex("""^\s+(\w+) = Color\(""", RegexOption.MULTILINE).findAll(body).map { it.groupValues[1] }.toSet()
+            assertTrue((roles - set).isEmpty(), "$scheme leaves at the default: ${roles - set}")
+        }
     }
 }

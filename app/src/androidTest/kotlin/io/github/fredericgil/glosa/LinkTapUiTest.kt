@@ -16,9 +16,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * docs/v0.2_spec.md FR-11, FR-43, FR-44, FR-45, FR-51: a tap on a link asks first; inside a commented
- * passage the comments stay one tap away; a long press opens nothing; an address with a user part
- * before the host names the site it really goes to.
+ * docs/v0.2_spec.md FR-11, FR-43, FR-44, FR-45, FR-51, FR-64: a tap on a link asks first; inside a
+ * commented passage the comments stay one tap away; a long press opens nothing; an address with a
+ * user part before the host names the site it really goes to; an address with hidden characters
+ * warns about them.
  */
 @RunWith(AndroidJUnit4::class)
 class LinkTapUiTest {
@@ -36,7 +37,8 @@ class LinkTapUiTest {
             writeText(
                 "# Links ${System.nanoTime()}\n\nRead the [map](https://example.com/map) today.\n\n" +
                     "See [notes](notes.md) here.\n\nAlso [site](https://example.org/) here.\n\n" +
-                    "Mind the [trap](https://google.com@other.example/login) here.\n",
+                    "Mind the [trap](https://google.com@other.example/login) here.\n\n" +
+                    "Look at the [ghost](https://example.net/a\u200Bb) here.\n",
             )
         }
         rule.runOnUiThread { model.open(Uri.fromFile(file)) }
@@ -101,5 +103,19 @@ class LinkTapUiTest {
     fun aLinkWithoutAUserPartHasNoWarning() {
         rule.touchWord("site")
         rule.onNodeWithText(rule.activity.getString(R.string.warning_w1, "example.org")).assertDoesNotExist()
+    }
+
+    @Test
+    fun anAddressWithHiddenCharactersWarnsAndShowsTheirCodes() {
+        rule.touchWord("ghost")
+        rule.onNodeWithText(text(R.string.warning_w2)).assertExists()
+        rule.onNodeWithText("https://example.net/a<U+200B>b").assertExists()
+        rule.onNodeWithText(text(R.string.action_open_link)).assertExists()
+    }
+
+    @Test
+    fun anAddressWithoutHiddenCharactersHasNoHiddenWarning() {
+        rule.touchWord("site")
+        rule.onNodeWithText(text(R.string.warning_w2)).assertDoesNotExist()
     }
 }

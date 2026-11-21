@@ -61,7 +61,7 @@
     <string name="text_preview">Así se verán tus documentos.</string>
     <string name="version">Versión %1$s (%2$d)</string>
     <string name="description_de1">Lee Markdown y comenta pasajes sin modificar el archivo.</string>
-    <string name="about_ab1">Glosa no tiene acceso a internet ni recoge datos. Tus documentos y comentarios se quedan en este teléfono, salvo que los exportes o compartas.</string>
+    <string name="about_ab1">Glosa no tiene acceso a internet ni recoge datos. Tus documentos y comentarios se quedan en este teléfono, salvo que los exportes o compartas. Los enlaces que abras se abren en otra app.</string>
     <string name="about_ab2">Glosa Copyright © 2026 Frederic Gil Gamez. Glosa se ofrece SIN NINGUNA GARANTÍA. Es software libre y puedes redistribuirlo según la Licencia Pública General de GNU, versión 3 o posterior; consulta Ver licencia.</string>
     <string name="view_licence">Ver licencia</string>
     <string name="gpl_title">Licencia Pública General de GNU v3.0</string>
@@ -76,7 +76,13 @@
     <string name="step_st3">3. Exporta los comentarios y envíaselos al autor: una persona o un agente de IA.</string>
     <string name="msg_m6">Glosa solo abre enlaces web y de correo.</string>
     <string name="msg_m7">Ninguna app de este teléfono puede abrir este enlace.</string>
+    <string name="msg_m8">No se puede mostrar este fichero: la línea %1$d tiene una palabra de más de 50.000 caracteres sin espacios.</string>
+    <string name="msg_m9">No se puede mostrar este fichero: el texto que empieza en la línea %1$d tiene más de 1.000 estilos (negrita, cursiva, enlaces y similares).</string>
+    <string name="msg_m10">No se puede mostrar este fichero: la tabla que empieza en la línea %1$d tiene más de 1.000 celdas.</string>
+    <string name="msg_m11">No se puede mostrar este fichero: tiene más de 100.000 bloques de texto (párrafos, títulos, bloques de código y celdas de tabla).</string>
+    <string name="msg_m12">No se puede mostrar este fichero: Glosa se quedó sin memoria o no pudo procesar su Markdown.</string>
     <string name="warning_w1">Cuidado: este enlace lleva a %1$s. Lo que va antes de la @ no es la web.</string>
+    <string name="warning_w2">Cuidado: este enlace tiene caracteres ocultos, marcados como &lt;U+…&gt;. Los enlaces normales no los llevan.</string>
     <string name="dialog_d4">¿Abrir este enlace?</string>
     <string name="action_open_link">Abrir</string>
     <string name="action_show_comments">Ver comentarios</string>

@@ -6,13 +6,15 @@
     <!-- Non-negotiable: no network access (decisions.md 2026-11-18). Removes it even if a library asks for it. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 
-    <!-- NFR-07: nothing leaves the phone through Android backup or device transfer. -->
+    <!-- NFR-07: nothing leaves the phone through Android backup or device transfer.
+         NFR-25: a large heap, because parsing a hostile 1 MiB document can take over 100 MB. -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:largeHeap="true"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.Glosa"
