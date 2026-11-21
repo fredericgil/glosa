@@ -665,3 +665,11 @@ Entry format:
 - **Context:** the producer drafted the metadata file for RC-10 (kept outside the repository until the key and the tag exist) and proposed Reading as the category. F-Droid's `Categories` field is a list; the PO asked for Reading and Development. PO, 2026-11-21: "Te diría Reading y Development ¿Sólo puede ser una?"; on the APK name: "Ok".
 - **Alternatives discarded:** Writing, Note and Text Editor as categories: Glosa does not edit documents, and its comments are not notes. Keeping the build's name `app-release.apk`: it does not say which app or version it is.
 - **Consequences:** F-Droid looks for the APK by that exact name at every version, so each release uploads it under that name.
+
+### 2026-11-21 — GitHub repository: a private copy after the first secrets scan
+
+- **Status:** active
+- **Decision:** the PO's first Docker session moves forward from 26 Nov to the next time the PO is at the PC, before 25 Nov. In it, the producer runs gitleaks over the full history; with no secret found, the PO creates the GitHub repository `glosa` as private, with two-factor authentication on the account, and the producer pushes `main`. The repository stays private until 29 Nov, when the PO makes it public once RC-04, RC-05 and RC-09 pass. Release checklist order of work, new step 3; step 11 changed.
+- **Context:** the commits exist only on the PC's disk, nine days before the release; the copy of the rewritten history (PD9) is on the same disk. The PO has no USB stick at hand. PO, 2026-11-21, on the producer's two proposals (1: move the session forward; 2: a one-file copy of the repository on the same disk): "Vayamos con la 1", read as 1 only.
+- **Alternatives discarded:** pushing before the secrets scan. If the scan later found something and the history were rewritten, GitHub can keep the old commits reachable by their hash, and they could be seen once the repository is public. Waiting until 29 Nov for the first push: the work would stay on one disk until then. A one-file copy on the same disk: it does not protect against a disk failure.
+- **Consequences:** a second Docker session is still needed for MobSF on the release APK (25–26 Nov), and gitleaks runs again on the final history in the audit (RC-04). If the first scan finds a secret, the history is fixed with the PO before the first push.
