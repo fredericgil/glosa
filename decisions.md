@@ -631,3 +631,37 @@ Entry format:
 - **Alternatives discarded:** another full reading in Glosa. The changes since the PO's full reading of 2026-11-20 were all read, either in the changes-only copy or in the chat.
 - **Consequences:** the code follows this baseline (all tests pass, 2026-11-21). The spec's Brief reference changes once the Brief is baseline. Its four parts are being shown in the chat; part 1 was approved with "3. Ok".
 - **Resolution (2026-11-21, Brief):** the PO approved the Brief's changes in four parts shown word for word in the chat: §1 and §7, then the assumptions A7 to A10, then the risks, then the success criteria, PD10 and the status line. The PO answered "Ok" to each. The Brief is baseline 2026-11-21, and the spec's Brief reference says so.
+
+### 2026-11-21 — Publisher name: the PO's own name
+
+- **Status:** active
+- **Decision:** Glosa is published under the PO's own name, as `docs/LICENSE` and About (AB2) already state it: on GitHub, in the F-Droid metadata, in the store texts and in the copyright line. A brand may come later, if there is more than one product or a business.
+- **Context:** the release key's certificate holds a name that cannot change and that anyone can read from the APK. So the name had to be chosen before the PO creates the key on 24 Nov (RC-01). The application ID already carries the PO's GitHub user name (decisions.md 2026-11-18). PO, 2026-11-21: "Mi nombre ahora y ya veremos si hacemos marca más adelante".
+- **Alternatives discarded:** a brand now. Its availability would need checking first (domain, GitHub organisation, existing companies and trademarks), and it would need setting up, with little time before the key. A brand alone cannot hold the copyright; a person or a company does.
+- **Consequences:** the author names on GitHub, F-Droid and the store, and the repository's owner (it can move to a GitHub organisation, with redirects), can all change later. The certificate cannot. Its fields are confirmed with the PO and then written into RC-01.
+- **Resolution (2026-11-21):** the PO accepted the certificate's name `CN=Frederic Gil Gamez`, with no other fields, set by the key command. The author name in the F-Droid metadata and the store texts is the same. The name on the PO's GitHub profile is the PO's own setting. RC-01 and its technical note say so. The commits already use GitHub's private no-reply address, not a personal email.
+
+### 2026-11-21 — Gap detected: FR-49's instrumented test cannot match an older phone's Unicode data exactly
+
+- **Status:** active
+- **Decision:** classification (a), implement differently (verification only; the app's behaviour does not change). The app's Default_Ignorable_Code_Point list follows current Unicode on every phone. On Android 8 (Unicode 10) the test found one difference: U+180F, added in Unicode 14, is unassigned there. The test now allows an entry the phone leaves unassigned, and still fails if the list misses a code point the phone marks. The spec's FR-49 verification text gets the same exception; the PO sees that change in the chat before it is written.
+- **Context:** the regression run of every instrumented test on `glosa26` (Android 8.0), 2026-11-21. Everything else passed on Android 8. Every hostile document of NFR-25 opened within 10 s; deep lists, the slowest, took 6.0 s.
+- **Alternatives discarded:** reading the list from the phone's ICU at run time. Older phones would then show fewer hidden characters, and the warning would depend on the phone.
+- **Consequences:** a one-line spec change for the PO; the v0.1 regression item on `glosa26` is done for the instrumented tests.
+- **Resolution (2026-11-21):** the PO accepted the change shown in the chat ("Si"). FR-49's instrumented verification now reads: "the Default_Ignorable_Code_Point list matches the phone's Unicode data, except for code points the phone leaves unassigned because its Unicode version is older". The spec stays at baseline 2026-11-21.
+
+### 2026-11-21 — Docker access: the PO grants it and removes it
+
+- **Status:** active
+- **Decision:** the PO starts Docker and gives the user access to it, and later takes that access away, at a time the PO chooses, following the producer's step-by-step guide. The producer runs nothing that needs `sudo` and uses Docker only while the PO has it switched on. The guide covers both steps: switching on (add the user to the `docker` group, start the service) and switching off (stop the service, take the user out of the group).
+- **Context:** the release tools run in Docker containers (decisions.md 2026-11-21 — round 3, item 14). The service is inactive and the user is not in the `docker` group. The producer proposed adding the user to the group once and starting and stopping the service around each use. PO, 2026-11-21: "Lo quiero hacer más tarde yo mismo ¿ok? Me guiarás pero seré yo quien habilite y quite acceso".
+- **Alternatives discarded:** leaving the user in the `docker` group between uses. Membership gives root-level access to the PC through Docker, so it is removed after each session. Standalone binaries of gitleaks and osv-scanner (option 2): MobSF needs Docker anyway.
+- **Consequences:** the pre-audit (gitleaks over the history, osv-scanner on the dependencies) and the F-Droid lint wait for the PO's session; MobSF (RC-04, 26–27 Nov) needs one too. One session can cover all of them if it happens on 26–27 Nov.
+
+### 2026-11-21 — F-Droid metadata: categories and the release APK's name
+
+- **Status:** active
+- **Decision:** Glosa's F-Droid metadata lists two categories, Development and Reading. The signed APK on each GitHub release is named `glosa-<version>.apk` (`glosa-0.2.0.apk` for v0.2.0), and the metadata's `Binaries` address points to that name. RC-08 states the name.
+- **Context:** the producer drafted the metadata file for RC-10 (kept outside the repository until the key and the tag exist) and proposed Reading as the category. F-Droid's `Categories` field is a list; the PO asked for Reading and Development. PO, 2026-11-21: "Te diría Reading y Development ¿Sólo puede ser una?"; on the APK name: "Ok".
+- **Alternatives discarded:** Writing, Note and Text Editor as categories: Glosa does not edit documents, and its comments are not notes. Keeping the build's name `app-release.apk`: it does not say which app or version it is.
+- **Consequences:** F-Droid looks for the APK by that exact name at every version, so each release uploads it under that name.
