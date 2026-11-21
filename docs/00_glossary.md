@@ -30,10 +30,10 @@ Updated: 2026-11-19 ("the PO" became "the reviewer").
 Related to: Comment, Document fingerprint.\
 Introduced in: 01_project_brief.md.
 
-**Document fingerprint** — A hash of the document's bytes. It identifies one version of a document, so comments belong to the version they were written on, and the AI agent can check that the export matches the file in the repository.\
+**Document fingerprint** — A hash (SHA-256) of the document's bytes. It identifies one version of a document, so comments belong to the version they were written on, and the AI agent can check that the export matches the file in the repository.\
 Related to: Anchor, Export, Review log. Not the same as Certificate fingerprint.\
 Introduced in: 01_project_brief.md.\
-Updated: 2026-11-19 (wording).
+Updated: 2026-11-19 (wording); 2026-11-21 (names the hash).
 
 **Export** — The text Glosa produces from a document's comments for the AI agent to read: file name, document fingerprint, source line numbers, exact quote and comment for each one. Leaves the app by copy or share.\
 Related to: Comment, Review loop, AI agent.\
@@ -115,7 +115,8 @@ Introduced in: v0.1 spec (§3.5), 2026-11-18.
 
 **Front matter** — A block of metadata in YAML between `---` lines at the start of a Markdown file. Glosa shows it as a code block labelled "Front matter".\
 Related to: Block.\
-Introduced in: v0.1_spec.md (FR-28); label in v0.2_spec.md.
+Introduced in: v0.1_spec.md (FR-28).\
+Updated: 2026-11-19 (the label, v0.2_spec.md FR-62).
 
 **In-app text size** — The document text size chosen in Glosa's Settings (85 % to 150 %). It multiplies the phone's system font scale, which applies to every app; it changes the document and the comments, not the app's menus and bars.\
 Related to: Rendered text.\
@@ -133,29 +134,34 @@ Introduced in: v0.2_spec.md (2026-11-19).
 Related to: Release key, Inclusion request.\
 Introduced in: 01_project_brief.md (2026-11-19).
 
-**Inclusion request** — The request to add an app to F-Droid's main repository (the default catalogue of the F-Droid client): a merge request with the app's build metadata, reviewed by F-Droid's volunteers.\
+**Inclusion request** — The request to add an app to F-Droid's main repository (the default catalogue of the F-Droid client): a merge request with the app's build metadata, reviewed by F-Droid's volunteers (release checklist RC-10).\
 Related to: Reproducible build, fastlane metadata.\
-Introduced in: 01_project_brief.md (2026-11-19).
+Introduced in: 01_project_brief.md (2026-11-19).\
+Updated: 2026-11-21 (now a release checklist item; was spec US-16).
 
 **fastlane metadata** — The folder of store texts and images (`fastlane/metadata/android/<language>/`) that F-Droid reads to build the app's page.\
 Related to: Inclusion request.\
 Introduced in: v0.2_spec.md (2026-11-19).
 
 **Security audit** — The check of the repository, its history, the app and the build for security problems that must pass before anything is published (release checklist RC-04; v0.2.0 spec NFR-16 until 2026-11-20). Every finding is fixed or accepted by the PO with a reason.\
-Related to: Privacy pass.\
-Introduced in: 01_project_brief.md (2026-11-19).
+Related to: Privacy pass, Hostile document.\
+Introduced in: 01_project_brief.md (2026-11-19).\
+Updated: 2026-11-20 (moved from the spec to the release checklist).
 
-**Privacy pass** — The check that no public file names another project of the PO, holds personal data beyond the author's name and GitHub no-reply address, or holds a secret (release checklist RC-05; v0.2.0 spec NFR-17 until 2026-11-20).\
+**Privacy pass** — The check that no public file names another project of the PO, holds a secret, or holds personal data beyond the author's name, the GitHub user name and the GitHub no-reply address (release checklist RC-05; v0.2.0 spec NFR-17 until 2026-11-20).\
 Related to: Security audit, Public document.\
-Introduced in: v0.2_spec.md (2026-11-19).
+Introduced in: v0.2_spec.md (2026-11-19).\
+Updated: 2026-11-20 (moved to the release checklist); 2026-11-21 (the GitHub user name allowed).
 
-**Release checklist** — `docs/release_checklist.md`: the work the project does before a release (signing procedure, reproducible build, audit, privacy pass, store texts, README, GitHub release, the PO's review of public documents), as checks with a pass criterion. A version spec holds only what the app does or has; everything the project does to publish goes here.\
+**Release checklist** — `docs/release_checklist.md`: the work the project does before a release (signing procedure, reproducible build, F-Droid scanner, audit, privacy pass, store texts, README, GitHub release, the PO's review of public documents, the F-Droid inclusion request), as checks with a pass criterion. A version spec holds only what the app does or has; everything the project does to publish goes here.\
 Related to: Security audit, Privacy pass, Public document.\
-Introduced in: release_checklist.md (2026-11-20).
+Introduced in: release_checklist.md (2026-11-20).\
+Updated: 2026-11-21 (F-Droid scanner and inclusion request named).
 
 **Public document** — Any file that becomes public with the repository or the store pages (Markdown files, store texts, screenshots, the store icon), except source code and standard licence texts. The PO reviews each one in the version that is published (release checklist RC-09; v0.2.0 spec NFR-24 until 2026-11-20).\
 Related to: Review log.\
-Introduced in: v0.2_spec.md (2026-11-19).
+Introduced in: v0.2_spec.md (2026-11-19).\
+Updated: 2026-11-20 (moved to the release checklist).
 
 **Review log** — `docs/verification/document_reviews.md`: one row per PO review of a public document, with the document fingerprint of the version reviewed.\
 Related to: Public document, Document fingerprint.\
@@ -163,4 +169,70 @@ Introduced in: v0.2_spec.md (2026-11-19).
 
 **Visitor** — A person who reads the public GitHub repository, for example to decide whether to install Glosa or to judge the work behind it. Not necessarily a reviewer.\
 Related to: Reviewer.\
+Introduced in: v0.2_spec.md (2026-11-19).
+
+**Passage** — The text a comment is attached to: a selection in the rendered document, within one block, anchored to its place in the source text.\
+Related to: Comment, Commented passage, Anchor, Block.\
+Introduced in: 01_project_brief.md.
+
+**Commented passage** — A passage with at least one comment. Glosa shows it highlighted, and a tap on it shows its comments. Earlier documents also call it "highlighted passage".\
+Related to: Passage, Comment, Comment list.\
+Introduced in: v0.1_spec.md.\
+Updated: 2026-11-21 (one name for "highlighted passage" and "commented passage").
+
+**Comment list** — The bottom sheet that lists comments, in one of two modes: all of the document's comments, titled "Comments (N)", with a ⋮ menu when there is at least one; or the comments of one passage, opened by tapping it, titled "Comments on this passage (N)".\
+Related to: Comment, Commented passage.\
+Introduced in: v0.1_spec.md.\
+Updated: 2026-11-20 (the two modes and their titles, v0.2_spec.md FR-52, FR-53).
+
+**Openable link** — A link Glosa may open after dialog D4: its target is a single, well-formed `http`, `https` or `mailto` address, as v0.2_spec.md §2.1 (Definitions) states exactly. Any other link opens nothing.\
+Related to: Valid host, Hidden character, User part.\
+Introduced in: v0.2_spec.md (2026-11-21).
+
+**Valid host** — The host of an openable link, in its ASCII form: a domain name of letters, digits, `-` and `_` whose last label starts with a letter, an IPv4 address of four decimal numbers, or an IPv6 address in brackets (v0.2_spec.md §2.1).\
+Related to: Openable link, ASCII form of a host.\
+Introduced in: v0.2_spec.md (2026-11-21).
+
+**ASCII form of a host** — A host name with letters outside ASCII written in ASCII (`xn--…`, IDNA 2003). Glosa shows and opens this form, so that a look-alike letter from another alphabet cannot pass for a familiar one.\
+Related to: Valid host, Openable link.\
+Introduced in: v0.2_spec.md (2026-11-19).
+
+**Hidden character** — A character that shows nothing or changes how the text around it is shown, such as a zero-width space or a right-to-left override: Unicode categories Cc, Cf, Zl, Zp, Zs other than the space, and the property Default_Ignorable_Code_Point. In a link's address, Glosa shows each one as `<U+XXXX>` and warns (W2).\
+Related to: Openable link.\
+Introduced in: v0.2_spec.md (2026-11-21).
+
+**User part** — The text before the last `@` in a web address's authority, such as `google.com` in `https://google.com@other.example/`. It is not the website; Glosa warns which host the link really goes to (W1).\
+Related to: Openable link, Valid host.\
+Introduced in: v0.2_spec.md (2026-11-20).
+
+**Hostile document** — A Markdown document built to crash or freeze the app, for example with very deep nesting, huge tables, very long lines or many links. From v0.2.0 strangers can send one; spec NFR-25 lists the made-up ones Glosa must handle.\
+Related to: Security audit, Display limit.\
+Introduced in: 01_project_brief.md (2026-11-19, R12).
+
+**Display limit** — One of four sizes beyond which Glosa does not show a document, because drawing it would freeze the phone: more than 100,000 texts, a table with more than 1,000 cells, a run of more than 50,000 characters without a space, or a text with more than 1,000 inline styles. Glosa shows a message that names the limit and the line where it is broken instead.\
+Related to: Hostile document.\
+Introduced in: v0.2_spec.md (2026-11-21, FR-66).
+
+**Channel** — A way to get Glosa: GitHub releases or F-Droid (Google Play later). Every channel ships APKs signed with the same release key, so the reviewer can switch between them.\
+Related to: Release key, Release APK.\
+Introduced in: 01_project_brief.md (2026-11-19).
+
+**Release APK** — The signed APK of a public version: the one published on GitHub, which F-Droid's rebuild must match. The release checklist's checks run on the published one, identified by its SHA-256.\
+Related to: Release key, Reproducible build, Channel.\
+Introduced in: v0.2_spec.md (2026-11-19).
+
+**Gap** — A requirement found to be wrong, impossible or different from what the code does, during implementation or review. It is classified (implement differently, defer, cancel), the spec is updated first, and it is logged in `decisions.md` under a title that starts "Gap detected:".\
+Related to: Verification report.\
+Introduced in: CLAUDE.md (the project's method).
+
+**Verification report** — `docs/verification/v<version>_verification.md`: every requirement of a version with its method, evidence and result, plus the results of the release checklist.\
+Related to: Gap, Release checklist.\
+Introduced in: v0.1_spec.md.
+
+**TalkBack** — Android's screen reader, which reads aloud the labels of what is on screen. Every control in Glosa has a TalkBack label (v0.2_spec.md NFR-09).\
+Related to: Reviewer.\
+Introduced in: v0.1_spec.md.
+
+**Themed icon** — The single-colour layer of an app's launcher icon, which Android 13 and later tint to match the wallpaper (v0.2_spec.md NFR-23).\
+Related to: Release APK.\
 Introduced in: v0.2_spec.md (2026-11-19).
