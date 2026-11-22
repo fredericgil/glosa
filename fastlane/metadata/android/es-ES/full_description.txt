@@ -1,16 +1,20 @@
 Glosa abre un archivo Markdown, lo muestra formateado y te deja seleccionar cualquier pasaje y añadirle un comentario. El archivo nunca se modifica.
 
-Al terminar, Glosa exporta tus comentarios como texto: el nombre del archivo, una huella de la versión exacta que leíste, los números de línea del original, el pasaje citado y tu comentario. Pégalo en un chat con un asistente de IA o con un compañero y encontrarán cada pasaje sin preguntar.
+Al terminar, Glosa exporta tus comentarios como texto: el nombre del archivo, una huella de la versión exacta que leíste, los números de línea del original, el pasaje citado y tu comentario. Pégalo en un chat con un agente de IA o con un compañero y encontrarán cada pasaje sin preguntar. También puedes compartir una copia anotada del documento, con cada comentario junto a su pasaje.
 
 <b>Funciones</b>
 <ul>
 <li>Abre archivos .md desde el selector de archivos o desde "Abrir con" y "Compartir" en otras apps</li>
-<li>Muestra CommonMark y GitHub Flavored Markdown: tablas, listas de tareas, bloques de código</li>
+<li>Muestra CommonMark y GitHub Flavored Markdown: tablas, listas de tareas, bloques de código, front matter</li>
 <li>Comentarios sobre selecciones exactas de texto, con una lista para editarlos, borrarlos e ir a cada uno</li>
 <li>Comentarios guardados por versión del documento, en el formato abierto MRSF</li>
-<li>Exportación por copiar o compartir</li>
-<li>Tema claro y oscuro, español e inglés</li>
+<li>Exportación por copiar o compartir, o como copia anotada del documento</li>
+<li>Los enlaces solo se abren después de ver la dirección completa, con un aviso si oculta caracteres o lleva a un sitio distinto del que parece</li>
+<li>Tema claro u oscuro y cinco tamaños de texto, en español e inglés</li>
 </ul>
 
 <b>Privacidad</b>
-Glosa no tiene permiso de red, ni cuentas, ni anuncios, ni telemetría. Los documentos y comentarios se quedan en el dispositivo, y la copia de seguridad de Android está desactivada para ellos. Nada sale de la app salvo que lo exportes.
+Glosa no tiene permiso de red, ni cuentas, ni anuncios, ni telemetría. Los documentos y comentarios se quedan en el dispositivo, y la copia de seguridad de Android está desactivada para ellos. Nada sale de la app salvo que lo exportes o abras un enlace.
+
+<b>Límites</b>
+Archivos de hasta 1 MB de texto UTF-8. Un archivo con contenido extremo, como una línea muy larga o una tabla enorme, muestra un mensaje en lugar del documento.
