@@ -438,6 +438,7 @@ Entry format:
 - **Context:** the PO answers 2026-11-19: "1. Si 2. Ok pero con tu guia y ayuda. Recuerda que la gracia de trabajar con IA es que esta haga el trabajo pesado y la persona el pensante. 3. Si 4. Ok 5. No lo es y no se si quiero que lo sea". Point 5 is read as "name without a link"; the producer stated this reading to the PO. Removing the second project name goes beyond the first commit that decision 2026-11-19 (Publication readiness, point 6) names, under the same rule (no other project names in commit messages).
 - **Alternatives discarded:** removing `Co-Authored-By` as well: the history would hide how the project was built, which the README states openly. Leaving the history rewrite until 24 November: every commit made before it would have quoted hashes that change.
 - **Consequences:** from now on, commits end with `Co-Authored-By` only. The README says that commit messages were rewritten on 2026-11-19 and why.
+- **Resolution (2026-11-22):** (1) the analyst's notes are written by the PO after the v0.2.0 release, and the README links them then; the release week is already full. PO, on the producer's question with this default: "1. A".
 
 ### 2026-11-19 — Source check of the Brief: the build decision holds; Brief corrected
 
