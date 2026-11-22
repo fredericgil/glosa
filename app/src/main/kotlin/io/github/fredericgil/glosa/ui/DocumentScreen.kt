@@ -125,6 +125,9 @@ private object CommentMenuKey
 /** How long a passage stays emphasised after jumping to it (FR-18). */
 private const val EMPHASIS_MS = 1500L
 
+/** FR-68: the deepest quote or list level that is still indented further. */
+internal const val MAX_INDENT_LEVELS = 6
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DocumentScreen(
@@ -476,15 +479,18 @@ private fun BlockView(
     val c = block.container
     val scale = LocalTextScale.current
     val quoteColor = MaterialTheme.colorScheme.outlineVariant
-    val quoteModifier = if (c.quoteDepth == 0) Modifier else Modifier
+    // FR-68: at most 6 levels of indentation each for quotes and lists, so text never runs out of width.
+    val quoteDepth = minOf(c.quoteDepth, MAX_INDENT_LEVELS)
+    val listDepth = minOf(c.listDepth, MAX_INDENT_LEVELS)
+    val quoteModifier = if (quoteDepth == 0) Modifier else Modifier
         .drawBehind {
-            for (q in 0 until c.quoteDepth) {
+            for (q in 0 until quoteDepth) {
                 drawRect(quoteColor, topLeft = Offset(q * 12.dp.toPx(), 0f), size = Size(3.dp.toPx(), size.height))
             }
         }
-        .padding(start = (c.quoteDepth * 12).dp + 4.dp)
+        .padding(start = (quoteDepth * 12).dp + 4.dp)
 
-    Row(quoteModifier.padding(start = (maxOf(c.listDepth - 1, 0) * 20).dp)) {
+    Row(quoteModifier.padding(start = (maxOf(listDepth - 1, 0) * 20).dp)) {
         if (c.listDepth > 0) {
             Box(Modifier.width(24.dp)) {
                 // Generated glyphs are not part of the selectable text (docs/v0.1_spec.md §3.2 rule 1).

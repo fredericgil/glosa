@@ -113,8 +113,34 @@ class LinksTest {
             "mailto:a@x.com%0Acc:b@y.com", "mailto:a%40x.com@y.com", "mailto:a@x.com\tb", "mailto:a@x.com b",
             "mailto:a@x\\y.com", "mailto:a@x.com/y",
         )
-        opens("mailto:a@b@example.com", "mailto:a@b@example.com")
         opens("mailto:ana@[::1]", "mailto:ana@[::1]")
+    }
+
+    @Test
+    fun theLocalPartUsesOnlyTheAllowedCharacters() {
+        // An email app may read a second `@`, `<`, `>` or quotes as another address (Definitions, Email address).
+        refused(
+            "mailto:a@b@example.com", "mailto:ceo@evil.example@company.example", "mailto:a<b@example.com",
+            "mailto:a>b@example.com", "mailto:\"a\"@example.com", "mailto:.a@example.com", "mailto:a.@example.com",
+            "mailto:a..b@example.com", "mailto:@example.com", "mailto:añ@example.com", "mailto:a(b)@example.com",
+            "mailto:a​na@example.com",
+        )
+        opens("mailto:a.b+tag@example.com", "mailto:a.b+tag@example.com")
+        opens("mailto:o'neil@example.com?subject=x", "mailto:o'neil@example.com")
+        // `#` is in the allowed set, but the address already ends at the first `#` (Definitions).
+        opens("mailto:!$&'*+-/=^_`{|}~@example.com", "mailto:!$&'*+-/=^_`{|}~@example.com")
+    }
+
+    @Test
+    fun aTargetLongerThan8192CharactersIsRefused() {
+        val start = "https://example.com/"
+        val longest = start + "a".repeat(Links.MAX_LENGTH - start.length)
+        assertEquals(8_192, longest.length)
+        opens(longest, longest)
+        opens("  $longest  ", longest)
+        refused(longest + "a")
+        // Characters, not UTF-16 units: a letter outside the BMP counts once.
+        opens(longest.dropLast(2) + "𝐀", longest.dropLast(2) + "𝐀")
     }
 
     @Test
@@ -146,7 +172,6 @@ class LinksTest {
             val target = Links.classify("https://example.com/a${char}b")
             assertEquals(open("https://example.com/a${char}b", "https://example.com/a${code}b", hidden = true), target, code)
         }
-        assertEquals(open("mailto:a​na@example.com", "mailto:a<U+200B>na@example.com", hidden = true), Links.classify("mailto:a​na@example.com"))
     }
 
     @Test

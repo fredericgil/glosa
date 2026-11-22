@@ -18,6 +18,8 @@ kotlin {
 dependencies {
     // api: ReviewFile and Comment expose JsonElement for fields other tools add.
     api(libs.kotlinx.serialization.json)
+    // The export removes hidden characters (docs/v0.2_spec.md §3.3).
+    implementation(project(":core:markdown"))
     testImplementation(libs.kotlin.test.junit)
 }
 

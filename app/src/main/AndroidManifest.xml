@@ -59,5 +59,26 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- NFR-37: no downloadable fonts. Emoji2's start-up step asks the phone's font service for an
+             emoji font; removed, so text uses the fonts installed on the phone. The provider comes
+             from a library that lint does not see, hence MissingClass. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:ignore="MissingClass"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
+
+        <!-- NFR-32: only the main screen is exported. The profile installer's receiver, added by a
+             library and exported with the DUMP permission, is removed (MissingClass: lint does not see the library). -->
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
     </application>
 </manifest>

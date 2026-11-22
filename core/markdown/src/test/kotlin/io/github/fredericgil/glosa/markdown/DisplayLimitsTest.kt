@@ -26,11 +26,11 @@ class DisplayLimitsTest {
 
     @Test
     fun l3RunWithoutSpaces() {
-        assertEquals(null, check("Intro\n\nx " + "a".repeat(50_000) + " y"))
-        assertEquals(Broken.LongWord(3), check("Intro\n\nx " + "a".repeat(50_001) + " y"))
-        assertEquals(Broken.LongWord(5), check("Intro\n\n```\nfirst line\n" + "b".repeat(50_001) + "\n```\n"))
+        assertEquals(null, check("Intro\n\nx " + "a".repeat(10_000) + " y"))
+        assertEquals(Broken.LongWord(3), check("Intro\n\nx " + "a".repeat(10_001) + " y"))
+        assertEquals(Broken.LongWord(5), check("Intro\n\n```\nfirst line\n" + "b".repeat(10_001) + "\n```\n"))
         // A soft line break inside the paragraph ends the run.
-        assertEquals(null, check("Intro\n\n" + "a".repeat(30_000) + "\n" + "a".repeat(30_000)))
+        assertEquals(null, check("Intro\n\n" + "a".repeat(6_000) + "\n" + "a".repeat(6_000)))
     }
 
     @Test
@@ -42,11 +42,22 @@ class DisplayLimitsTest {
     }
 
     @Test
+    fun l5TextLength() {
+        // Words of at most 9,998 characters, so L3 never applies, ending with a letter: 100,000 characters, then one more.
+        val text = { n: Int -> ("a".repeat(9_998) + " ").repeat(11).take(n) }
+        assertEquals(null, check("Intro\n\n" + text(100_000)))
+        assertEquals(Broken.LongText(3), check("Intro\n\n" + text(100_001)))
+        // A code block is one text: its line breaks do not split it.
+        assertEquals(Broken.LongText(4), check("Intro\n\n```\n" + "a\n".repeat(50_001) + "```\n"))
+    }
+
+    @Test
     fun theFirstLimitInReadingOrderWins() {
-        val longWord = "x " + "a".repeat(50_001)
+        val longWord = "x " + "a".repeat(10_001)
         assertEquals(Broken.LongWord(1), check(longWord + "\n\n" + table(1_001)))
         assertEquals(Broken.LargeTable(1), check(table(1_001) + "\n" + longWord))
-        // Within one text, a long run is reported before many styles.
+        // Within one text, a long run is reported before many styles, and many styles before its length.
         assertEquals(Broken.LongWord(1), check("[*".repeat(60_000)))
+        assertEquals(Broken.ManyStyles(1), check((1..20_000).joinToString(" ") { "*abcdef*" }))
     }
 }

@@ -110,6 +110,45 @@ class HostileDocumentsTest {
     @Test
     fun manyBlocks() = opensWithinTenSeconds(7, document(7) { it.repeatUntilFull { "a\n\n" } }, message(R.string.msg_m11))
 
+    // Documents 8 to 11 come from the security review (decisions.md 2026-11-21 — Gap detected: the
+    // independent security review finds ways to mislead the reviewer or stop the app).
+
+    // Before L5, deep indentation left the paragraph almost no width, and its height passed Android's largest layout size.
+    @Test
+    fun deepBlockQuotesWithSpaces() = opensWithinTenSeconds(
+        8,
+        document(8) { it.append("> ".repeat(30)).repeatUntilFull { "lorem ipsum dolor sit amet " } },
+        message(R.string.msg_m13, 3),
+    )
+
+    // One text: L5, on the line where the code block's text starts.
+    @Test
+    fun codeBlockOfOneCharacterLines() = opensWithinTenSeconds(
+        9,
+        document(9) { it.append("```\n").repeatUntilFull { "a\n" } },
+        message(R.string.msg_m13, 4),
+    )
+
+    // Each cell is one text just under L5, with runs just under L3: shown.
+    @Test
+    fun tableOfLongCells() = opensWithinTenSeconds(
+        10,
+        document(10) {
+            val cell = List(10) { "b".repeat(9_999) }.joinToString(" ")
+            it.append("| h1 | h2 |\n|---|---|\n")
+            repeat(5) { _ -> it.append("| ").append(cell).append(" | ").append(cell).append(" |\n") }
+        },
+        null,
+    )
+
+    // Ten texts just under L5, each with runs just under L3: shown.
+    @Test
+    fun paragraphsOfLongWords() = opensWithinTenSeconds(
+        11,
+        document(11) { it.repeatUntilFull { List(10) { "c".repeat(9_999) }.joinToString(" ") + "\n\n" } },
+        null,
+    )
+
     private companion object {
         const val MIN = 1_000_000
         const val MAX = 1_048_576

@@ -74,13 +74,14 @@
     <string name="step_st1">1. Abre un archivo Markdown.</string>
     <string name="step_st2">2. Selecciona texto y pulsa Comentar.</string>
     <string name="step_st3">3. Exporta los comentarios y envíaselos al autor: una persona o un agente de IA.</string>
-    <string name="msg_m6">Glosa solo abre enlaces web y de correo.</string>
-    <string name="msg_m7">Ninguna app de este teléfono puede abrir este enlace.</string>
-    <string name="msg_m8">No se puede mostrar este fichero: la línea %1$d tiene una palabra de más de 50.000 caracteres sin espacios.</string>
+    <string name="msg_m6">Glosa no puede abrir este enlace.</string>
+    <string name="msg_m7">Ninguna app de este teléfono ha podido abrir este enlace.</string>
+    <string name="msg_m8">No se puede mostrar este fichero: la línea %1$d tiene una palabra de más de 10.000 caracteres sin espacios.</string>
     <string name="msg_m9">No se puede mostrar este fichero: el texto que empieza en la línea %1$d tiene más de 1.000 estilos (negrita, cursiva, enlaces y similares).</string>
     <string name="msg_m10">No se puede mostrar este fichero: la tabla que empieza en la línea %1$d tiene más de 1.000 celdas.</string>
     <string name="msg_m11">No se puede mostrar este fichero: tiene más de 100.000 bloques de texto (párrafos, títulos, bloques de código y celdas de tabla).</string>
     <string name="msg_m12">No se puede mostrar este fichero: Glosa se quedó sin memoria o no pudo procesar su Markdown.</string>
+    <string name="msg_m13">No se puede mostrar este fichero: el texto que empieza en la línea %1$d tiene más de 100.000 caracteres.</string>
     <string name="warning_w1">Cuidado: este enlace lleva a %1$s. Lo que va antes de la @ no es la web.</string>
     <string name="warning_w2">Cuidado: este enlace tiene caracteres ocultos, marcados como &lt;U+…&gt;. Los enlaces normales no los llevan.</string>
     <string name="dialog_d4">¿Abrir este enlace?</string>

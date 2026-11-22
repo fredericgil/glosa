@@ -2,15 +2,17 @@
 package io.github.fredericgil.glosa.markdown
 
 /**
- * docs/v0.2_spec.md FR-66, display limits L1 to L4: sizes beyond which drawing a document would
- * freeze the phone (decisions.md 2026-11-21 — Gap detected: hostile documents freeze or close the
- * app (NFR-25)). Lines are numbered from 1.
+ * docs/v0.2_spec.md FR-66, display limits L1 to L5: sizes beyond which drawing a document would
+ * freeze the phone or pass the largest size Android's layout allows (decisions.md 2026-11-21 — Gap
+ * detected: hostile documents freeze or close the app (NFR-25); Gap detected: the independent
+ * security review finds ways to mislead the reviewer or stop the app). Lines are numbered from 1.
  */
 object DisplayLimits {
     const val MAX_TEXTS = 100_000
     const val MAX_TABLE_CELLS = 1_000
-    const val MAX_RUN = 50_000
+    const val MAX_RUN = 10_000
     const val MAX_STYLES = 1_000
+    const val MAX_TEXT_LENGTH = 100_000
 
     sealed interface Broken {
         /** L1, message M11. */
@@ -24,9 +26,12 @@ object DisplayLimits {
 
         /** L4, message M9: the line where the text starts. */
         data class ManyStyles(val line: Int) : Broken
+
+        /** L5, message M13: the line where the text starts. */
+        data class LongText(val line: Int) : Broken
     }
 
-    /** The first limit [document] breaks: L1, then each block in reading order (L2, then L3 and L4 per text). */
+    /** The first limit [document] breaks: L1, then each block in reading order (L2, then L3, L4 and L5 per text). */
     fun check(document: MarkdownDocument): Broken? {
         if (document.blocks.sumOf { it.texts.size } > MAX_TEXTS) return Broken.TooManyTexts
         val lines = LineNumbers(document.source)
@@ -36,6 +41,7 @@ object DisplayLimits {
             for (text in texts) {
                 longRunStart(text.text)?.let { return Broken.LongWord(lines.of(text.sourceStart(it))) }
                 if (text.styles.size > MAX_STYLES) return Broken.ManyStyles(lines.of(text.sourceStart(0)))
+                if (text.text.length > MAX_TEXT_LENGTH) return Broken.LongText(lines.of(text.sourceStart(0)))
             }
         }
         return null

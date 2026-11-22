@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.fredericgil.glosa
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
@@ -225,11 +224,11 @@ private fun App(model: AppViewModel) {
             confirmButton = {
                 TextButton(onClick = {
                     pendingLink = null
-                    // FR-11: only apps that can browse; FR-42: none installed.
+                    // FR-11: only apps that can browse. FR-42: none installed, or Android fails to start it.
                     val intent = Intent(Intent.ACTION_VIEW, link.uri.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
                     try {
                         context.startActivity(intent)
-                    } catch (_: ActivityNotFoundException) {
+                    } catch (_: Exception) {
                         scope.launch { snackbar.showSnackbar(m7) }
                     }
                 }) { Text(stringResource(R.string.action_open_link)) }

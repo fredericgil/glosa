@@ -118,9 +118,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * FR-01, FR-24. Returns true if the intent carried a document. NFR-32: only `content:` addresses
      * are opened; any other kind, such as `file:`, opens nothing, even when another app names this
-     * screen directly and so bypasses the manifest's intent filters.
+     * screen directly and so bypasses the manifest's intent filters. NFR-36: a request whose contents
+     * cannot be read, such as extras another app made unreadable, opens nothing.
      */
-    fun handleIntent(intent: Intent?): Boolean {
+    fun handleIntent(intent: Intent?): Boolean = try {
+        readIntent(intent)
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun readIntent(intent: Intent?): Boolean {
         when (intent?.action) {
             Intent.ACTION_VIEW -> intent.data?.takeIf(::isContent)?.let(::open) ?: return false
             Intent.ACTION_SEND -> {
@@ -138,13 +145,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun isContent(uri: Uri) = uri.scheme.equals(ContentResolver.SCHEME_CONTENT, ignoreCase = true)
 
-    /** FR-01, FR-02: read the whole file once, keep a private copy (FR-05), show its comments (FR-04). */
+    /**
+     * FR-01, FR-02: read the whole file once, keep a private copy (FR-05), show its comments (FR-04).
+     * NFR-35: only the cleaned name is shown, stored and exported.
+     */
     fun open(uri: Uri) {
         val resolver = getApplication<Application>().contentResolver
         load {
-            val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            val received = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
                 if (c.moveToFirst()) c.getString(0) else null
-            } ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { '.' in it } ?: "document.md"
+            } ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { '.' in it } ?: ReceivedName.FALLBACK
+            val name = ReceivedName.clean(received)
             val bytes = resolver.openInputStream(uri)?.use(::readCapped) ?: return@load Screen.Error(R.string.msg_m3)
             when (val r = DocumentText.decode(bytes)) {
                 DocumentText.Result.Rejected -> Screen.Error(R.string.msg_m3)
@@ -183,6 +194,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         is DisplayLimits.Broken.LargeTable -> Screen.Error(R.string.msg_m10, broken.line)
         is DisplayLimits.Broken.LongWord -> Screen.Error(R.string.msg_m8, broken.line)
         is DisplayLimits.Broken.ManyStyles -> Screen.Error(R.string.msg_m9, broken.line)
+        is DisplayLimits.Broken.LongText -> Screen.Error(R.string.msg_m13, broken.line)
     }
 
     private fun document(name: String, text: DocumentText, rendered: MarkdownDocument): Screen = try {
@@ -234,13 +246,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ExportName.annotatedCopy(it.name) to AnnotatedCopy.build(it.text.text, review(it, it.comments))
     }
 
-    /** FR-29: writes the annotated copy to the app cache and returns a content URI for the share sheet. */
+    /**
+     * FR-29: writes the annotated copy to the app cache and returns a content URI for the share sheet.
+     * Each share gets a new folder and the folders of earlier shares are deleted, so an app that kept
+     * access to an earlier copy cannot read a later one (v0.2.0 change).
+     */
     suspend fun annotatedCopyUri(): Uri? {
         val (name, content) = annotatedCopy() ?: return null
         val app = getApplication<Application>()
         return withContext(storage) {
             try {
-                val dir = File(app.cacheDir, "exports").apply { deleteRecursively(); mkdirs() }
+                val exports = File(app.cacheDir, "exports").apply { deleteRecursively() }
+                val dir = File(exports, UUID.randomUUID().toString()).apply { mkdirs() }
                 val file = ExportName.fileIn(dir, name)?.apply { writeText(content) } ?: return@withContext null
                 FileProvider.getUriForFile(app, app.packageName + ".files", file)
             } catch (_: IOException) {

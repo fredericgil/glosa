@@ -35,11 +35,18 @@ object Links {
     private val IPV4_PART = Regex("0|[1-9][0-9]{0,2}")
     private val IPV6_PIECE = Regex("[0-9a-f]{1,4}")
 
+    /** Definitions, Email address: groups of ASCII letters, digits and ``!#$&'*+-/=^_`{|}~``, separated by single dots. */
+    private val LOCAL_PART = Regex("[A-Za-z0-9!#$&'*+/=^_`{|}~-]+(\\.[A-Za-z0-9!#$&'*+/=^_`{|}~-]+)*")
+
+    /** Definitions, Openable link: a longer target would freeze D4 and is too long to hand to another app. */
+    const val MAX_LENGTH = 8_192
+
     /** Each can add a second recipient: space, tab, the line breaks (Unicode UAX #14 BK, CR, LF, NL), comma, semicolon, `%`. */
     private const val MAIL_FORBIDDEN = " \t\n\r\u000B\u000C\u0085  ,;%"
 
     fun classify(destination: String?): LinkTarget {
         val d = destination?.trim().orEmpty()
+        if (d.codePointCount(0, d.length) > MAX_LENGTH) return LinkTarget.Refused
         val scheme = SCHEME.find(d)?.groupValues?.get(1)?.lowercase() ?: return LinkTarget.Refused
         val rest = d.substring(scheme.length + 1)
         return when (scheme) {
@@ -74,7 +81,8 @@ object Links {
         val address = rest.substringBefore('?').substringBefore('#')
         if (address.any { it in MAIL_FORBIDDEN }) return LinkTarget.Refused
         val at = address.lastIndexOf('@')
-        if (at <= 0) return LinkTarget.Refused
+        // The local part holds no second `@`, no `<` or `>` and no quotes, which an email app may read as another address.
+        if (at <= 0 || !LOCAL_PART.matches(address.substring(0, at))) return LinkTarget.Refused
         val domain = validHost(address.substring(at + 1)) ?: return LinkTarget.Refused
         return open("mailto:" + address.substring(0, at + 1) + domain)
     }
