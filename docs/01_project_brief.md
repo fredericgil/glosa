@@ -13,7 +13,7 @@ The PO works with an AI agent from the phone, through a remote session in the ag
 - Pointing at one sentence means retyping or describing it, and the agent then has to search for it.
 
 **Impact:** the PO reviews "quite a lot" of documents per week (PO, 2026-11-18).
-- **Review volume (A1)** — at least 5 documents per week across projects. An assumption, measured from the SC2 tally (`docs/verification/sc2_tally.md`) until 2026-12-23, when it is reported as confirmed or not. The tally only counts reviews done in Glosa and reported to the producer, so it gives a lower bound.
+- **Review volume (A1)** — at least 5 documents per week across projects. An assumption, measured from the SC2 tally (a private file; its rows go into the verification report without document names) until 2026-12-23, when it is reported as confirmed or not. The tally only counts reviews done in Glosa and reported to the producer, so it gives a lower bound.
 - **Review effort** — being measured: four reviews timed, two by chat and two in Glosa (minutes, and comments per 1,000 words), and a count on 2026-11-25 of the documents reviewed with Glosa; the results go here by 2026-11-28 (decisions.md 2026-11-19 — Publication readiness, point 3). So far, in Glosa: the v0.2.0 spec, 6,372 words in about 20 minutes, 3 comments; the v0.1 verification report, 992 words in about 5 minutes, no comments.
 
 **Existing options** (`docs/research/alternatives_2026-11-18.md`, checked against primary sources in `docs/research/source_check_2026-11-19.md`):
@@ -105,7 +105,7 @@ An Android app that renders a Markdown file, lets the reviewer select text and c
 - *Highlight colours* — a colour per comment, for example to tell questions from requested changes.
 - *Re-anchoring, with orphan comments* — when the agent updates a document, its comments move to the same passages in the new version. A comment whose passage is gone is kept as an orphan comment instead of being lost.
 
-**Out** (see `BACKLOG.md`): a comments file next to the `.md`; sync, collaboration, editing, accounts, any network; a command for the AI agent that applies the comments.
+**Out** (kept in the private backlog): a comments file next to the `.md`; sync, collaboration, editing, accounts, any network; a command for the AI agent that applies the comments.
 
 ## 8. Constraints, assumptions and risks
 
@@ -161,7 +161,7 @@ Documents may contain project details. Each document and its comments stay on th
 - **First full loop (SC1)** — Measures G1 and G2. By 2026-11-25 (v0.1 date), the PO completes the full loop on a real document from another project. The loop: receive the document, comment on at least 3 passages, export, paste into the agent's remote session. The agent then locates every commented passage in the repository file without asking. *Met on 2026-11-18 (`docs/verification/v0.1_verification.md`).*
 - **No clarifying questions (SC2)** — Measures G2. Of the comments exported between v0.1 installation and 2026-12-23, at most 1 in 20 needs a clarifying question.
   - A clarifying question means the agent asks which passage is meant, or acts on the wrong one.
-  - After each review round, the PO tells the producer whether that happened, and the producer keeps the tally in `docs/verification/sc2_tally.md`.
+  - After each review round, the PO tells the producer whether that happened, and the producer keeps the tally in a private file, and the verification report gives its rows without document names.
   - If fewer than 20 comments are exported by then, the criterion is reported as not assessable.
 - **Original never written (SC3)** — Measures G3. The reviewed file is never written. At every release a test compares the file's hash before and after a review session, and the app never requests write access to it.
 - **Only allowed permissions (SC4)** — Measures G4. From v0.1 on, every release APK declares only the allowed permissions, with no `INTERNET` (`apkanalyzer manifest permissions`). Every dependency, transitive ones included, passes a build-time FOSS licence check.

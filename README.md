@@ -81,8 +81,6 @@ apksigner verify --print-certs glosa-0.2.0.apk
 | [v0.1 verification](docs/verification/v0.1_verification.md) | Every v0.1 requirement checked against the build |
 | [v0.2.0 verification](docs/verification/v0.2_verification.md) | Every v0.2.0 requirement checked against the release build |
 | [Security audit](docs/verification/v0.2_security_audit.md) | Findings and how each one was closed |
-| [Document reviews](docs/verification/document_reviews.md) | Each reading of a public document by the PO |
-| [SC2 tally](docs/verification/sc2_tally.md) | Clarifying questions per exported comment |
 | [Research](docs/research/) | Alternatives, technical checks and release research, each with its sources |
 | [Methodology notes](docs/methodology_notes.md) | What the method taught, phase by phase |
 | [Changelog](CHANGELOG.md) | Changes per version |
@@ -109,11 +107,11 @@ Against the success criteria of [Brief §10](docs/01_project_brief.md):
 
 ## My role
 
-I am the product owner: I brought the method (a Spec Driven Development template, not public), wrote the [initial request](docs/inputs/2026-11-17_po_request.md), made every scope and design decision ([decisions.md](decisions.md)) and approved every document, most of them after reading them in Glosa. Under my direction, the AI agent drafted the documents, wrote the code and the tests, and ran the research and the security tools.
+I am the product owner: I brought the method (a Spec Driven Development template, not public), wrote the initial request, a prompt for a coding agent (questions, then a plan, a repository and code), made every scope and design decision ([decisions.md](decisions.md)) and approved every document, most of them after reading them in Glosa. Under my direction, the AI agent drafted the documents, wrote the code and the tests, and ran the research and the security tools.
 
 ## How it was built
 
-With Claude Code by Anthropic (Claude Opus 5.5), directed mostly from my phone. Separate agents reviewed the specs and the security without seeing our conversation. [`STATUS.md`](STATUS.md) is the agent's working state between sessions. Before publication, the history was rewritten to keep other projects and personal details out: commit messages on 2026-11-19, older file versions on 2026-11-21. Authors, dates and the final files did not change.
+With Claude Code by Anthropic (Claude Opus 5.5), directed mostly from my phone. Separate agents reviewed the specs and the security without seeing our conversation: the spec reviewer read only the repository, like an outside stakeholder, and its findings reached me as proposals. Before publication, the history was rewritten to keep other projects and personal details out: commit messages on 2026-11-19, older file versions on 2026-11-21. Authors, dates and the final files did not change.
 
 ## Status
 

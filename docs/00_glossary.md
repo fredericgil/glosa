@@ -163,9 +163,10 @@ Related to: Review log.\
 Introduced in: v0.2_spec.md (2026-11-19).\
 Updated: 2026-11-20 (moved to the release checklist).
 
-**Review log** — `docs/verification/document_reviews.md`: one row per PO review of a public document, with the document fingerprint of the version reviewed.\
+**Review log** — A private file, `docs/verification/document_reviews.md`, not published: one row per PO review of a public document, with the document fingerprint of the version reviewed. The verification report gives its totals.\
 Related to: Public document, Document fingerprint.\
-Introduced in: v0.2_spec.md (2026-11-19).
+Introduced in: v0.2_spec.md (2026-11-19).\
+Updated: 2026-11-22, kept private (decisions.md 2026-11-22 — Working files kept private).
 
 **Visitor** — A person who reads the public GitHub repository, for example to decide whether to install Glosa or to judge the work behind it. Not necessarily a reviewer.\
 Related to: Reviewer.\

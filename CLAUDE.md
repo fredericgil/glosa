@@ -9,6 +9,7 @@
 - **Producer state lives in `STATUS.md`.** Read it at the start of every session; update it at the end of every session (current phase, next step, pending decisions, active agents, uncommitted work).
 - **Methodology learnings live in `docs/methodology_notes.md`.** A short retro is added after every phase. Learnings that prove useful here and in the previous project are candidates for `sdd-template` v3.0, not before.
 - **Channel:** the PO talks to the producer from the Claude mobile app through **Remote Control** or from the terminal. How the session is started and run is in the producer's memory, outside the repository.
+- **Private working files** (not published; `decisions.md` 2026-11-22 — Working files kept private): `STATUS.md`, `BACKLOG.md`, `docs/inputs/`, `.claude/agents/`, `docs/verification/document_reviews.md` and `docs/verification/sc2_tally.md`. They stay on the PC, listed in `.git/info/exclude`.
 
 ### Working norms carried over from a previous project
 
