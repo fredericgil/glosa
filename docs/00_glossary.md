@@ -209,9 +209,10 @@ Introduced in: v0.2_spec.md (2026-11-20).
 Related to: Security audit, Display limit.\
 Introduced in: 01_project_brief.md (2026-11-19, R12).
 
-**Display limit** — One of four sizes beyond which Glosa does not show a document, because drawing it would freeze the phone: more than 100,000 texts, a table with more than 1,000 cells, a run of more than 50,000 characters without a space, or a text with more than 1,000 inline styles. Glosa shows a message that names the limit and the line where it is broken instead.\
+**Display limit** — One of five sizes beyond which Glosa does not show a document, because drawing it would freeze the phone: more than 100,000 texts, a table with more than 1,000 cells, a run of more than 10,000 characters without a space, a text with more than 1,000 inline styles, or a text with more than 100,000 characters. Glosa shows a message that names the limit and the line where it is broken instead.\
 Related to: Hostile document.\
-Introduced in: v0.2_spec.md (2026-11-21, FR-66).
+Introduced in: v0.2_spec.md (2026-11-21, FR-66).\
+Updated: 2026-11-21 (run limit lowered from 50,000, text length limit added, after the security review).
 
 **Channel** — A way to get Glosa: GitHub releases or F-Droid (Google Play later). Every channel ships APKs signed with the same release key, so the reviewer can switch between them.\
 Related to: Release key, Release APK.\
