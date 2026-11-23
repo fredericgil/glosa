@@ -1,4 +1,4 @@
-# Methodology notes — md_editor
+# Methodology notes — Glosa
 
 Learning log for the working model (PO + producer + subagents). One entry per phase retro or per notable learning. Format: what we tried / what worked / what didn't / what we change.
 
@@ -8,9 +8,9 @@ Learnings that prove useful here and in the previous project are candidates to b
 
 ## 2026-11-17 — Setup: method carried over from a previous project
 
-- **Tried:** the same method as a previous project: SDD template v2.1, PO + producer, `STATUS.md`, `BACKLOG.md`, `decisions.md`, retros here. The learnings from that project's retros (phases 01–03) were written into this project's `CLAUDE.md` header as "Working norms carried over", so they apply from day one instead of being learned again.
+- **Tried:** the same method as a previous project: SDD template v2.1, PO + producer, `STATUS.md` and `BACKLOG.md` (private working files), `decisions.md`, retros here. The learnings from that project's retros (phases 01–03) were written into this project's `CLAUDE.md` header as "Working norms carried over", so they apply from day one instead of being learned again.
 - **Agents:** `spec-reviewer` and `alternatives-researcher` copied unchanged from the previous project.
-- **Channel:** the PO uses Remote Control from the Claude app (session `md_editor`), started by the `md_editor` shell function in a tmux session.
+- **Channel:** the PO works through Remote Control from the Claude app on the phone.
 - **Open:** how the PO reviews long documents from the phone through Remote Control. Starting point: send them in pieces in the chat, as in the previous project.
 
 ---
@@ -48,6 +48,28 @@ Learnings that prove useful here and in the previous project are candidates to b
   - The PO's first file test attached the original instead of the export; the two routes look alike from the chat.
   - Killing the emulator abruptly once lost its installed app.
 - **Change:**
-  - Research replies start with "no está programado; esto es lo que propongo".
+  - Research replies start by saying that nothing is built yet and that what follows is a proposal.
   - Run the Must walk before sending a release candidate, and keep `docs/verification/vX.Y_verification.md` as the release gate.
   - Shut emulators down with a normal power-off.
+
+---
+
+## 2026-11-23 — v0.2.0 retro (provisional, before the release)
+
+- **Tried:** a public first version in five days: requirements split to one behaviour each, a release checklist apart from the spec, an independent spec review and an independent security review, and the PO's review of every public document, logged with fingerprints.
+- **Worked:**
+  - Glosa was used to review its own documents from v0.1 on: the PO's full reading of the v0.2.0 spec in Glosa gave 3 comments in 6,372 words, each located without a question.
+  - Writing the security requirements and checking the code against them found three gaps before any tool ran, and the first run of the hostile-documents test found a fourth.
+  - The source check found a wrong claim in a Brief at baseline: an earlier agent had reported two apps as having no passage comments.
+  - The test "is this something the app does or has, or something we do?" settled every item when the spec and the release checklist were split.
+  - Fingerprints in the review log, and a script that compares them before every push, make "the PO reviewed every published document" checkable.
+- **Didn't:**
+  - The v0.2.0 spec reached baseline four times in four days, and the spec reviewer ran after a baseline instead of before it.
+  - A comment the PO sent partway through a reading was taken as the end of it, and a fix went into the spec while the PO was still reading.
+  - The PO's quotes, first kept as evidence, had to be restated as facts across the records, and the final review still found two.
+- **Change:**
+  - Run the independent reviewer once, when scope is settled and before baseline.
+  - Write the test before trusting a "must not crash" requirement.
+  - Give an agent's "checked, nothing found" the same primary-source check as a figure.
+  - Wait for the PO to say a reading is finished.
+  - State the PO's decisions as facts from the first entry.

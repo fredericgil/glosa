@@ -51,7 +51,7 @@ Introduced in: 01_project_brief.md.\
 Updated: 2026-11-19 (term renamed).
 
 **Block** — A unit of the rendered document that holds text: a paragraph, heading, list item, block-quote paragraph, table cell or code block. In v0.1 a selection for a comment stays within one block.\
-Related to: Anchor, Comment.\
+Related to: Anchor, Comment, Text (display limits).\
 Introduced in: v0.1_spec.md.
 
 **MRSF** — Markdown Review Sidecar Format v1.0 (draft): an open format for review comments on a Markdown file, kept outside the file and anchored to source lines and columns. Glosa stores its comments in MRSF's JSON form.\
@@ -126,7 +126,7 @@ Introduced in: v0.2_spec.md (2026-11-19).
 Related to: Certificate fingerprint, Reproducible build.\
 Introduced in: 01_project_brief.md (2026-11-19).
 
-**Certificate fingerprint** — The SHA-256 hash of the release key's certificate, published in the README and the F-Droid metadata so that anyone can check who signed an APK. Not the same as Document fingerprint.\
+**Certificate fingerprint** — The SHA-256 hash of the release key's certificate, published in the README and in the F-Droid build metadata (`AllowedAPKSigningKeys`, release checklist RC-10) so that anyone can check who signed an APK. Not the same as Document fingerprint.\
 Related to: Release key.\
 Introduced in: v0.2_spec.md (2026-11-19).
 
@@ -238,3 +238,27 @@ Introduced in: v0.1_spec.md.
 **Themed icon** — The single-colour layer of an app's launcher icon, which Android 13 and later tint to match the wallpaper (v0.2_spec.md NFR-23).\
 Related to: Release APK.\
 Introduced in: v0.2_spec.md (2026-11-19).
+
+**Web address** — A link target that starts with `http:` or `https:`, then `//`, an optional user part, a valid host and an optional port, as v0.2_spec.md §2.1 (Definitions) states exactly. One of the two kinds of openable link.\
+Related to: Openable link, Valid host, User part.\
+Introduced in: v0.2_spec.md (2026-11-21).
+
+**Email address** — A link target that starts with `mailto:` and holds exactly one address: a local part of standard characters, `@` and a valid host, as v0.2_spec.md §2.1 (Definitions) states exactly. The other kind of openable link.\
+Related to: Openable link, Valid host.\
+Introduced in: v0.2_spec.md (2026-11-21).
+
+**Text (display limits)** — One selectable text of the rendered document: a paragraph, heading, code block or table cell. The display limits count texts, and message M11 calls them blocks of text; the same unit as Block.\
+Related to: Block, Display limit.\
+Introduced in: v0.2_spec.md (2026-11-21).
+
+**Sidecar** — A file kept next to a document that holds data about it, such as review comments, without changing the document. MRSF is a sidecar format; Glosa keeps its MRSF data inside the app instead.\
+Related to: MRSF.\
+Introduced in: v0.1_spec.md.
+
+**Sideloading** — Installing an APK from a file, outside an app store. The PO installed every version this way; a download from a GitHub release is installed the same way.\
+Related to: Release APK, Channel.\
+Introduced in: 01_project_brief.md (A4).
+
+**Fixture** — A test file kept in the repository with fixed content, so that a test or a worked example gives the same result every time: `docs/fixtures/anchor_fixture.md` for the anchoring examples, `docs/fixtures/perf_40k.md` for NFR-08.\
+Related to: Anchor.\
+Introduced in: v0.1_spec.md.

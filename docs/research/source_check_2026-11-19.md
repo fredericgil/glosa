@@ -1,6 +1,6 @@
 # Source check — the Brief's external claims against primary sources
 
-> **Origin:** general-purpose agent launched by the producer, 2026-11-19, under `CLAUDE.md` — External citation verification (decisions.md 2026-11-19 — Publication readiness, point 5). Supporting material, not a spec document. Condensed by the producer from the agent's report.\
+> **Origin:** general-purpose agent launched by the producer, 2026-11-19, under `CLAUDE.md` — External citation verification (decisions.md 2026-11-19 — Publication readiness: README, measured problem, atomic requirements, verified sources, history (PD9), point 5). Supporting material, not a spec document. Condensed by the producer from the agent's report.\
 > **Verification status:** every row was checked against a primary source: the F-Droid index (index-v2, 5,002 packages), the apps' own source code (at the F-Droid build commit where it mattered), official documentation and the GitLab API. The agent installed and ran nothing. The producer re-checked the main finding (claim 1, Readwide and LxReader) in the agent's source clones.\
 > **Untrusted sources:** listings, READMEs and third-party repositories were read as data only.
 

@@ -7,10 +7,11 @@ An Android app to read a Markdown file, comment on its passages, and send the co
 - No network permission, no accounts, no ads, no telemetry; Glosa never asks for a permission.
 - Comments stay on the phone, stored in the open [MRSF](https://sidemark.org) format.
 - Android 8.0 or later, in English and Spanish.
+- Kotlin and Jetpack Compose, with commonmark-java for Markdown: about 3,200 lines of app code and 1,800 lines of tests, on the JVM and on the emulator.
 
 ## The problem
 
-An AI agent writes specs, plans and decision logs as Markdown files in a repository. Reviewing them from the phone meant reading them in pieces in the chat and describing each sentence in a reply, which the agent then had to find. With Glosa, you point by selecting text. Each exported comment carries its source line, the exact quote and the file's fingerprint:
+An AI agent writes specs, plans and decision logs as Markdown files in a repository. Reviewing them from the phone meant reading them in pieces in the chat and describing each sentence in a reply, which the agent then had to find. With Glosa, you point by selecting text. Each exported comment carries its source line and the quoted text, and the export carries the file's fingerprint:
 
 ```
 # Review comments: plan.md
@@ -31,7 +32,7 @@ None of the nine Markdown readers and editors checked on F-Droid exports passage
 ## Install
 
 - **GitHub:** `glosa-0.2.0.apk` from the [latest release](https://github.com/fredericgil/glosa/releases/latest).
-- **F-Droid:** the inclusion request is submitted and waiting for review, which usually takes weeks.
+- **F-Droid:** not yet. The inclusion request is pending, and F-Droid's review usually takes weeks.
 
 Every release is signed with the same key, so you can check that a download is genuine.
 
@@ -60,12 +61,14 @@ apksigner verify --print-certs glosa-0.2.0.apk
 
 ## Documentation
 
+**Reading the documents.** *PO* is me, the product owner; *producer* is the AI agent in its project role; *md_editor* is Glosa's working name, used in early records. ID prefixes: US user story, FR and NFR functional and non-functional requirement, RC release checklist item, SC success criterion, PD pending decision; M, D, W and ST are the app's messages, dialogs, warnings and texts.
+
 **A 10-minute reading path:**
 
 1. This page.
-2. [Brief](docs/01_project_brief.md), §1 Problem: what reviewing looked like before, and what already existed.
-3. [Decisions](decisions.md), "Build the app instead of using an existing review route" (2026-11-18).
-4. [v0.2 spec](docs/v0.2_spec.md), story US-13 "Open a link from a document": how a story and its criteria read.
+2. [Brief](docs/01_project_brief.md), §1 Problem and §10 Success criteria: what reviewing looked like before, what already existed, and how success is measured.
+3. [Decisions](decisions.md#index): the index, then ["v0.1 includes exact text selection"](decisions.md#2026-11-18--v01-includes-exact-text-selection) and ["Source check of the Brief"](decisions.md#2026-11-19--source-check-of-the-brief-the-build-decision-holds-brief-corrected), where a check proved the Brief wrong and the decision to build was tested again.
+4. [v0.1 spec](docs/v0.1_spec.md#32-anchor), §3.2 to §3.4: the anchoring rules, with worked examples computed from a fixture, and the export format.
 5. [Security audit](docs/verification/v0.2_security_audit.md), the summary at the top.
 
 **All documents, in reading order:**
@@ -87,9 +90,9 @@ apksigner verify --print-certs glosa-0.2.0.apk
 
 ## Three decisions
 
-- **Build, don't adopt** (2026-11-18): no existing tool both worked on the phone alone and gave the agent comments it could match without help.
-- **Line, quote and fingerprint in every comment**, stored in an open format (MRSF), so the agent finds each passage without asking.
-- **A security gate before publication** (2026-11-19): nothing went public until every audit finding was fixed or accepted with a reason.
+- **Build, don't adopt** ([2026-11-18](decisions.md#2026-11-18--build-the-app-instead-of-using-an-existing-review-route)): no existing tool both worked on the phone alone and gave the agent comments it could match without help. A [source check](decisions.md#2026-11-19--source-check-of-the-brief-the-build-decision-holds-brief-corrected) later found two apps, missed by the first research, that do comment on Markdown passages. The decision was tested again and held: neither returns the comments in a form an agent can use.
+- **No F-Droid signature, even as a fallback** ([2026-11-19](decisions.md#2026-11-19--revision-of-release-signing-no-f-droid-signature)): an app that F-Droid signs with its own key can never move to the developer's key, so if the build does not reproduce, the F-Droid request waits instead.
+- **A security gate before publication** ([2026-11-19](decisions.md#2026-11-19--security-audit-before-publication)): nothing went public until every audit finding was fixed or accepted with a reason. Writing the security requirements and checking the code against them found three gaps before any tool ran, and the first run of the hostile-documents test found a fourth.
 
 ## Results
 
@@ -97,17 +100,26 @@ Against the success criteria of [Brief §10](docs/01_project_brief.md):
 
 | Criterion | Result |
 |---|---|
-| SC1 — First full loop | Met on 2026-11-18 |
-| SC2 — No clarifying questions (at most 1 in 20) | Running until 2026-12-23 |
-| SC3 — Original never written | v0.1.0: met. v0.2.0: **(to fill on 28 Nov)** |
-| SC4 — Only allowed permissions | v0.1.0: met. v0.2.0: **(to fill on 28 Nov)** |
-| SC5 — Used across projects (2 others) | Running until 2026-12-16 |
+| SC1 — First full loop | Met on 2026-11-18, with the export shared as an annotated copy instead of pasted ([v0.1 verification](docs/verification/v0.1_verification.md)) |
+| SC2 — No clarifying questions (at most 1 in 20) | Running until 2026-12-23. So far (2026-11-23): 24 comments, 0 clarifying questions; each round is in the [v0.2.0 verification](docs/verification/v0.2_verification.md) |
+| SC3 — Original never written | v0.1.0: met ([v0.1 verification](docs/verification/v0.1_verification.md), NFR-03). v0.2.0: **(to fill on 28 Nov)** |
+| SC4 — Only allowed permissions | v0.1.0: met ([v0.1 verification](docs/verification/v0.1_verification.md), NFR-01 and NFR-02). v0.2.0: **(to fill on 28 Nov)** |
+| SC5 — Used across projects (2 others) | Running until 2026-12-16. So far (2026-11-23): 1 of 2 |
 | SC6 — Published by 2026-11-30 | **(to fill on 30 Nov)** |
 | SC7 — F-Droid checks pass | **(to fill on 30 Nov)** |
 
 ## My role
 
-I am the product owner: I brought the method (a Spec Driven Development template, not public), wrote the initial request, a prompt for a coding agent (questions, then a plan, a repository and code), made every scope and design decision ([decisions.md](decisions.md)) and approved every document, most of them after reading them in Glosa. Under my direction, the AI agent drafted the documents, wrote the code and the tests, and ran the research and the security tools.
+- **Product owner and functional analyst.** I wrote the initial request, a prompt for a coding agent (questions, then a plan, a repository and code), and brought the method: a Spec Driven Development template of my own, reproduced in [`CLAUDE.md`](CLAUDE.md); its own repository is not public.
+- **Decisions.** I took or approved every decision. Most started as the agent's proposal with a recommended default; the [decision log's index](decisions.md#index) shows which came from me, which I changed, and which were found by tests or reviews.
+- **Where I changed course:**
+  - exact text selection in v0.1, instead of the agent's lower-risk comments on whole blocks ([decision](decisions.md#2026-11-18--v01-includes-exact-text-selection));
+  - v0.2.0 widened from a minimal About screen to the improvements a UI/UX review would find ([decision](decisions.md#2026-11-19--release-version-v020-publication-plus-minimal-app-improvements));
+  - a security audit before anything went public ([decision](decisions.md#2026-11-19--security-audit-before-publication));
+  - story US-17 rewritten in my own words ([decision](decisions.md#2026-11-20--v020-spec-revision-us-17-rewritten-by-the-po)), and the split of FR-11 into one behaviour per requirement decided by me ([decision](decisions.md#2026-11-20--v020-spec-revision-fr-11-first-answers));
+  - a question on prompt injection through quoted passages, which became a change to the export ([decision](decisions.md#2026-11-22--gap-detected-a-quoted-passage-can-carry-hidden-text-into-the-export)).
+- **Reviews.** I approved every document, most of them after reading them in Glosa.
+- **The AI agent**, under my direction, drafted the documents, wrote the code and the tests, and ran the research and the security tools.
 
 ## How it was built
 

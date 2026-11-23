@@ -2,6 +2,7 @@
 
 > **Origin:** `alternatives-researcher` subagent launched by the producer, 2026-11-18. Supporting material, not a spec document. Condensed by the producer from the agent's report: the findings are kept, and some table rows and sources are shortened.\
 > **Correction 2026-11-19:** checked against primary sources in `docs/research/source_check_2026-11-19.md`. Readwide and LxReader do have passage notes or comments on Markdown, so the summary line "No Markdown reader or editor on F-Droid has passage comments or highlights" and the line "Also checked, no passage comments" are wrong for those two apps. Episteme does export annotations. The body below is kept as it was written.\
+> **Edited 2026-11-23:** the PO's belief in §2 is stated in the third person, and the agent provider's name and products are replaced by neutral words, under the project's conventions (decisions.md 2026-11-22 — Public records state the PO's decisions as facts; 2026-11-19 — PO decisions on the v0.2.0 spec review, point 10). Nothing else changed.\
 > **Verification status:** the agent read listings, READMEs, docs and source code through a fetch tool. It installed and ran nothing. Its "unverified" marks are kept. The producer has not re-checked the claims. Third-party content was treated as data; one F-Droid RFP page contained instructions, which were ignored.
 
 ## 1. Summary
@@ -12,12 +13,12 @@
   - Episteme Reader (F-Droid, AGPL-3.0-only, Kotlin/Compose) — highlights on Markdown are inferred from code, not tested. No readable export of those notes was found.
   - Readest (AGPL-3.0) has Markdown, highlights, notes and export on Android, but is not on F-Droid.
 - **Tools for giving feedback on AI-agent documents run only on a computer.** Plannotator, Crit, PlanBridge and open-plan-annotator are MIT/Apache and send comments straight back to the coding agent. Phone use always needs a network: Tailscale (Plannotator), an upload service (Crit) or a paired desktop (AgentsRoom). None runs offline on Android.
-- **An open sidecar format for review comments on Markdown exists: MRSF v1.0 ("Sidemark", draft).** Comments go in `<doc>.review.yaml` (JSON equivalent), anchored to source positions. It defines re-anchoring and orphans, and ships a CLI, an MCP server, a VS Code extension and a Claude Code skill. There is no Android implementation.
+- **An open sidecar format for review comments on Markdown exists: MRSF v1.0 ("Sidemark", draft).** Comments go in `<doc>.review.yaml` (JSON equivalent), anchored to source positions. It defines re-anchoring and orphans, and ships a CLI, an MCP server, a VS Code extension and a skill for an AI coding agent. There is no Android implementation.
 - **No Kotlin/Compose FOSS project combines Markdown rendering with passage annotation.** Rendering-only candidates: PilcrowMD (GPL-3.0-or-later, Markwon), Book's Story (GPL-3.0-only, commonmark-java), Markleaf (Apache-2.0, commonmark-java + Compose). Episteme's annotation code is AGPL-3.0-only, which the FSF calls "technically not compatible with GPLv3 in a strict sense".
 
 ## 2. PO belief checked
 
-**Belief:** "No existing free-software Android app lets me comment on a rendered Markdown document without modifying it and export the comments."
+**Belief:** the PO believed that no existing free-software Android app let a reviewer comment on a rendered Markdown document without modifying it and export the comments.
 
 **Verdict: partially true.**
 - **Confirmed** for Markdown-specific apps: none of the F-Droid Markdown readers or editors has comments or highlights.
@@ -50,15 +51,15 @@ Also checked, no passage comments: LxReader, Fossify Documents, Readwide, RZR. A
 
 | Name | Licence | Platform | How comments reach the agent | Phone | Last activity | Source |
 |---|---|---|---|---|---|---|
-| Plannotator | Apache-2.0 / MIT | local browser UI, CLI, VS Code | plugins, hooks, commands for Claude Code and ~10 agents; MCP | through `--tailscale` (no login or per-request auth); phone layouts in v0.29.0 | v0.29.0, 2026-11-18; 13.4k stars | https://github.com/backnotprop/plannotator |
+| Plannotator | Apache-2.0 / MIT | local browser UI, CLI, VS Code | plugins, hooks, commands for about 10 coding agents, this project's among them; MCP | through `--tailscale` (no login or per-request auth); phone layouts in v0.29.0 | v0.29.0, 2026-11-18; 13.4k stars | https://github.com/backnotprop/plannotator |
 | Crit | MIT | Go binary, local browser | `/crit` command; review file | not mentioned; optional upload to crit.md | 2026-11-18 | https://github.com/tomasz-tomczyk/crit |
-| PlanBridge | MIT | macOS/Linux, browser | Markdown on stdout; hooks for Claude Code | not mentioned | 2026-11-17 | https://plan.contextbridge.ai/ |
-| open-plan-annotator | MIT | Linux/macOS | plugin for Claude Code and others | not mentioned | 2026-10-17 | https://github.com/ndom91/open-plan-annotator |
+| PlanBridge | MIT | macOS/Linux, browser | Markdown on stdout; hooks for this project's coding agent | not mentioned | 2026-11-17 | https://plan.contextbridge.ai/ |
+| open-plan-annotator | MIT | Linux/macOS | plugin for this project's coding agent and others | not mentioned | 2026-10-17 | https://github.com/ndom91/open-plan-annotator |
 | markdown-review (rwoll) | MIT | CLI, VS Code | stdout, file, JSON | responsive UI | archived 2026-11-02 | https://github.com/rwoll/markdown-review |
 | MRSF / Sidemark | repo MIT; spec licence not stated; draft | CLI, MCP server, VS Code, Rust SDK | sidecar read through MCP or CLI | no mobile tool | 2026-11-04 | https://raw.githubusercontent.com/wictorwilen/MRSF/main/MRSF-v1.0.md |
-| Claude Docs | commercial (Anthropic) | web, desktop, mobile | @Claude in comments | yes | n/a | https://support.claude.com/en/articles/16923645-get-started-with-claude-docs |
+| The agent provider's cloud documents | commercial | web, desktop, mobile | mentioning the agent in a comment | yes | n/a | https://support.claude.com/en/articles/16923645-get-started-with-claude-docs |
 
-Also found: caret, md-review, claude-review (inactive since 2025-11-20), Redline Mark, Annotate Markdown Preview, Markdown Annotate (all desktop or VS Code). Plan review is also built into Claude Code's VS Code extension and Google Antigravity, but only for their own plans.
+Also found: caret, md-review, claude-review (inactive since 2025-11-20), Redline Mark, Annotate Markdown Preview, Markdown Annotate (all desktop or VS Code). Plan review is also built into this project's coding agent's VS Code extension and Google Antigravity, but only for their own plans.
 
 ### 3c. Reusable code and GPL-3.0-or-later compatibility
 

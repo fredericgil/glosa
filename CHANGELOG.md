@@ -6,7 +6,7 @@ All notable changes to Glosa are listed here. The format follows [Keep a Changel
 
 ## [0.2.0] — 2026-11-29
 
-First public release: on GitHub, and submitted to F-Droid. Signed with the release key, whose fingerprint is in the README. Verification: `docs/verification/v0.2_verification.md`.
+First public release, on GitHub; the F-Droid inclusion request follows. Signed with the release key, whose fingerprint is in the README. Verification: `docs/verification/v0.2_verification.md`.
 
 ### Added
 - Settings: theme (system default, light or dark) and document text size, from 85 % to 150 %.
@@ -30,7 +30,7 @@ First public release: on GitHub, and submitted to F-Droid. Signed with the relea
 
 ## [0.1.0] — 2026-11-18
 
-First version, installed on the PO's phone by sideloading (signed with a development key; not yet on F-Droid). Verification: `docs/verification/v0.1_verification.md`.
+First version, installed on the author's phone by sideloading (signed with a development key; not yet on F-Droid). Verification: `docs/verification/v0.1_verification.md`.
 
 ### Added
 - Open a Markdown file from the file picker, "Open with" or share; a private copy is kept, the original is never written.

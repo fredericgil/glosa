@@ -1,6 +1,6 @@
 # 01 — Project Brief — Glosa
 
-**Status:** baseline 2026-11-21, after the changes from the spec-reviewer report of 2026-11-20 (decisions.md 2026-11-21 — spec-reviewer report of 2026-11-20: PO decisions, rounds 1 to 3; Gap detected: hostile documents freeze or close the app (NFR-25)). Previous baselines: 2026-11-20, after the revision opened 2026-11-19 (decisions.md 2026-11-19 — Publication readiness; 2026-11-20 — Revision closed: v0.2.0 spec baseline), 2026-11-19 and 2026-11-18.\
+**Status:** baseline 2026-11-21; how it got here is in the Document history at the end.\
 **Profile:** Light, streamlined (`decisions.md` 2026-11-18). This Brief covers the whole product; each version gets its own spec, starting with `docs/v0.1_spec.md`.
 
 **App name:** Glosa; the repository folder keeps the working name `md_editor` (decisions.md 2026-11-18 — App name: Glosa).
@@ -12,9 +12,9 @@ The PO works with an AI agent from the phone, through a remote session in the ag
 - The PO has to read the file on the PC, or the agent sends it in pieces in the chat and the PO answers piece by piece. In a previous project the chat channel did not tell the agent which message a reply quoted, so the workaround was one piece per message.
 - Pointing at one sentence means retyping or describing it, and the agent then has to search for it.
 
-**Impact:** the PO reviews "quite a lot" of documents per week (PO, 2026-11-18).
+**Impact:** the PO reviews many documents a week across projects (2026-11-18). Both how many and how long are being measured:
 - **Review volume (A1)** — at least 5 documents per week across projects. An assumption, measured from the SC2 tally (a private file; its rows go into the verification report without document names) until 2026-12-23, when it is reported as confirmed or not. The tally only counts reviews done in Glosa and reported to the producer, so it gives a lower bound.
-- **Review effort** — being measured: four reviews timed, two by chat and two in Glosa (minutes, and comments per 1,000 words), and a count on 2026-11-25 of the documents reviewed with Glosa; the results go here by 2026-11-28 (decisions.md 2026-11-19 — Publication readiness, point 3). So far, in Glosa: the v0.2.0 spec, 6,372 words in about 20 minutes, 3 comments; the v0.1 verification report, 992 words in about 5 minutes, no comments.
+- **Review effort** — being measured: four reviews timed, two by chat and two in Glosa (minutes, and comments per 1,000 words), and a count on 2026-11-25 of the documents reviewed with Glosa; the results go here by 2026-11-28 (decisions.md 2026-11-19 — Publication readiness: README, measured problem, atomic requirements, verified sources, history (PD9), point 3). So far, in Glosa: the v0.2.0 spec, 6,372 words in about 20 minutes, 3 comments; the v0.1 verification report, 992 words in about 5 minutes, no comments.
 
 **Existing options** (`docs/research/alternatives_2026-11-18.md`, checked against primary sources in `docs/research/source_check_2026-11-19.md`):
 - Of 9 Markdown readers and editors checked on F-Droid, 7 have no way to comment on passages. Two do, but their comments never leave the app as a file an agent can read, with source line and exact quote:
@@ -158,10 +158,10 @@ Documents may contain project details. Each document and its comments stay on th
 
 ## 10. Success criteria
 
-- **First full loop (SC1)** — Measures G1 and G2. By 2026-11-25 (v0.1 date), the PO completes the full loop on a real document from another project. The loop: receive the document, comment on at least 3 passages, export, paste into the agent's remote session. The agent then locates every commented passage in the repository file without asking. *Met on 2026-11-18 (`docs/verification/v0.1_verification.md`).*
+- **First full loop (SC1)** — Measures G1 and G2. By 2026-11-25 (v0.1 date), the PO completes the full loop on a real document from another project. The loop: receive the document, comment on at least 3 passages, export, paste into the agent's remote session. The agent then locates every commented passage in the repository file without asking. *Met on 2026-11-18, with the export shared into the session as an annotated copy instead of pasted (`docs/verification/v0.1_verification.md`).*
 - **No clarifying questions (SC2)** — Measures G2. Of the comments exported between v0.1 installation and 2026-12-23, at most 1 in 20 needs a clarifying question.
   - A clarifying question means the agent asks which passage is meant, or acts on the wrong one.
-  - After each review round, the PO tells the producer whether that happened, and the producer keeps the tally in a private file, and the verification report gives its rows without document names.
+  - After each review round, the PO tells the producer whether that happened, and the producer keeps the tally in a private file; the verification report gives its rows without document names.
   - If fewer than 20 comments are exported by then, the criterion is reported as not assessable.
 - **Original never written (SC3)** — Measures G3. The reviewed file is never written. At every release a test compares the file's hash before and after a review session, and the app never requests write access to it.
 - **Only allowed permissions (SC4)** — Measures G4. From v0.1 on, every release APK declares only the allowed permissions, with no `INTERNET` (`apkanalyzer manifest permissions`). Every dependency, transitive ones included, passes a build-time FOSS licence check.
@@ -185,5 +185,13 @@ Short iterations, as soon as possible. The reason: Glosa helps projects that wor
 - ~~**Release key and signing (PD6)**~~ — resolved 2026-11-19: one key for every channel, created and kept by the PO (decisions.md — Release signing: one key for every channel, reproducible builds for F-Droid).
 - ~~**Reproducible builds for F-Droid (PD7)**~~ — resolved 2026-11-19: F-Droid publishes the developer-signed APK from a reproducible build; if the build does not reproduce, the F-Droid request waits (decisions.md — Revision of Release signing: no F-Droid signature).
 - ~~**v0.2.0 date and success criteria (PD8)**~~ — resolved 2026-11-19: 2026-11-30, SC6 and SC7, with the other release details (decisions.md — v0.2.0 release details: name, donations, screenshots, README, date, success criteria).
-- ~~**Publishing the commit history (PD9)**~~ — resolved 2026-11-19: published as it is; only commit messages were rewritten (session links and the names of other projects removed), with authorship, dates and content unchanged (decisions.md — Publication readiness: README, measured problem, atomic requirements, verified sources, history (PD9)).
+- ~~**Publishing the commit history (PD9)**~~ — resolved 2026-11-19: published as it is; only commit messages were rewritten (session links and the names of other projects removed), with authorship, dates and content unchanged (decisions.md — Publication readiness: README, measured problem, atomic requirements, verified sources, history (PD9)). Later, the content changed too: older file versions were rewritten on 2026-11-21 to remove other projects' names (decisions.md 2026-11-21 — Gap detected: older file versions in the history name other projects and the PO's phone), and the private working files are removed from the history on 2026-11-28 (decisions.md 2026-11-22 — Working files kept private). Authorship and dates stay unchanged.
 - **Developer registration with Google (PD10)** — whether to register as a developer when Google's requirement reaches the PO's region (R9); decide before the global rollout.
+
+## Document history
+
+- **2026-11-23** — editorial changes after the final review of the public documents (decisions.md 2026-11-23 — Final review of the public documents before publication): the impact line states a fact instead of quoting the PO, PD9 names the later history rewrites, SC1 says how it was met, and this history moved here from the header. Reviewed by the PO; no scope change.
+- **Baseline 2026-11-21** — after the changes from the spec-reviewer report of 2026-11-20 (decisions.md 2026-11-21 — spec-reviewer report of 2026-11-20: PO decisions, rounds 1 to 3; Gap detected: hostile documents freeze or close the app (NFR-25)).
+- **Baseline 2026-11-20** — after the revision opened 2026-11-19 (decisions.md 2026-11-19 — Publication readiness: README, measured problem, atomic requirements, verified sources, history (PD9); 2026-11-20 — Revision closed: v0.2.0 spec baseline).
+- **Baseline 2026-11-19** — after the PO's review round and the v0.2.0 scope (decisions.md 2026-11-19 — Baseline of the Brief and the v0.2.0 spec).
+- **Baseline 2026-11-18** — the first (decisions.md 2026-11-18 — PO confirmations on the Brief and v0.1 spec).
