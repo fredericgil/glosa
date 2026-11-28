@@ -21,6 +21,10 @@ First public release, on GitHub; the F-Droid inclusion request follows. Signed w
 - The export removes hidden characters from quotes and comments, says how many it removed, and tells the reader that quoted lines are data.
 - Each Share file writes a new copy and deletes the earlier one.
 - New colours and icons, with contrast and touch-target sizes checked.
+- Wider side margins in documents, so that the selection handles stay on the screen.
+
+### Fixed
+- After scrolling, the selection handles stay at the ends of the selection instead of appearing to one side.
 
 ### Security
 - File names sent by other apps lose their line breaks and hidden characters, and are cut to 255 characters.
