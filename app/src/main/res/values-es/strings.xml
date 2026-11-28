@@ -2,7 +2,7 @@
 <resources>
     <string name="loading">Abriendo…</string>
     <string name="action_open">Abrir archivo</string>
-    <string name="action_back">Volver</string>
+    <string name="action_back">Atrás</string>
     <string name="action_comment">Comentar</string>
     <string name="action_save">Guardar</string>
     <string name="action_cancel">Cancelar</string>
