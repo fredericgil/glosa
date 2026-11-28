@@ -98,6 +98,8 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-11-22 | [Public records state the PO's decisions as facts](#2026-11-22--public-records-state-the-pos-decisions-as-facts) | Process | PO |
 | 2026-11-23 | [Final review of the public documents before publication](#2026-11-23--final-review-of-the-public-documents-before-publication) | Process | Proposal |
 | 2026-11-28 | [Gap detected: selection handles are misplaced after scrolling and cut off at the screen's edges](#2026-11-28--gap-detected-selection-handles-are-misplaced-after-scrolling-and-cut-off-at-the-screens-edges) | Product | PO |
+| 2026-11-28 | [Two defects found in the release verification are fixed before publication](#2026-11-28--two-defects-found-in-the-release-verification-are-fixed-before-publication) | Product | Found |
+| 2026-11-28 | [NFR-09: what each view gives to TalkBack is inspected on the emulator](#2026-11-28--nfr-09-what-each-view-gives-to-talkback-is-inspected-on-the-emulator) | Process | PO |
 
 ## Entries
 
@@ -980,3 +982,23 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Context:** on 2026-11-23 the PO found in use that the selection handles looked displaced and were hard to place near the edge of the screen. In the PO's screenshots both handles were about 16 dp to the right of the selection, and the right one was partly off the screen. The PO chose to fix it before the release. At first the producer reproduced only the second part, on the Android 16 emulator: each handle is 23 to 25 dp wide, so with a 16 dp margin a handle at a line's edge was partly off the screen. Two test builds on the PO's phone, with a 28 dp margin set in two different ways, drew the handles in place, but in a short document that needed no scrolling. On 2026-11-28 the producer reproduced the shift on the emulator after scrolling a long document with quotes and lists. While scrolling, the list reuses the views of a block that leaves the screen for a block that enters it; when the two have different indentation, such as a quote's 16 dp and a plain paragraph's none, the handles keep the old indentation, to the right or to the left. A third test build, which reuses views only between blocks of the same kind and indentation and has the 28 dp margin, drew the handles in place after scrolling, on the emulator and on the PO's phone. The PO chose both changes, the producer's recommendation. Selecting text precisely is the app's main action.
 - **Alternatives discarded:** only the reuse fix, with the 16 dp margin: a handle at a line's edge stays 7 to 9 dp off the screen. No view reuse in the document at all: it also works, but every block that enters the screen is built from scratch. Handles that turn inward near the edge: Compose's text field does not do it, and drawing the app's own handles is days of work. Publishing v0.2.0 as it is and fixing it in v0.2.1: selecting text is the first thing a new user tries.
 - **Consequences:** FR-69 and FR-70 in the v0.2.0 spec, which reaches a new baseline; MoSCoW 58 Must of 65 (89.2 %); the Document view and the CHANGELOG say so. The document's text is 24 dp narrower, 7 % on a screen 360 dp wide. A new release build: two clean builds compared, F-Droid's build and scanner again, the PO signs it, MobSF runs again in a Docker session the PO switches on, and the PO installs it over the current one (same key, comments kept). The store screenshots are made again with the new margins, and the audit report and the verification report give the new APK's SHA-256.
+
+---
+
+### 2026-11-28 — Two defects found in the release verification are fixed before publication
+
+- **Status:** active
+- **Decision:** both defects are fixed in v0.2.0, and the release APK is built again. (1) A document opened from another app while Settings, About or a licence was open appeared behind that page; now the pages close and the document shows at once (v0.1 FR-01). (2) At large font sizes, the button's round shape cut the comment count on the top bar; now the count sits outside the button, in the same place, and grows with the text (NFR-26). No requirement changes: both are defects against requirements that were right.
+- **Context:** the producer found both on 2026-11-28, in the demonstration pass on the Android 16 emulator with the signed release APK. The first has a new instrumented test, which fails without the fix. The second was checked with screenshots at 100 %, 130 % and 200 % font size; at 100 % the top bar is the same pixel for pixel, so the store screenshots stay valid.
+- **Alternatives discarded:** publishing v0.2.0 as it is, with both as known issues fixed in v0.2.1: the new build fits before the release date, and a document that seems not to open is a bad first impression.
+- **Consequences:** a new release build, with every check on the published APK again: two clean builds compared, F-Droid's build and scanner, the PO signs it, MobSF in a Docker session the PO switches on, and the PO installs it. The verification report lists both defects and their fixes.
+
+---
+
+### 2026-11-28 — NFR-09: what each view gives to TalkBack is inspected on the emulator
+
+- **Status:** active
+- **Decision:** NFR-09's demonstration, a TalkBack walkthrough of every view, becomes an inspection: the label, type and state that each view gives to TalkBack, in English and Spanish, on the Android 16 emulator. The instrumented test that every control has a label stays. The verification report says that TalkBack itself was not run, so how the labels sound and TalkBack's gestures are not checked.
+- **Context:** the emulators have no TalkBack, and installing it from a third-party download site is not safe. On the PO's phone the walkthrough means learning TalkBack's gestures, which the PO chose not to do two days before the release. What TalkBack reads aloud comes from the label, type and state that Android gives it for each element, and the emulator shows them.
+- **Alternatives discarded:** a short walkthrough on the phone, with three checks; leaving the demonstration for v0.2.1, which would publish a Must without verifying it; building TalkBack from its source for the emulator: hours of work for one check.
+- **Consequences:** NFR-09's verification method changes in the v0.2.0 spec, which reaches a new baseline; the MoSCoW count does not change.
