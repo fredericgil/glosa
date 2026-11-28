@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -71,6 +72,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -183,8 +185,16 @@ fun DocumentScreen(
                     // NFR-22: standard icons; the count is a badge and part of the label.
                     val count = state.comments.size
                     val countLabel = pluralStringResource(R.plurals.comment_count, count, count)
-                    IconButton(onClick = { sheet = Sheet.List() }, modifier = Modifier.semantics { contentDescription = countLabel }) {
-                        BadgedBox(badge = { if (count > 0) Badge { Text(count.toString()) } }) {
+                    // NFR-26: the count sits outside the button, whose round clip cut it at large font scales; it
+                    // is placed where it was on the icon's corner, and TalkBack reads the button's label only.
+                    BadgedBox(
+                        badge = {
+                            if (count > 0) {
+                                Badge(Modifier.offset(x = (-12).dp, y = 12.dp).clearAndSetSemantics {}) { Text(count.toString()) }
+                            }
+                        },
+                    ) {
+                        IconButton(onClick = { sheet = Sheet.List() }, modifier = Modifier.semantics { contentDescription = countLabel }) {
                             Icon(painterResource(R.drawable.ic_comment), contentDescription = null)
                         }
                     }

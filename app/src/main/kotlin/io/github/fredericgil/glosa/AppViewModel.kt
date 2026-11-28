@@ -140,6 +140,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             else -> return false
         }
+        // v0.1 FR-01: the document, or its message, is shown at once, also when a page such as Settings is open.
+        pages = emptyList()
         return true
     }
 
