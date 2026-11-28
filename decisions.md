@@ -100,6 +100,7 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-11-28 | [Gap detected: selection handles are misplaced after scrolling and cut off at the screen's edges](#2026-11-28--gap-detected-selection-handles-are-misplaced-after-scrolling-and-cut-off-at-the-screens-edges) | Product | PO |
 | 2026-11-28 | [Two defects found in the release verification are fixed before publication](#2026-11-28--two-defects-found-in-the-release-verification-are-fixed-before-publication) | Product | Found |
 | 2026-11-28 | [NFR-09: what each view gives to TalkBack is inspected on the emulator](#2026-11-28--nfr-09-what-each-view-gives-to-talkback-is-inspected-on-the-emulator) | Process | PO |
+| 2026-11-28 | [Gap detected: two TalkBack labels differ from the spec](#2026-11-28--gap-detected-two-talkback-labels-differ-from-the-spec) | Product | Found |
 
 ## Entries
 
@@ -1002,3 +1003,13 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Context:** the emulators have no TalkBack, and installing it from a third-party download site is not safe. On the PO's phone the walkthrough means learning TalkBack's gestures, which the PO chose not to do two days before the release. What TalkBack reads aloud comes from the label, type and state that Android gives it for each element, and the emulator shows them.
 - **Alternatives discarded:** a short walkthrough on the phone, with three checks; leaving the demonstration for v0.2.1, which would publish a Must without verifying it; building TalkBack from its source for the emulator: hours of work for one check.
 - **Consequences:** NFR-09's verification method changes in the v0.2.0 spec, which reaches a new baseline; the MoSCoW count does not change.
+
+---
+
+### 2026-11-28 — Gap detected: two TalkBack labels differ from the spec
+
+- **Status:** active
+- **Decision:** (1) The back icon's Spanish label was "Volver"; the spec says "Atrás", which is also the word Android uses. The app is changed to match: a defect, with no change to the spec. (2) The comments icon's label gives the count, "3 comments" / "3 comentarios", because TalkBack does not read the badge; the spec listed only "Comments / Comentarios". Classification (a): the spec is corrected and the app stays as it is.
+- **Context:** found on 2026-11-28 in the NFR-09 inspection on the Android 16 emulator (decisions.md 2026-11-28 — NFR-09: what each view gives to TalkBack is inspected on the emulator). Every other label matches the spec in both languages.
+- **Alternatives discarded:** changing the spec to "Volver": Android says "Atrás" for going back. A comments label without the count: a TalkBack user would have to open the list to know how many comments there are.
+- **Consequences:** the labels in §5 of the v0.2.0 spec change, and the spec reaches a new baseline. The release APK is built again before the PO signs it, with two clean builds compared. The verification report gives the inspection's result.
