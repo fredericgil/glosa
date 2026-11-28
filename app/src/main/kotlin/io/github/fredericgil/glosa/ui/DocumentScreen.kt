@@ -51,6 +51,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -128,6 +129,9 @@ private const val EMPHASIS_MS = 1500L
 /** FR-68: the deepest quote or list level that is still indented further. */
 internal const val MAX_INDENT_LEVELS = 6
 
+/** A block's kind and indentation: blocks with the same shape have the same layout around their text. */
+private fun Block.shape() = Triple(javaClass, container.quoteDepth, container.listDepth)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DocumentScreen(
@@ -199,27 +203,33 @@ fun DocumentScreen(
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
+                // FR-69: wider than a selection handle (about 25 dp), so a handle at a line's edge stays on screen.
+                start = 28.dp,
+                end = 28.dp,
                 top = padding.calculateTopPadding() + 8.dp,
                 bottom = padding.calculateBottomPadding() + 32.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            itemsIndexed(blocks) { bi, block ->
+            // FR-70: views are reused only for a block with the same kind and indentation, and rebuilt when
+            // the indentation changes; a reused view whose indentation changed drew the selection handles
+            // at the old indentation.
+            itemsIndexed(blocks, contentType = { _, block -> block.shape() }) { bi, block ->
                 val inBlock = located.filter { it.block == bi }
-                BlockView(
-                    block = block,
-                    selectionFor = { ti -> active?.takeIf { it.block == bi && it.text == ti } },
-                    highlightsFor = { text -> highlights(text, inBlock) },
-                    emphasized = emphasized,
-                    onSelectionChange = { ti, start, end ->
-                        active = if (start == end) active?.takeIf { it.block != bi || it.text != ti } else ActiveSelection(bi, ti, start, end)
-                    },
-                    onTapHighlight = { ids -> sheet = Sheet.List(ids.toSet()) },
-                    onTapLink = onLink,
-                    onComment = ::startComment,
-                )
+                key(block.shape()) {
+                    BlockView(
+                        block = block,
+                        selectionFor = { ti -> active?.takeIf { it.block == bi && it.text == ti } },
+                        highlightsFor = { text -> highlights(text, inBlock) },
+                        emphasized = emphasized,
+                        onSelectionChange = { ti, start, end ->
+                            active = if (start == end) active?.takeIf { it.block != bi || it.text != ti } else ActiveSelection(bi, ti, start, end)
+                        },
+                        onTapHighlight = { ids -> sheet = Sheet.List(ids.toSet()) },
+                        onTapLink = onLink,
+                        onComment = ::startComment,
+                    )
+                }
             }
         }
     }
