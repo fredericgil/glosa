@@ -127,7 +127,7 @@ With Claude Code by Anthropic (Claude Opus 5.5), directed mostly from my phone. 
 
 ## Status
 
-v0.2.0 (2026-11-30) is the first public release; what was left out, and why, is in the [v0.2 spec](docs/v0.2_spec.md), §2.4. Glosa is maintained in spare time, with no fixed response time. Report problems in [issues](https://github.com/fredericgil/glosa/issues) (a GitHub account is needed) and vulnerabilities privately, as [SECURITY.md](SECURITY.md) explains.
+v0.2.0 (2026-11-29) is the first public release; what was left out, and why, is in the [v0.2 spec](docs/v0.2_spec.md), §2.4. Glosa is maintained in spare time, with no fixed response time. Report problems in [issues](https://github.com/fredericgil/glosa/issues) (a GitHub account is needed) and vulnerabilities privately, as [SECURITY.md](SECURITY.md) explains.
 
 <details>
 <summary>Build from source</summary>
