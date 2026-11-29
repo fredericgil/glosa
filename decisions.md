@@ -102,6 +102,7 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-11-28 | [NFR-09: what each view gives to TalkBack is inspected on the emulator](#2026-11-28--nfr-09-what-each-view-gives-to-talkback-is-inspected-on-the-emulator) | Process | PO |
 | 2026-11-28 | [Gap detected: two TalkBack labels differ from the spec](#2026-11-28--gap-detected-two-talkback-labels-differ-from-the-spec) | Product | Found |
 | 2026-11-29 | [The private repository on GitHub is created again before the rewritten history is pushed](#2026-11-29--the-private-repository-on-github-is-created-again-before-the-rewritten-history-is-pushed) | Release | Proposal |
+| 2026-11-29 | [Gap detected: GitHub does not notify the PO of an issue the PO opens](#2026-11-29--gap-detected-github-does-not-notify-the-po-of-an-issue-the-po-opens) | Release | Found |
 
 ## Entries
 
@@ -1024,3 +1025,13 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Context:** on 2026-11-22 the history was pushed to the private repository while the private working files were still in it. After a force-push, GitHub keeps the old commits and can still show one to anyone who has its hash, until GitHub's support removes them; older file versions in the public history quote some of those hashes. The producer offered two options and recommended this one; the PO chose it.
 - **Alternatives discarded:** a force-push, then asking GitHub's support to remove the old commits: they would stay visible until support acts, and when that happens is outside the project's control.
 - **Consequences:** the repository's address does not change, and nothing on GitHub is lost: the repository held only `main` and the tag `v0.1.0`, with no issues, releases, stars, forks, description or topics. The description, the topics and the settings of RC-04 (6) are set at step 11, as planned. Deleting and creating the repository need the PO's credentials, so the PO runs both commands. Release checklist step 11 says so.
+
+---
+
+### 2026-11-29 — Gap detected: GitHub does not notify the PO of an issue the PO opens
+
+- **Status:** active
+- **Decision:** classification (a), implement differently. RC-08's check changes: before the repository becomes public, the PO opens a test issue from the app's Report a problem (spec FR-55) and closes it, and the repository is watched with all activity, so that issues opened by others reach the PO as notifications. The verification report says that the notification for another person's issue was not tested.
+- **Context:** RC-08 asked for a test issue to reach the PO as a notification before the repository becomes public. GitHub sends no notification for a person's own activity, so with the PO's only account the test cannot show one. The producer found it on 2026-11-29, before the test, and offered two options; the PO chose this one, the producer's recommendation.
+- **Alternatives discarded:** a test issue opened from a second GitHub account: an extra account for one check.
+- **Consequences:** RC-08's verification method in the release checklist changes. The test also checks, on the PO's phone, the app's way to the issues page.
