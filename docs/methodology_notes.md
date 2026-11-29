@@ -73,3 +73,18 @@ Learnings that prove useful here and in the previous project are candidates to b
   - Give an agent's "checked, nothing found" the same primary-source check as a figure.
   - Wait for the PO to say a reading is finished.
   - State the PO's decisions as facts from the first entry.
+
+---
+
+## 2026-11-29 — v0.2.0 postmortem (after the release)
+
+- **Tried:** a postmortem written from the record (decisions, review log, commits), read by the PO in Glosa, then a dialogue on the PO's comments, one topic per message.
+- **Worked:**
+  - The GitHub release went out a day early, and the build reproduced three days ahead of plan.
+  - The independent reviews found real defects, and the review log made the PO's reviews checkable.
+  - Glosa kept reviewing its own documents: the postmortem's 21 comments were each located without a question.
+- **Didn't:**
+  - About 82,000 public words for about 2,000 lines of Kotlin. Most of the PO's time went to technical documents and to new versions of documents already read.
+  - The v0.2 spec was reviewed 19 times and reached baseline 8 times; the release APK was signed 3 times; the history was rewritten 3 times.
+  - Three external platforms surprised us on the day: F-Droid's 3-month rule, which moved the request to 2027 and left SC6 unmet; GitHub's silence on one's own issue; GitLab's account check before a fork's pipeline.
+- **Change:** fourteen process changes for v0.3 (decisions.md 2026-11-29 — v0.2.0 postmortem: process changes for v0.3; `CLAUDE.md`, Process from v0.3): two layers of documents, freeze points with one signature, external steps tried at planning, records by weight, specialised agents with a developer pilot, a tracker, and indicators to check them in the v0.3 retro.
