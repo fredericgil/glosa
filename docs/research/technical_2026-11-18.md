@@ -66,7 +66,7 @@
 - **Known reproducibility pitfalls:** baseline profiles, `coreLibraryDesugaring` (bug fixed in R8 3.0.69+), PNG crunching, timestamps, the VCS info AGP adds since 8.3.
 - **Dependency metadata:** the scanner flags the block (`0x504B4453`) as "found extra signing block". Google encrypts this data with a Play signing key. Fix: `dependenciesInfo { includeInApk = false; includeInBundle = false }`.
 - **Gradle wrapper:** the scanner removes `gradle-wrapper.jar`, `gradlew` and `gradlew.bat`, and F-Droid builds with `gradlew-fdroid`. No guidance was found on version catalogs.
-- **Inclusion Policy:** FLOSS only; Play Services and Firebase forbidden; 100% FLOSS toolchain; binaries built from source or taken from trusted repositories. No minSdk or targetSdk rule.
+- **Inclusion Policy:** FLOSS only; Play Services and Firebase forbidden; 100% FLOSS toolchain; binaries built from source or taken from trusted repositories. No minSdk or targetSdk rule. *Added 2026-11-29 by the producer:* the policy also asks for at least 3 months of active development, unless the app has proven users, its author maintains other apps on F-Droid, or it is made only for an event (Quality Control, point 6, read on f-droid.org on 2026-11-29); this summary did not include it (decisions.md 2026-11-29 — Gap detected: F-Droid asks for 3 months of active development before inclusion).
 - **fastlane metadata:**
   - Path: `fastlane/metadata/android/<locale>/` at the repository root (the module root does not work).
   - Text files: `title.txt` (≤50 characters), `short_description.txt` (≤80), `full_description.txt` (≤4000), `changelogs/<versionCode>.txt` (≤500).

@@ -32,7 +32,7 @@ None of the nine Markdown readers and editors checked on F-Droid exports passage
 ## Install
 
 - **GitHub:** `glosa-0.2.0.apk` from the [latest release](https://github.com/fredericgil/glosa/releases/latest).
-- **F-Droid:** not yet. The inclusion request is pending, and F-Droid's review usually takes weeks.
+- **F-Droid:** not yet. F-Droid asks for 3 months of development before inclusion, so the request goes in on or after 18 February 2027; F-Droid's review usually takes weeks.
 
 Every release is signed with the same key, so you can check that a download is genuine.
 
@@ -105,8 +105,8 @@ Against the success criteria of [Brief §10](docs/01_project_brief.md):
 | SC3 — Original never written | v0.1.0: met ([v0.1 verification](docs/verification/v0.1_verification.md), NFR-03). v0.2.0: met ([v0.2.0 verification](docs/verification/v0.2_verification.md), NFR-03) |
 | SC4 — Only allowed permissions | v0.1.0: met ([v0.1 verification](docs/verification/v0.1_verification.md), NFR-01 and NFR-02). v0.2.0: met ([v0.2.0 verification](docs/verification/v0.2_verification.md), NFR-01 and NFR-02) |
 | SC5 — Used across projects (2 others) | Running until 2026-12-16. So far (2026-11-23): 1 of 2 |
-| SC6 — Published by 2026-11-30 | **(to fill on 30 Nov)** |
-| SC7 — F-Droid checks pass | **(to fill on 30 Nov)** |
+| SC6 — Published by 2026-11-30 | **Not met.** v0.2.0 is on GitHub since 2026-11-29, but the F-Droid request waits: F-Droid asks for 3 months of active development ([2026-11-29](decisions.md#2026-11-29--gap-detected-f-droid-asks-for-3-months-of-active-development-before-inclusion)). It goes in on or after 2027-02-18 |
+| SC7 — F-Droid checks pass | Met for v0.2.0 on 2026-11-28 ([v0.2.0 verification](docs/verification/v0.2_verification.md), RC-02 and RC-03); checked again before the request |
 
 ## My role
 

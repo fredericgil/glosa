@@ -103,6 +103,7 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-11-28 | [Gap detected: two TalkBack labels differ from the spec](#2026-11-28--gap-detected-two-talkback-labels-differ-from-the-spec) | Product | Found |
 | 2026-11-29 | [The private repository on GitHub is created again before the rewritten history is pushed](#2026-11-29--the-private-repository-on-github-is-created-again-before-the-rewritten-history-is-pushed) | Release | Proposal |
 | 2026-11-29 | [Gap detected: GitHub does not notify the PO of an issue the PO opens](#2026-11-29--gap-detected-github-does-not-notify-the-po-of-an-issue-the-po-opens) | Release | Found |
+| 2026-11-29 | [Gap detected: F-Droid asks for 3 months of active development before inclusion](#2026-11-29--gap-detected-f-droid-asks-for-3-months-of-active-development-before-inclusion) | Release | Found |
 
 ## Entries
 
@@ -1035,3 +1036,13 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Context:** RC-08 asked for a test issue to reach the PO as a notification before the repository becomes public. GitHub sends no notification for a person's own activity, so with the PO's only account the test cannot show one. The producer found it on 2026-11-29, before the test, and offered two options; the PO chose this one, the producer's recommendation.
 - **Alternatives discarded:** a test issue opened from a second GitHub account: an extra account for one check.
 - **Consequences:** RC-08's verification method in the release checklist changes. The test also checks, on the PO's phone, the app's way to the issues page.
+
+---
+
+### 2026-11-29 — Gap detected: F-Droid asks for 3 months of active development before inclusion
+
+- **Status:** active
+- **Decision:** classification (b), defer. The F-Droid inclusion request (RC-10) is submitted on or after 2027-02-18, three months after the first commit, with the latest version at that time. Meanwhile the work moves on to the next version. SC6 is not met, and the README and the verification report say so; its wording does not change.
+- **Context:** F-Droid's inclusion policy asks that an app has been actively developed for at least 3 months, unless it has proven users, its author maintains other apps on F-Droid, or it is made only for an event (Quality Control, point 6), and the merge request template of `fdroiddata` asks submitters to check that point. Glosa's first commit is from 2026-11-18, and none of the exceptions applies. The technical research of 2026-11-18 summarised the policy without this point. The producer found it on 2026-11-29 while preparing the request's text, after the PO had created a GitLab account, a fork of `fdroiddata` and a branch with the metadata file. The producer offered two options and, when the PO asked, recommended waiting; the PO chose it.
+- **Alternatives discarded:** submitting on 2026-11-30 with a note on the date: F-Droid would not include Glosa before 2027-02-18 anyway, so the request would only meet SC6, and it would go against a point the template asks submitters to check.
+- **Consequences:** RC-10 and steps 12 and 13 of the release checklist change. Until F-Droid includes Glosa, the GitHub release is the way to install it. The PO's fork and its branch stay; before the request, the metadata file gets the latest version, and SC7's checks (RC-02, RC-03) run again on it. GitLab asks the PO to verify the account with a phone number or a card before it runs the fork's pipeline. As the template advises, that is not done: the request says so, and F-Droid runs the pipeline.
