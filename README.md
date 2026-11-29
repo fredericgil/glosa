@@ -102,8 +102,8 @@ Against the success criteria of [Brief §10](docs/01_project_brief.md):
 |---|---|
 | SC1 — First full loop | Met on 2026-11-18, with the export shared as an annotated copy instead of pasted ([v0.1 verification](docs/verification/v0.1_verification.md)) |
 | SC2 — No clarifying questions (at most 1 in 20) | Running until 2026-12-23. So far (2026-11-23): 24 comments, 0 clarifying questions; each round is in the [v0.2.0 verification](docs/verification/v0.2_verification.md) |
-| SC3 — Original never written | v0.1.0: met ([v0.1 verification](docs/verification/v0.1_verification.md), NFR-03). v0.2.0: **(to fill on 28 Nov)** |
-| SC4 — Only allowed permissions | v0.1.0: met ([v0.1 verification](docs/verification/v0.1_verification.md), NFR-01 and NFR-02). v0.2.0: **(to fill on 28 Nov)** |
+| SC3 — Original never written | v0.1.0: met ([v0.1 verification](docs/verification/v0.1_verification.md), NFR-03). v0.2.0: met ([v0.2.0 verification](docs/verification/v0.2_verification.md), NFR-03) |
+| SC4 — Only allowed permissions | v0.1.0: met ([v0.1 verification](docs/verification/v0.1_verification.md), NFR-01 and NFR-02). v0.2.0: met ([v0.2.0 verification](docs/verification/v0.2_verification.md), NFR-01 and NFR-02) |
 | SC5 — Used across projects (2 others) | Running until 2026-12-16. So far (2026-11-23): 1 of 2 |
 | SC6 — Published by 2026-11-30 | **(to fill on 30 Nov)** |
 | SC7 — F-Droid checks pass | **(to fill on 30 Nov)** |
@@ -123,7 +123,7 @@ Against the success criteria of [Brief §10](docs/01_project_brief.md):
 
 ## How it was built
 
-With Claude Code by Anthropic (Claude Opus 5.5), directed mostly from my phone. Separate agents reviewed the specs and the security without seeing our conversation: the spec reviewer read only the repository, like an outside stakeholder, and its findings reached me as proposals. Before publication, the history was rewritten to keep other projects and personal details out: commit messages on 2026-11-19, older file versions on 2026-11-21. Authors, dates and the final files did not change.
+With Claude Code by Anthropic (Claude Opus 5.5), directed mostly from my phone. Separate agents reviewed the specs and the security without seeing our conversation: the spec reviewer read only the repository, like an outside stakeholder, and its findings reached me as proposals. Before publication, the history was rewritten to keep other projects, personal details and private working files out: commit messages on 2026-11-19, older file versions on 2026-11-21, and the private working files on 2026-11-28. Authors, dates and the final files did not change.
 
 ## Status
 
