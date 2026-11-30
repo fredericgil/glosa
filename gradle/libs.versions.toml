@@ -39,8 +39,20 @@ kotlin-test-junit = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit"
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTest" }
 androidx-test-core = { group = "androidx.test", name = "core", version.ref = "androidxTest" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestJunit" }
+# Release checklist RC-04 (2): build-tool libraries that the Android build plugin and lint bring in
+# versions with known advisories, each at the smallest version that fixes its advisory. Used only as
+# constraints: on the build classpath (root build.gradle.kts) and on lint's classpath (app/build.gradle.kts).
+fix-guava = "com.google.guava:guava:33.7.2-jre"
+fix-commons-lang3 = "org.apache.commons:commons-lang3:3.18.0"
+fix-httpclient = "org.apache.httpcomponents:httpclient:4.5.14"
+fix-jose4j = "org.bitbucket.b_c:jose4j:0.9.6"
+fix-bcpkix = "org.bouncycastle:bcpkix-jdk18on:1.85"
+fix-bcprov = "org.bouncycastle:bcprov-jdk18on:1.85"
+fix-plexus-utils = "org.codehaus.plexus:plexus-utils:3.6.1"
+fix-jdom2 = "org.jdom:jdom2:2.0.6.1"
 
 [bundles]
+build-tool-fixes = ["fix-guava", "fix-commons-lang3", "fix-httpclient", "fix-jose4j", "fix-bcpkix", "fix-bcprov", "fix-plexus-utils", "fix-jdom2"]
 commonmark = ["commonmark", "commonmark-ext-gfm-tables", "commonmark-ext-gfm-strikethrough", "commonmark-ext-task-list-items", "commonmark-ext-autolink", "commonmark-ext-yaml-front-matter"]
 
 [plugins]

@@ -91,6 +91,11 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    // Release checklist RC-04 (2): lint's own classpath, with the same fixed build-tool libraries as
+    // the build classpath (root build.gradle.kts).
+    constraints {
+        libs.bundles.build.tool.fixes.get().forEach { add("androidLintTool", "${it.module}:${it.version}") }
+    }
     implementation(project(":core:markdown"))
     implementation(project(":core:anchoring"))
 
