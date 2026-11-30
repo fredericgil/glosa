@@ -2,11 +2,9 @@
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for a security problem. Report it privately through GitHub instead:
+Please do not open a public issue for a security problem. Report it privately through GitHub instead, with the form [Report a vulnerability](https://github.com/fredericgil/glosa/security/advisories/new), also in the repository's **Security** tab.
 
-1. Open the repository's **Security** tab.
-2. Choose **Report a vulnerability**.
-3. Describe the problem: what you did, what happened, and the Glosa version (shown in About). If a document triggers it, attach a made-up one, never a real document with personal data.
+Describe the problem: what you did, what happened, and the Glosa version (shown in About). If a document triggers it, attach a made-up one, never a real document with personal data.
 
 Only you and the maintainer see the report. You need a GitHub account.
 
@@ -34,4 +32,4 @@ Glosa reads Markdown files and keeps the reviewer's comments on the phone. It ha
 - What Android itself lets other software see, such as accessibility services, the keyboard or screenshots.
 - A flaw in Android itself, on any version, that Glosa cannot avoid with a change of its own. Please report it to the Android project.
 - A bug in a library Glosa uses, with no effect on Glosa. Please report it to the library's own project.
-- Known advisories in the build tools, which never run on the phone. They are listed, with the reason they were accepted, in [the v0.2.0 security audit](docs/verification/v0.2_security_audit.md).
+- Advisories in the build tools, which never run on the phone. The build uses a fixed version wherever one exists. [The v0.2.0 security audit](docs/verification/v0.2_security_audit.md) lists the ones accepted for v0.2.0, all fixed on 2026-11-30.
