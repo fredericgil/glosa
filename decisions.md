@@ -106,6 +106,7 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-11-29 | [Gap detected: F-Droid asks for 3 months of active development before inclusion](#2026-11-29--gap-detected-f-droid-asks-for-3-months-of-active-development-before-inclusion) | Release | Found |
 | 2026-11-29 | [v0.2.0 postmortem: process changes for v0.3](#2026-11-29--v020-postmortem-process-changes-for-v03) | Process | Proposal |
 | 2026-11-30 | [Decision entries: closed by the PO, reviewed by the producer](#2026-11-30--decision-entries-closed-by-the-po-reviewed-by-the-producer) | Process | Proposal |
+| 2026-11-30 | [Repository security for v0.3: dependency submission, immutable releases, OpenSSF Scorecard](#2026-11-30--repository-security-for-v03-dependency-submission-immutable-releases-openssf-scorecard) | Security | Found |
 
 ## Entries
 
@@ -1083,3 +1084,15 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Decision:** a decision is closed only when the PO says so; an ok to a list of proposals starts the discussion of their content. Once a decision is closed, the producer writes its entry and reviews it against the chat, as a producer review (C8). The PO approves an entry word for word only when it quotes the PO or touches something sensitive to publish, and can read any entry at any time.
 - **Context:** on 2026-11-30 the producer took the PO's ok to a list of candidates for v0.3 as the close of its scope and wrote the entry, while the PO expected to discuss the content first. Approving the text of every entry also adds reading to decisions already taken in the chat, which the v0.2.0 postmortem set out to reduce. The producer proposed the rule, and the PO accepted it.
 - **Consequences:** `CLAUDE.md` (Process from v0.3, Records by weight) takes the rule, and the review log records these entries as producer reviews. The scope of v0.3 stays open until the PO closes it.
+
+---
+
+### 2026-11-30 — Repository security for v0.3: dependency submission, immutable releases, OpenSSF Scorecard
+
+- **Status:** active
+- **Decision:** three changes, from the planning research of v0.3.
+  - (1) GitHub's automatic dependency submission is switched on, so that Dependabot alerts cover the Gradle dependencies between releases. The scan of the dependency checksums before each release stays.
+  - (2) Release immutability is switched on before v0.3 is published: once a release is published, its files and its tag cannot be changed or deleted, and GitHub adds a signed attestation of the release.
+  - (3) OpenSSF Scorecard joins the release work of v0.3. Its official workflow is added at planning time, with read-only permissions. The goal is that every check that applies to a project with one maintainer passes, and that the release checklist says why each other check does not apply.
+- **Why:** the research found that Dependabot listed 0 dependencies, since GitHub cannot read Gradle build files without submission. Without immutability, anyone with write access to the repository, including someone who took over the account, could replace a published APK, and a first-time downloader would not notice. The PO asked for the highest security standards; Scorecard measures the repository against a public standard instead of only its own checklist. The producer proposed each change, and the PO accepted them.
+- **Consequences:** a mistake in a published release is fixed with a new version, never by replacing a file; the release is drafted, its files attached and their SHA-256 compared with GitHub's digest before it is published. The release checklist gets these steps, the Scorecard item, and Dependabot's real coverage in RC-04 (6). Some Scorecard checks cannot pass for one maintainer (reviews between people, 90 days of activity, contributors from several organisations), so the score is not the goal. The first submission run failed on a defect of the dependency checksums, which was fixed the same day.
