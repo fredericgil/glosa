@@ -12,6 +12,18 @@ updates:
     groups:
       gradle:
         patterns: ['*']
+    # The bundle build-tool-fixes of the version catalog stays at the smallest fixed versions
+    # (decisions.md 2026-11-22 — Build-tool libraries with known vulnerabilities accepted for v0.2.0);
+    # a new advisory still raises a Dependabot alert.
+    ignore:
+      - dependency-name: 'com.google.guava:guava'
+      - dependency-name: 'org.apache.commons:commons-lang3'
+      - dependency-name: 'org.apache.httpcomponents:httpclient'
+      - dependency-name: 'org.bitbucket.b_c:jose4j'
+      - dependency-name: 'org.bouncycastle:bcpkix-jdk18on'
+      - dependency-name: 'org.bouncycastle:bcprov-jdk18on'
+      - dependency-name: 'org.codehaus.plexus:plexus-utils'
+      - dependency-name: 'org.jdom:jdom2'
 
   - package-ecosystem: 'github-actions'
     directory: '/'
