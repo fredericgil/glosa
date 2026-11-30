@@ -1,0 +1,24 @@
+# Glosa: Dependabot version updates (decisions.md 2026-11-30 — Repository security for v0.3).
+# Its pull requests are notices: the maintainer applies each update by hand, with the dependency
+# checksums regenerated from an empty Gradle cache and the release APK compared, and closes them.
+version: 2
+updates:
+  - package-ecosystem: 'gradle'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    cooldown:
+      default-days: 14
+    groups:
+      gradle:
+        patterns: ['*']
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+    cooldown:
+      default-days: 14
+    groups:
+      github-actions:
+        patterns: ['*']
