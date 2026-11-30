@@ -90,7 +90,7 @@ An Android app that renders a Markdown file, lets the reviewer select text and c
 - Light or dark theme following the system; interface in Spanish and English.
 - Also: recent documents, "Delete all comments" and removing a document, plus the repository basics the PO asked for (README, LICENSE, CHANGELOG, Gradle version catalog, F-Droid metadata in Spanish and English).
 
-**v0.2.0 — public release, in progress** (decisions.md 2026-11-19 — Public release; Release version v0.2.0; v0.2.0 app improvements). Spec: `docs/v0.2_spec.md`.
+**v0.2.0 — public release, published on 2026-11-29** (decisions.md 2026-11-19 — Public release; Release version v0.2.0; v0.2.0 app improvements). Spec: `docs/v0.2_spec.md`.
 - *Publication:* the repository becomes public on GitHub, with signed releases; then the app goes to the F-Droid main repository; Google Play comes later. This takes a privacy pass of the repository, an exhaustive security audit before anything is published (decisions.md 2026-11-19 — Security audit before publication), a release key, F-Droid's checks, store texts and screenshots, and a README for visitors; each is an item of the release checklist (`docs/release_checklist.md`).
 - *What a public first version needs* (UI/UX review, `docs/research/ux_review_2026-11-19.md`):
   - colours that match Glosa's palette everywhere, and standard icons;
@@ -100,10 +100,19 @@ An Android app that renders a Markdown file, lets the reviewer select text and c
   - web and email links that open, after a confirmation, in the phone's browser or email app;
   - small polish (front matter, wide tables, the monochrome launcher icon) and a screen-reader (TalkBack) pass.
 
-**Later** (from the PO's initial request; no version assigned yet):
-- *Mark a comment as resolved* — the comment stays visible but marked as done, so a review can be followed over several rounds.
-- *Highlight colours* — a colour per comment, for example to tell questions from requested changes.
+**v0.3 — comment better, in design** (decisions.md 2026-11-30 — v0.3 scope: comment better; several rounds move to v0.4):
+- *Selection as in other apps* — a new reading surface where the reviewer selects by dragging across paragraphs, table cells and code blocks, and comments on the selection from the selection menu.
+- *Small improvements* — each document reopens where the reviewer left it; a Settings row opens Android's language setting for the app (Android 13 and later); a TalkBack label for each document's ⋮ button; three low findings of the 2026-11-21 security review fixed.
+- *Updates* — Compose 1.13 and the Android build plugin 9.5.3.
+
+**v0.4 — several rounds, planned** (same decision; not closed yet):
+- *New versions* — a document is recognised as a new version of one the reviewer already has, by its file name with a confirmation, or through an explicit action.
 - *Re-anchoring, with orphan comments* — when the agent updates a document, its comments move to the same passages in the new version. A comment whose passage is gone is kept as an orphan comment instead of being lost.
+- *Mark a comment as resolved* — the comment stays visible but marked as done, so a review can be followed over several rounds.
+- *Changes since the last round* — the passages changed since the commented version can be marked, with a switch in Settings.
+
+**Later** (no version assigned yet):
+- *Highlight colours* — a colour per comment, for example to tell questions from requested changes.
 
 **Out** (kept in the private backlog): a comments file next to the `.md`; sync, collaboration, editing, accounts, any network; a command for the AI agent that applies the comments.
 
@@ -190,6 +199,7 @@ Short iterations, as soon as possible. The reason: Glosa helps projects that wor
 
 ## Document history
 
+- **2026-11-30** — §7 Scope: v0.2.0 marked as published; v0.3 and v0.4 added from decisions.md 2026-11-30 — v0.3 scope: comment better; several rounds move to v0.4; resolved comments and re-anchoring move from "Later" to v0.4. Reviewed by the producer against the PO's decision.
 - **2026-11-28** — §1 Review effort gives the results of the four timed reviews, and PD9 says the private working files were removed from the history (decisions.md 2026-11-19 — Publication readiness: README, measured problem, atomic requirements, verified sources, history (PD9), point 3; 2026-11-22 — Working files kept private). Reviewed by the PO; no scope change.
 - **2026-11-23** — editorial changes after the final review of the public documents (decisions.md 2026-11-23 — Final review of the public documents before publication): the impact line states a fact instead of quoting the PO, PD9 names the later history rewrites, SC1 says how it was met, and this history moved here from the header. Reviewed by the PO; no scope change.
 - **Baseline 2026-11-21** — after the changes from the spec-reviewer report of 2026-11-20 (decisions.md 2026-11-21 — spec-reviewer report of 2026-11-20: PO decisions, rounds 1 to 3; Gap detected: hostile documents freeze or close the app (NFR-25)).
