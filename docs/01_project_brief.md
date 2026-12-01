@@ -1,7 +1,7 @@
 # 01 — Project Brief — Glosa
 
 **Status:** baseline 2026-11-21; how it got here is in the Document history at the end.\
-**Profile:** Light, streamlined (`decisions.md` 2026-11-18). This Brief covers the whole product; each version gets its own spec, starting with `docs/v0.1_spec.md`.
+**Profile:** Light, streamlined (`decisions.md` 2026-11-18). This Brief covers the whole product; from v0.3 the app is described in one spec, `docs/spec.md`, updated in place (v0.1 and v0.2.0 had one spec each, `docs/v0.1_spec.md` and `docs/v0.2_spec.md`).
 
 **App name:** Glosa; the repository folder keeps the working name `md_editor` (decisions.md 2026-11-18 — App name: Glosa).
 
@@ -100,9 +100,9 @@ An Android app that renders a Markdown file, lets the reviewer select text and c
   - web and email links that open, after a confirmation, in the phone's browser or email app;
   - small polish (front matter, wide tables, the monochrome launcher icon) and a screen-reader (TalkBack) pass.
 
-**v0.3 — comment better, in design** (decisions.md 2026-11-30 — v0.3 scope: comment better; several rounds move to v0.4):
+**v0.3 — comment better, spec at baseline 2026-12-01** (decisions.md 2026-11-30 — v0.3 scope: comment better; several rounds move to v0.4). Spec: `docs/spec.md`.
 - *Selection as in other apps* — a new reading surface where the reviewer selects by dragging across paragraphs, table cells and code blocks, and comments on the selection from the selection menu.
-- *Small improvements* — each document reopens where the reviewer left it; a Settings row opens Android's language setting for the app (Android 13 and later); a TalkBack label for each document's ⋮ button; three low findings of the 2026-11-21 security review fixed.
+- *Small improvements* — each document reopens where the reviewer left it; a Settings row opens Android's language setting for the app (Android 13 and later); a TalkBack label for each document's ⋮ button; three findings left open by the 2026-11-21 security review fixed (two low, one informational).
 - *Updates* — Compose 1.13 and the Android build plugin 9.5.3.
 
 **v0.4 — several rounds, planned** (same decision; not closed yet):
@@ -134,7 +134,7 @@ An Android app that renders a Markdown file, lets the reviewer select text and c
 - **Documents reach the phone (A6)** — as files the agent sends in its chat app, which the PO opens with Glosa. Checked on 2026-11-18 with a test file.
 - **Public users' phones (A7)** — from v0.2.0, public reviewers have Android 8.0 or later and install Glosa from GitHub releases or F-Droid.
 - **Public users' documents (A8)** — public reviewers' documents reach the phone by any route (an agent's chat app, email, a file manager, a download), and Glosa opens them through "Open with", share or the file picker.
-- **Public users' language (A9)** — the app is in Spanish and English only; on a phone set to another language it shows English (backlog: Choose the app's language).
+- **Public users' language (A9)** — the app is in Spanish and English only; on a phone set to another language it shows English. From v0.3, on Android 13 and later, the reviewer can choose Glosa's language in Android's own screen, reached from Settings (`docs/spec.md` FR-97).
 - **Public users' reports (A10)** — reporting a problem needs a GitHub account, since Report a problem opens the issues page (backlog: Report a problem by email, without a GitHub account).
 
 **Open risks**
@@ -159,7 +159,7 @@ For v0.1, if the plan slipped, **the date held and scope gave way** (decisions.m
 ## 9. Privacy consideration
 
 Documents may contain project details. Each document and its comments stay on the phone. From v0.2.0 this holds for every user, not only the PO: Glosa collects nothing and sends nothing.
-- **Stored:** the app reads the document through SAF and keeps, in its private storage, the comments plus a copy of the document's text. The copy is needed because a file opened through "Open with" grants no lasting access unless the sending app adds a persistable permission, which Android's own Files app does not (`docs/research/technical_2026-11-18.md`, Q2; checked in `docs/research/source_check_2026-11-19.md`). From v0.2.0, the settings (theme, text size) are stored there too.
+- **Stored:** the app reads the document through SAF and keeps, in its private storage, the comments plus a copy of the document's text. The copy is needed because a file opened through "Open with" grants no lasting access unless the sending app adds a persistable permission, which Android's own Files app does not (`docs/research/technical_2026-11-18.md`, Q2; checked in `docs/research/source_check_2026-11-19.md`). From v0.2.0, the settings (theme, text size) are stored there too, and from v0.3 each document version's reading position.
 - **Retention:** copies and comments are kept until the reviewer removes the document in the app (FR-27) or uninstalls it. Uninstalling removes app storage.
 - **Backup:** Android's automatic backup would copy app storage off the device, so it is disabled (PD5). The cost is that nothing can be recovered after a phone change.
 - **Links (from v0.2.0):** when the reviewer confirms a web or email link, its address goes to the browser or email app; nothing else goes with it.
@@ -199,6 +199,7 @@ Short iterations, as soon as possible. The reason: Glosa helps projects that wor
 
 ## Document history
 
+- **2026-12-01** — the header, §7 (v0.3's spec at baseline), A9 (the Language row on Android 13 and later), §9 Stored (the reading position) and the wording of the security findings follow the v0.3 spec (`docs/spec.md`, baseline 2026-12-01; decisions.md 2026-12-01 — v0.3 spec freeze: the PO's answers on the reviews; Select all removed). Reviewed by the producer against the spec and the coherence-reviewer's report.
 - **2026-11-30** — §7 Scope: v0.2.0 marked as published; v0.3 and v0.4 added from decisions.md 2026-11-30 — v0.3 scope: comment better; several rounds move to v0.4; resolved comments and re-anchoring move from "Later" to v0.4. Reviewed by the producer against the PO's decision.
 - **2026-11-28** — §1 Review effort gives the results of the four timed reviews, and PD9 says the private working files were removed from the history (decisions.md 2026-11-19 — Publication readiness: README, measured problem, atomic requirements, verified sources, history (PD9), point 3; 2026-11-22 — Working files kept private). Reviewed by the PO; no scope change.
 - **2026-11-23** — editorial changes after the final review of the public documents (decisions.md 2026-11-23 — Final review of the public documents before publication): the impact line states a fact instead of quoting the PO, PD9 names the later history rewrites, SC1 says how it was met, and this history moved here from the header. Reviewed by the PO; no scope change.

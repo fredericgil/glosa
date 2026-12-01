@@ -61,14 +61,14 @@ apksigner verify --print-certs glosa-0.2.0.apk
 
 ## Documentation
 
-**Reading the documents.** *PO* is me, the product owner; *producer* is the AI agent in its project role; *md_editor* is Glosa's working name, used in early records. ID prefixes: US user story, FR and NFR functional and non-functional requirement, RC release checklist item, SC success criterion, PD pending decision; M, D, W and ST are the app's messages, dialogs, warnings and texts.
+**Reading the documents.** *PO* is me, the product owner; *producer* is the AI agent in its project role; *md_editor* is Glosa's working name, used in early records. ID prefixes: US user story, FR and NFR functional and non-functional requirement, RC release checklist item, SC success criterion, PD pending decision; M, D, W, ST, LD, SB, LA and CP are the app's messages, dialogs, warnings and texts.
 
 **A 10-minute reading path:**
 
 1. This page.
 2. [Brief](docs/01_project_brief.md), §1 Problem and §10 Success criteria: what reviewing looked like before, what already existed, and how success is measured.
 3. [Decisions](decisions.md#index): the index, then ["v0.1 includes exact text selection"](decisions.md#2026-11-18--v01-includes-exact-text-selection) and ["Source check of the Brief"](decisions.md#2026-11-19--source-check-of-the-brief-the-build-decision-holds-brief-corrected), where a check proved the Brief wrong and the decision to build was tested again.
-4. [v0.1 spec](docs/v0.1_spec.md#32-anchor), §3.2 to §3.4: the anchoring rules, with worked examples computed from a fixture, and the export format.
+4. [Spec](docs/spec.md#32-anchor), §3.2 to §3.5: the anchoring rules, with worked examples computed from a fixture, the export format and the annotated copy.
 5. [Security audit](docs/verification/v0.2_security_audit.md), the summary at the top.
 
 **All documents, in reading order:**
@@ -77,8 +77,8 @@ apksigner verify --print-certs glosa-0.2.0.apk
 |---|---|
 | [Brief](docs/01_project_brief.md) | Problem, users, goals, scope, risks and success criteria |
 | [Glossary](docs/00_glossary.md) | Every domain term |
-| [v0.1 spec](docs/v0.1_spec.md) | The first version: stories, requirements, anchoring rules, export format |
-| [v0.2 spec](docs/v0.2_spec.md) | The first public version: settings, links, display limits, security requirements |
+| [Spec](docs/spec.md) | The whole app in one document, from v0.3: stories, requirements, anchoring rules, export formats, screens and texts |
+| [v0.1 spec](docs/v0.1_spec.md), [v0.2 spec](docs/v0.2_spec.md) | The baselines of the first version and of the first public version, v0.2.0 |
 | [Decisions](decisions.md) | Every decision, with its context and the alternatives discarded |
 | [Release checklist](docs/release_checklist.md) | The work done to publish: signing, reproducible build, audit, reviews |
 | [v0.1 verification](docs/verification/v0.1_verification.md) | Every v0.1 requirement checked against the build |
