@@ -64,4 +64,14 @@ class AnchorTest {
         assertIs<DocumentText.Result.Ok>(DocumentText.decode(ByteArray(DocumentText.MAX_BYTES) { 'a'.code.toByte() }))
         assertIs<DocumentText.Result.Rejected>(DocumentText.decode(ByteArray(DocumentText.MAX_BYTES + 1) { 'a'.code.toByte() }))
     }
+
+    /** A damaged comment file must not crash the lookup: a column near Int.MAX_VALUE gives no offset. */
+    @Test fun aHugeColumnGivesNoOffset() {
+        val index = SourceIndex("abc\ndef\nghi")
+        assertNull(index.offset(3, Int.MAX_VALUE))
+        assertNull(index.offset(1, Int.MAX_VALUE - 1))
+        assertNull(index.offset(2, -1))
+        assertEquals(11, index.offset(3, 3))
+        assertNull(index.offset(3, 4))
+    }
 }

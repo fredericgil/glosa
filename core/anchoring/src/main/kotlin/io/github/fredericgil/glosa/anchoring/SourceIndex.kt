@@ -17,8 +17,10 @@ class SourceIndex(private val text: String) {
     /** Offset of [column] on 1-based [line], or null if the position is outside the text. */
     fun offset(line: Int, column: Int): Int? {
         if (line < 1 || line > lineStarts.size) return null
-        val o = lineStarts[line - 1] + column
-        return o.takeIf { column >= 0 && it <= text.length }
+        val start = lineStarts[line - 1]
+        // Compared before adding, so a column near Int.MAX_VALUE from a damaged file cannot overflow.
+        if (column < 0 || column > text.length - start) return null
+        return start + column
     }
 
     /** The source range [start, end) an anchor covers, if it still matches this text. */
