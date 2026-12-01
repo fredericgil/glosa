@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 
-/** Anchor examples E1–E7 of docs/v0.1_spec.md §3.2, from the source side. */
+/** Anchor examples E1–E11 of docs/spec.md §3.2, from the source side (from rendered positions: SelectionAnchorTest). */
 class AnchorTest {
     private val bytes = File(System.getProperty("glosa.fixtures"), "anchor_fixture.md").readBytes()
     private val doc = (DocumentText.decode(bytes) as DocumentText.Result.Ok).document
@@ -43,6 +43,10 @@ class AnchorTest {
     @Test fun e5() = assertAnchor("wraps\n> onto", 8, 9, 15, 6)
     @Test fun e6() = assertAnchor("alpha", 13, 13, 2, 7)
     @Test fun e7() = assertAnchor("42", 16, 16, 13, 15)
+    @Test fun e8() = assertAnchor("here.\n\n- *Data", 3, 5, 65, 7)
+    @Test fun e9() = assertAnchor("alpha | 10", 13, 13, 2, 12)
+    @Test fun e10() = assertAnchor("line.\n\n| Name", 9, 11, 16, 6)
+    @Test fun e11() = assertAnchor("KB |\n\n```kotlin\nval", 13, 16, 13, 3)
 
     @Test fun tooLongSelectionIsRejected() {
         val long = "a".repeat(Anchor.MAX_SELECTED_LENGTH + 1)
