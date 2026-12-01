@@ -2,6 +2,8 @@
 package io.github.fredericgil.glosa.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -129,6 +131,14 @@ val HighlightDark = Color(0x40E8B04B)
 val HighlightEmphasisLight = Color(0xCCE8B04B)
 val HighlightEmphasisDark = Color(0x70E8B04B)
 
+/**
+ * NFR-28: the selection, drawn behind the text (and under a highlight's background, which the text
+ * draws over it), in Glosa's primary colour; light enough that body and link text keep 4.5:1 on it,
+ * also where it meets a commented passage. The handles are the primary colour itself (NFR-29).
+ */
+val SelectionLight = TextSelectionColors(handleColor = GlosaLight.primary, backgroundColor = GlosaLight.primary.copy(alpha = 0.25f))
+val SelectionDark = TextSelectionColors(handleColor = GlosaDark.primary, backgroundColor = GlosaDark.primary.copy(alpha = 0.25f))
+
 /** Whether the dark scheme is in use, whatever the phone's setting (FR-32). */
 val LocalDarkTheme = staticCompositionLocalOf { false }
 
@@ -142,10 +152,15 @@ fun isDark(choice: ThemeChoice): Boolean = when (choice) {
     ThemeChoice.DARK -> true
 }
 
-/** FR-10, FR-31, FR-32: the theme setting (by default the system's), and the document text size. */
+/**
+ * FR-10, FR-31, FR-32: the theme setting (by default the system's), and the document text size.
+ * §7, "Colours": Glosa's selection colours, set inside MaterialTheme, which sets its own.
+ */
 @Composable
 fun GlosaTheme(dark: Boolean, textScale: Float, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalDarkTheme provides dark, LocalTextScale provides textScale) {
-        MaterialTheme(colorScheme = if (dark) GlosaDark else GlosaLight, content = content)
+        MaterialTheme(colorScheme = if (dark) GlosaDark else GlosaLight) {
+            CompositionLocalProvider(LocalTextSelectionColors provides if (dark) SelectionDark else SelectionLight, content = content)
+        }
     }
 }

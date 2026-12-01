@@ -3,10 +3,9 @@ package io.github.fredericgil.glosa
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.performScrollToNode
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -87,8 +86,10 @@ class SecurityChangesTest {
             "# FR-68\n\n" + quotes(6, "quotesix") + "\n" + quotes(30, "quotethirty") + "\n" + list(6, "listsix") + "\n" + list(30, "listthirty"),
         )
         fun width(word: String): Float {
-            val node = rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText) and hasText(word, substring = true))
-                .fetchSemanticsNodes().single()
+            // A small screen (the Android 8.0 emulator) does not show all four at once: bring each into view first.
+            rule.onNode(hasScrollToNodeAction()).performScrollToNode(documentText(word))
+            rule.waitForIdle()
+            val node = rule.onAllNodes(documentText(word)).fetchSemanticsNodes().single()
             return node.boundsInRoot.width
         }
         assertEquals(width("quotesix"), width("quotethirty"))

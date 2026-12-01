@@ -19,6 +19,9 @@
     <string name="list_empty">No comments yet. Select text to add one.</string>
     <string name="anchor_line">Line %1$d</string>
     <string name="anchor_lines">Lines %1$d–%2$d</string>
+    <!-- TalkBack labels of the selection bar's line range (SB1, SB2); %1$d and %2$d are line numbers, not counts. -->
+    <string name="selection_line">Selection: line %1$d</string>
+    <string name="selection_lines">Selection: lines %1$d to %2$d</string>
     <string name="export_title">Export comments</string>
     <string name="action_share_file">Share file</string>
     <string name="action_save_file">Save file</string>
@@ -43,7 +46,7 @@
         <item quantity="one">Remove this document and its %d comment from the app? The original file is not touched.</item>
         <item quantity="other">Remove this document and its %d comments from the app? The original file is not touched.</item>
     </plurals>
-    <string name="msg_m2">This selection is too long for a comment (max. 4096 characters).</string>
+    <string name="msg_m2">Too long to comment: max. 4,096 characters.</string>
     <string name="msg_m3">This file can\'t be opened: it isn\'t UTF-8 text or it is larger than 1 MB.</string>
     <string name="msg_m4">Share the file itself, not its text.</string>
     <string name="msg_m5">The comments on this document were saved by a newer version of Glosa and can\'t be opened here.</string>

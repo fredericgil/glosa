@@ -23,9 +23,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * docs/v0.2_spec.md NFR-09: every control (button, icon, menu item, list row) in every view has a
- * TalkBack label and a touch target of at least 48 × 48 dp. Document text and the links inside it
- * are exempt (WCAG 2.5.8 inline exception), and so are text fields.
+ * docs/spec.md NFR-09, NFR-27: every control (button, icon, menu item, list row) in every view has a
+ * TalkBack label and a touch target of at least 48 × 48 dp, the selection bar's Comment included.
+ * Document text and the links inside it are exempt (WCAG 2.5.8 inline exception), and so are text
+ * fields.
  */
 @RunWith(AndroidJUnit4::class)
 class AccessibilityTest {
@@ -95,6 +96,11 @@ class AccessibilityTest {
 
         rule.onAllNodes(hasContentDescription(rule.activity.getString(R.string.action_more)) and hasClickAction()).onFirst().performClick()
         checkControls("Document menu")
+        pressBack()
+
+        // The selection bar (FR-84, FR-90). The first Back clears the selection (FR-88).
+        rule.touchWord("bold", long = true)
+        checkControls("Selection bar")
         pressBack()
 
         rule.touchWord("map")

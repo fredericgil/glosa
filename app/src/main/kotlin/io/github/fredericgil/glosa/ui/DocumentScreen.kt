@@ -5,9 +5,14 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -26,21 +32,25 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.contextmenu.builder.item
+import androidx.compose.foundation.text.contextmenu.data.TextContextMenuKeys
 import androidx.compose.foundation.text.contextmenu.modifier.appendTextContextMenuComponents
+import androidx.compose.foundation.text.contextmenu.modifier.filterTextContextMenuComponents
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.selection.SelectionState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -50,12 +60,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,30 +77,31 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -97,15 +110,16 @@ import io.github.fredericgil.glosa.R
 import io.github.fredericgil.glosa.Screen
 import io.github.fredericgil.glosa.anchoring.Anchor
 import io.github.fredericgil.glosa.anchoring.Comment
+import io.github.fredericgil.glosa.anchoring.SelectionSummary
 import io.github.fredericgil.glosa.anchoring.SourceIndex
 import io.github.fredericgil.glosa.markdown.Block
 import io.github.fredericgil.glosa.markdown.InlineStyle
+import io.github.fredericgil.glosa.markdown.MarkdownDocument
 import io.github.fredericgil.glosa.markdown.RenderedText
+import io.github.fredericgil.glosa.markdown.TextRef
+import io.github.fredericgil.glosa.markdown.sourceRange
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-/** The selectable text currently holding a selection: block index, text index within the block, range. */
-private data class ActiveSelection(val block: Int, val text: Int, val start: Int, val end: Int)
 
 /** Where a stored comment sits in this document: its source range and the block showing it. */
 private data class Located(val comment: Comment, val source: IntRange, val block: Int)
@@ -116,6 +130,9 @@ typealias LinkHandler = (destination: String?, showComments: (() -> Unit)?) -> U
 /** A highlighted rendered range in one text, with the comments it belongs to. */
 private data class Highlight(val range: IntRange, val ids: List<String>)
 
+/** What the selection bar and Comment act on: the selection's source range and the bar's data (FR-84, FR-85). */
+private data class SourceSelection(val range: IntRange, val summary: SelectionSummary)
+
 private sealed interface Sheet {
     data class New(val anchor: Anchor) : Sheet
     data class Edit(val comment: Comment) : Sheet
@@ -125,14 +142,31 @@ private sealed interface Sheet {
 
 private object CommentMenuKey
 
-/** How long a passage stays emphasised after jumping to it (FR-18). */
+/** How long a passage stays emphasised after jumping to it (FR-107). */
 private const val EMPHASIS_MS = 1500L
 
 /** FR-68: the deepest quote or list level that is still indented further. */
 internal const val MAX_INDENT_LEVELS = 6
 
+/** FR-69: wider than a selection handle (about 25 dp), so a handle at a line's start or end is drawn whole. */
+private val SIDE_MARGIN = 28.dp
+
+/** FR-89: dragging a handle this close to the top or the bottom of the document area scrolls it. */
+private val EDGE_SCROLL = 48.dp
+
+/** The document area (the selection container), found by the instrumented tests. */
+const val DOCUMENT_TAG = "glosa-document"
+
 /** A block's kind and indentation: blocks with the same shape have the same layout around their text. */
 private fun Block.shape() = Triple(javaClass, container.quoteDepth, container.listDepth)
+
+/**
+ * §7, "Taps": the container clears a selection on the same tap that reaches a link, so whether text was
+ * selected is recorded when the finger goes down, before anything else sees the event.
+ */
+private class TapGate {
+    var selectedAtDown = false
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -144,16 +178,26 @@ fun DocumentScreen(
     onLink: LinkHandler,
 ) {
     val source = state.text.text
-    val blocks = state.rendered.blocks
-    var active by remember(state.text) { mutableStateOf<ActiveSelection?>(null) }
+    val document = state.rendered
+    val blocks = document.blocks
     var sheet by remember(state.text) { mutableStateOf<Sheet?>(null) }
     var confirmDelete by remember { mutableStateOf<Comment?>(null) }
     var confirmDeleteAll by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
     var emphasized by remember { mutableStateOf<String?>(null) }
-    val focusManager = LocalFocusManager.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
+
+    // §7, "State": a plain SelectionState, never rememberSelectionState(), whose saved state would hold
+    // every selected text with its annotations. A selection is not kept through a rotation.
+    val selection = remember(state.text.sha256) { SelectionState() }
+    val sourceIndex = remember(source) { SourceIndex(source) }
+    // §7, "The bar": selectedTexts is rebuilt on every change of the selection.
+    val selected by remember(selection) { derivedStateOf { selection.selectedTexts.isNotEmpty() } }
+    val current by remember(selection, document, sourceIndex) {
+        derivedStateOf { sourceSelection(selection.selectedTexts, document, sourceIndex) }
+    }
+    val gate = remember(selection) { TapGate() }
 
     val located = remember(state.comments, state.rendered) { locate(state.comments, source, blocks) }
 
@@ -164,17 +208,17 @@ fun DocumentScreen(
         }
     }
 
-    val activeRange = active?.let { blocks[it.block].texts[it.text].toSourceRange(it.start, it.end) }
-    val activeAnchor = activeRange?.let { Anchor.fromSourceRange(source, it.first, it.last + 1) }
+    // FR-103, FR-90: the anchor of the selection's source text; null while it is too long (FR-26).
+    fun selectionAnchor(): Anchor? = current?.range?.let { Anchor.fromSourceRange(source, it.first, it.last + 1) }
 
-    fun clearSelection() {
-        active = null
-        focusManager.clearFocus()
+    // FR-104: opening the editor for a selection clears the selection.
+    fun startComment(anchor: Anchor) {
+        selection.clear()
+        sheet = Sheet.New(anchor)
     }
 
-    fun startComment() {
-        activeAnchor?.let { sheet = Sheet.New(it) }
-    }
+    // FR-88: while text is selected, Back clears the selection and the document stays.
+    BackHandler(enabled = selected) { selection.clear() }
 
     Scaffold(
         topBar = {
@@ -206,39 +250,66 @@ fun DocumentScreen(
                 },
             )
         },
-        bottomBar = {
-            if (active != null) SelectionBar(activeAnchor, tooLong = activeRange != null && activeAnchor == null, onComment = ::startComment)
-        },
+        // FR-84: only while text is selected; the document area ends above it.
+        bottomBar = { current?.let { SelectionBar(it.summary, onComment = { selectionAnchor()?.let(::startComment) }) } },
     ) { padding ->
-        LazyColumn(
-            state = listState,
-            contentPadding = PaddingValues(
-                // FR-69: wider than a selection handle (about 25 dp), so a handle at a line's edge stays on screen.
-                start = 28.dp,
-                end = 28.dp,
-                top = padding.calculateTopPadding() + 8.dp,
-                bottom = padding.calculateBottomPadding() + 32.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        val commentLabel = stringResource(R.string.action_comment)
+        val density = LocalDensity.current
+        val edgeScroll = remember(density) { EdgeBringIntoViewSpec(with(density) { EDGE_SCROLL.toPx() }) }
+        SelectionContainer(
+            state = selection,
+            modifier = Modifier
+                // FR-86: no Select all: in Compose 1.13.0 it selects only the blocks drawn on the screen.
+                .filterTextContextMenuComponents { it.key != TextContextMenuKeys.SelectAllKey }
+                // FR-12: Comment in the selection menu, after Copy, only while the selection is not too long.
+                .appendTextContextMenuComponents {
+                    if (current?.summary?.tooLong == false) {
+                        separator()
+                        item(CommentMenuKey, commentLabel) {
+                            val anchor = selectionAnchor()
+                            close()
+                            anchor?.let(::startComment)
+                        }
+                        separator()
+                    }
+                }
+                .fillMaxSize()
+                // §7, "Layout": the container takes the screen's padding, so its bounds are the document area
+                // that the handles and the edge scrolling use (FR-89).
+                .padding(padding)
+                .testTag(DOCUMENT_TAG)
+                .semantics {
+                    isTraversalGroup = true
+                    traversalIndex = DOCUMENT_TRAVERSAL
+                }
+                .pointerInput(selection, gate) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        gate.selectedAtDown = selection.selectedTexts.isNotEmpty()
+                    }
+                },
         ) {
-            // FR-70: views are reused only for a block with the same kind and indentation, and rebuilt when
-            // the indentation changes; a reused view whose indentation changed drew the selection handles
-            // at the old indentation.
-            itemsIndexed(blocks, contentType = { _, block -> block.shape() }) { bi, block ->
-                val inBlock = located.filter { it.block == bi }
-                key(block.shape()) {
-                    BlockView(
-                        block = block,
-                        selectionFor = { ti -> active?.takeIf { it.block == bi && it.text == ti } },
-                        highlightsFor = { text -> highlights(text, inBlock) },
-                        emphasized = emphasized,
-                        onSelectionChange = { ti, start, end ->
-                            active = if (start == end) active?.takeIf { it.block != bi || it.text != ti } else ActiveSelection(bi, ti, start, end)
-                        },
-                        onTapHighlight = { ids -> sheet = Sheet.List(ids.toSet()) },
-                        onTapLink = onLink,
-                        onComment = ::startComment,
-                    )
+            CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScroll) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = SIDE_MARGIN, end = SIDE_MARGIN, top = 8.dp, bottom = 32.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    // §7: one item per block of the render model; a text's selection survives scrolling, because
+                    // selected items stay composed while scrolled away (FR-102).
+                    itemsIndexed(blocks, contentType = { _, block -> block.shape() }) { bi, block ->
+                        val inBlock = located.filter { it.block == bi }
+                        BlockView(
+                            index = bi,
+                            block = block,
+                            highlightsFor = { text -> highlights(text, inBlock) },
+                            emphasized = emphasized,
+                            gate = gate,
+                            onTapHighlight = { ids -> sheet = Sheet.List(ids.toSet()) },
+                            onTapLink = onLink,
+                        )
+                    }
                 }
             }
         }
@@ -248,8 +319,8 @@ fun DocumentScreen(
         is Sheet.New -> CommentEditor(
             quote = s.anchor.selectedText,
             initial = "",
-            onCancel = { sheet = null; clearSelection() },
-            onSave = { text -> model.addComment(s.anchor, text); sheet = null; clearSelection() },
+            onCancel = { sheet = null },
+            onSave = { text -> model.addComment(s.anchor, text); sheet = null },
         )
         is Sheet.Edit -> CommentEditor(
             quote = s.comment.anchor.selectedText,
@@ -344,6 +415,33 @@ fun DocumentScreen(
     }
 }
 
+/**
+ * The selected pieces as a source range (§7, "Source positions"), with the bar's data, or null when
+ * nothing is selected or the pieces disagree, so that no Comment is offered.
+ */
+private fun sourceSelection(pieces: List<AnnotatedString>, document: MarkdownDocument, index: SourceIndex): SourceSelection? {
+    val rendered = decode(pieces) ?: return null
+    val range = document.sourceRange(rendered.first, rendered.start, rendered.last, rendered.endExclusive) ?: return null
+    return SourceSelection(range, index.summary(range))
+}
+
+/**
+ * FR-89: scrolls while the dragged handle (the rectangle the selection asks to bring into view) is within
+ * [edge] pixels of the start or the end of the list, instead of only once it leaves the list. Wide
+ * tables and code blocks read it too, so a handle near their side may scroll them sideways (§2.5).
+ */
+private class EdgeBringIntoViewSpec(private val edge: Float) : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val nearStart = offset < edge
+        val nearEnd = offset + size > containerSize - edge
+        return when {
+            nearStart && !nearEnd -> offset - edge
+            nearEnd && !nearStart -> offset + size - (containerSize - edge)
+            else -> 0f
+        }
+    }
+}
+
 private fun locate(comments: List<Comment>, source: String, blocks: List<Block>): List<Located> {
     val index = SourceIndex(source)
     return comments.mapNotNull { c ->
@@ -357,29 +455,6 @@ private fun highlights(text: RenderedText, located: List<Located>): List<Highlig
     located.mapNotNull { l ->
         text.toRenderedRange(l.source.first, l.source.last + 1)?.let { Highlight(it, listOf(l.comment.id)) }
     }
-
-@Composable
-private fun SelectionBar(anchor: Anchor?, tooLong: Boolean, onComment: () -> Unit) {
-    Surface(tonalElevation = 3.dp, shadowElevation = 6.dp) {
-        Row(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            when {
-                tooLong -> Text(stringResource(R.string.msg_m2), style = MaterialTheme.typography.bodyMedium)
-                anchor != null -> {
-                    Text(lineLabel(anchor), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                    Button(onClick = onComment) { Text(stringResource(R.string.action_comment)) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun lineLabel(anchor: Anchor): String =
-    if (anchor.line == anchor.endLine) stringResource(R.string.anchor_line, anchor.line)
-    else stringResource(R.string.anchor_lines, anchor.line, anchor.endLine)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -451,7 +526,11 @@ private fun CommentList(
             items(comments, key = { it.comment.id }) { l ->
                 val c = l.comment
                 Column(Modifier.fillMaxWidth().clickable { onJump(l) }.padding(start = 24.dp, end = 8.dp, top = 12.dp)) {
-                    Text(lineLabel(c.anchor), style = MaterialTheme.typography.labelMedium.scaledBy(scale), color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        lineRange(c.anchor.line, c.anchor.endLine),
+                        style = MaterialTheme.typography.labelMedium.scaledBy(scale),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                     Text(
                         c.anchor.selectedText.replace('\n', ' ').take(80),
                         maxLines = 1,
@@ -487,14 +566,13 @@ private fun ConfirmDialog(text: String, confirm: String, onConfirm: () -> Unit, 
 
 @Composable
 private fun BlockView(
+    index: Int,
     block: Block,
-    selectionFor: (Int) -> ActiveSelection?,
     highlightsFor: (RenderedText) -> List<Highlight>,
     emphasized: String?,
-    onSelectionChange: (text: Int, start: Int, end: Int) -> Unit,
+    gate: TapGate,
     onTapHighlight: (List<String>) -> Unit,
     onTapLink: LinkHandler,
-    onComment: () -> Unit,
 ) {
     val c = block.container
     val scale = LocalTextScale.current
@@ -513,29 +591,28 @@ private fun BlockView(
     Row(quoteModifier.padding(start = (maxOf(listDepth - 1, 0) * 20).dp)) {
         if (c.listDepth > 0) {
             Box(Modifier.width(24.dp)) {
-                // Generated glyphs are not part of the selectable text (docs/v0.1_spec.md §3.2 rule 1).
-                c.marker?.let { Text(it, style = MaterialTheme.typography.bodyLarge.scaledBy(scale)) }
+                // FR-83: bullets, list numbers and checkboxes are generated glyphs, never selected or copied.
+                c.marker?.let { DisableSelection { Text(it, style = MaterialTheme.typography.bodyLarge.scaledBy(scale)) } }
             }
         }
         Box(Modifier.weight(1f)) {
             val typography = MaterialTheme.typography
 
             @Composable
-            fun field(index: Int, text: RenderedText, style: TextStyle) = SelectableText(
+            fun text(ti: Int, text: RenderedText, style: TextStyle) = BlockText(
+                ref = TextRef(index, ti),
                 text = text,
                 style = style.scaledBy(scale),
                 highlights = highlightsFor(text),
                 emphasized = emphasized,
-                selection = selectionFor(index),
-                onSelectionChange = { s, e -> onSelectionChange(index, s, e) },
+                gate = gate,
                 onTapHighlight = onTapHighlight,
                 onTapLink = onTapLink,
-                onComment = onComment,
             )
 
             when (block) {
-                is Block.Paragraph -> field(0, block.text, typography.bodyLarge)
-                is Block.Heading -> field(
+                is Block.Paragraph -> text(0, block.text, typography.bodyLarge)
+                is Block.Heading -> text(
                     0,
                     block.text,
                     when (block.level) {
@@ -546,32 +623,35 @@ private fun BlockView(
                     }.copy(fontWeight = FontWeight.SemiBold),
                 )
                 is Block.Code -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    // FR-28: front matter gets a label; the block stays commentable.
+                    // FR-62: front matter gets a label, outside every selection (FR-83); the block stays commentable.
                     if (block.frontMatter) {
-                        Text(
-                            stringResource(R.string.front_matter),
-                            style = typography.labelMedium.scaledBy(scale),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        DisableSelection {
+                            Text(
+                                stringResource(R.string.front_matter),
+                                style = typography.labelMedium.scaledBy(scale),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                     val codeBackground = MaterialTheme.colorScheme.surfaceVariant
                     Surface(color = codeBackground, shape = MaterialTheme.shapes.small) {
                         // FR-08: wide code scrolls horizontally, with a fade where more is hidden.
                         val scroll = rememberScrollState()
                         Box(Modifier.edgeFade(scroll, codeBackground).horizontalScroll(scroll).padding(12.dp)) {
-                            field(0, block.text, typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
+                            text(0, block.text, typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
                         }
                     }
                 }
                 is Block.ThematicBreak -> HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                is Block.Table -> TableView(block) { index, text, header ->
-                    field(index, text, typography.bodyMedium.copy(fontWeight = if (header) FontWeight.SemiBold else null))
+                is Block.Table -> TableView(block) { ti, text, header ->
+                    text(ti, text, typography.bodyMedium.copy(fontWeight = if (header) FontWeight.SemiBold else null))
                 }
             }
         }
     }
 }
 
+/** [cell] gets each cell's index among the table's texts: the header cells, then each row's cells (Block.Table.texts). */
 @Composable
 private fun TableView(table: Block.Table, cell: @Composable (index: Int, text: RenderedText, header: Boolean) -> Unit) {
     val columns = table.header.size
@@ -588,86 +668,95 @@ private fun TableView(table: Block.Table, cell: @Composable (index: Int, text: R
     // FR-08: wide tables scroll horizontally, with a fade where more is hidden.
     val scroll = rememberScrollState()
     Column(Modifier.edgeFade(scroll, MaterialTheme.colorScheme.background).horizontalScroll(scroll)) {
-        var index = 0
+        var rowStart = 0
         rows.forEachIndexed { r, row ->
             Row {
                 for (col in 0 until columns) {
                     val text = row.getOrNull(col)
                     Box(Modifier.width(widths[col]).padding(horizontal = 8.dp, vertical = 6.dp)) {
-                        if (text != null) cell(index, text, r == 0)
+                        if (text != null) cell(rowStart + col, text, r == 0)
                     }
-                    if (text != null) index++
                 }
             }
+            rowStart += row.size
             HorizontalDivider(Modifier.width(widths.fold(0.dp) { a, w -> a + w }), color = border)
         }
     }
 }
 
+/** The text's latest layout, read by its tap detector; not state, since nothing is drawn from it. */
+private class LayoutHolder {
+    var result: TextLayoutResult? = null
+}
+
 /**
- * One read-only text field per selectable text (decisions.md 2026-11-18 — Selection approach):
- * it exposes the exact selected range. Styles come in through a visual transformation with
- * identity offsets, so the range is the rendered range.
+ * One selectable text of the document (§7, "Reading surface"): a [Text] inside the document's selection
+ * container, marked with its key and positions so that a selection maps back to the source.
  */
 @Composable
-private fun SelectableText(
+private fun BlockText(
+    ref: TextRef,
     text: RenderedText,
     style: TextStyle,
     highlights: List<Highlight>,
     emphasized: String?,
-    selection: ActiveSelection?,
-    onSelectionChange: (Int, Int) -> Unit,
+    gate: TapGate,
     onTapHighlight: (List<String>) -> Unit,
     onTapLink: LinkHandler,
-    onComment: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val dark = LocalDarkTheme.current
-    val annotated = remember(text, highlights, emphasized, colors, dark) {
-        annotate(text, highlights, emphasized, colors.primary, colors.surfaceVariant, dark)
+    // §7, "Source positions": built inside the item.
+    val annotated = remember(ref, text, highlights, emphasized, colors, dark) {
+        marked(ref, styled(text, highlights, emphasized, colors.primary, colors.surfaceVariant, dark))
     }
-    val transformation = remember(annotated) { VisualTransformation { TransformedText(annotated, OffsetMapping.Identity) } }
-    val range = if (selection != null) TextRange(selection.start, selection.end) else TextRange.Zero
-    val label = stringResource(R.string.action_comment)
+    val layout = remember { LayoutHolder() }
+    val tapHighlight by rememberUpdatedState(onTapHighlight)
+    val tapLink by rememberUpdatedState(onTapLink)
+    val hasLinks = text.styles.any { it.style == InlineStyle.LINK }
 
-    BasicTextField(
-        value = TextFieldValue(text.text, range),
-        onValueChange = { v ->
-            if (v.selection == range) return@BasicTextField
-            onSelectionChange(v.selection.min, v.selection.max)
-            if (v.selection.collapsed) {
-                val at = v.selection.start
-                val hit = highlights.filter { at >= it.range.first && at <= it.range.last + 1 }.flatMap { it.ids }
-                // FR-43, FR-45: a tap on a link is a link tap, inside a highlighted passage too, and the
-                // passage's comments stay one tap away.
-                val link = text.styles.firstOrNull { it.style == InlineStyle.LINK && at >= it.start && at <= it.end }
-                if (link != null) {
-                    onTapLink(link.destination, if (hit.isNotEmpty()) ({ onTapHighlight(hit) }) else null)
-                    return@BasicTextField
-                }
-                // FR-15: a tap elsewhere in a highlighted passage shows its comments.
-                if (hit.isNotEmpty()) onTapHighlight(hit)
+    val taps = if (!hasLinks && highlights.isEmpty()) Modifier else Modifier.pointerInput(text, highlights, gate) {
+        detectTapsWithoutConsuming { position ->
+            // FR-87: with text selected when the finger went down, the tap only clears the selection.
+            if (gate.selectedAtDown) return@detectTapsWithoutConsuming
+            val at = layout.result?.getOffsetForPosition(position) ?: return@detectTapsWithoutConsuming
+            val hit = highlights.filter { at >= it.range.first && at <= it.range.last + 1 }.flatMap { it.ids }
+            // FR-43, FR-45: a tap on a link is a link tap, inside a highlighted passage too, and the
+            // passage's comments stay one tap away.
+            val link = text.styles.firstOrNull { it.style == InlineStyle.LINK && at >= it.start && at <= it.end }
+            if (link != null) {
+                tapLink(link.destination, if (hit.isNotEmpty()) ({ tapHighlight(hit) }) else null)
+                return@detectTapsWithoutConsuming
             }
-        },
-        readOnly = true,
-        textStyle = style.copy(color = colors.onBackground),
-        visualTransformation = transformation,
-        cursorBrush = SolidColor(Color.Transparent),
-        modifier = Modifier.appendTextContextMenuComponents {
-            // FR-12: "Comment" in the selection menu.
-            if (selection != null) {
-                separator()
-                item(CommentMenuKey, label) {
-                    onComment()
-                    close()
-                }
-                separator()
-            }
-        },
-    )
+            // FR-15: a tap elsewhere in a highlighted passage shows its comments.
+            if (hit.isNotEmpty()) tapHighlight(hit)
+        }
+    }
+
+    Text(annotated, modifier = taps, style = style.copy(color = colors.onBackground), onTextLayout = { layout.result = it })
 }
 
-private fun annotate(
+/**
+ * §7, "Taps": a tap that consumes nothing, so the selection container still sees it, and ignores long
+ * presses, which select (FR-44): the finger goes up within the long-press timeout without moving
+ * beyond the touch slop.
+ */
+private suspend fun PointerInputScope.detectTapsWithoutConsuming(onTap: (Offset) -> Unit) = awaitEachGesture {
+    val down = awaitFirstDown(requireUnconsumed = false)
+    while (true) {
+        val event = awaitPointerEvent()
+        val change = event.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+        if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
+        if (change.uptimeMillis - down.uptimeMillis >= viewConfiguration.longPressTimeoutMillis) return@awaitEachGesture
+        if (change.changedToUpIgnoreConsumed()) {
+            onTap(change.position)
+            return@awaitEachGesture
+        }
+    }
+}
+
+/** The text with its inline styles and its highlights (FR-106; the jump emphasis, FR-107). */
+private fun styled(
     text: RenderedText,
     highlights: List<Highlight>,
     emphasized: String?,

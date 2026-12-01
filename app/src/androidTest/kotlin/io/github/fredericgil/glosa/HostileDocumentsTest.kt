@@ -4,13 +4,16 @@ package io.github.fredericgil.glosa
 import android.content.Intent
 import android.os.SystemClock
 import android.util.Log
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.fredericgil.glosa.ui.DOCUMENT_TAG
 import java.io.File
 import kotlin.test.assertTrue
 import org.junit.After
@@ -23,7 +26,8 @@ import org.junit.runner.RunWith
  * opened from a content URI as "Open with" does, shows its first screen of rendered text or an
  * error message within 10 seconds, without a crash. Each document starts with a title line, so the
  * first screen has text to look for; the hostile part starts on line 3. FR-66: the documents that
- * break a display limit give that limit's message.
+ * break a display limit give that limit's message. On the reading surface of v0.3 (docs/spec.md
+ * NFR-25), each document that renders then takes a long press and a drag across its first screen.
  */
 @RunWith(AndroidJUnit4::class)
 class HostileDocumentsTest {
@@ -52,18 +56,26 @@ class HostileDocumentsTest {
         val start = SystemClock.elapsedRealtime()
         rule.runOnUiThread { model.handleIntent(Intent(Intent.ACTION_VIEW, uri)) }
         rule.waitUntil(TIMEOUT) {
-            val matcher = if (message == null) {
-                SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText) and hasText(title, substring = true)
-            } else {
-                hasText(message)
-            }
+            val matcher = if (message == null) documentText(title) else hasText(message)
             rule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
         }
         val elapsed = SystemClock.elapsedRealtime() - start
         Log.i("HostileDocumentsTest", "document $n: $elapsed ms")
         assertTrue(elapsed <= TIMEOUT, "document $n took $elapsed ms")
         assertTrue(!rule.activity.isFinishing, "document $n closed the app")
+        if (message == null) selectAcrossTheFirstScreen(n, title)
         file.delete()
+    }
+
+    /** NFR-25 (v0.3): a long press on the title line and a drag to the bottom of the first screen select text. */
+    private fun selectAcrossTheFirstScreen(n: Int, title: String) {
+        val area = rule.onNode(hasTestTag(DOCUMENT_TAG)).fetchSemanticsNode().boundsInRoot
+        val from = rule.pointOf(title.substringBefore(' '))
+        // Above the band where dragging scrolls (FR-89), so the drag ends on the first screen.
+        rule.longPressAndDrag(from, Offset(area.center.x, area.bottom - with(rule.density) { 96.dp.toPx() }))
+        val bar = hasText(rule.activity.getString(R.string.action_comment)) and hasClickAction()
+        assertTrue(rule.onAllNodes(bar).fetchSemanticsNodes().isNotEmpty(), "document $n: the drag selected text")
+        assertTrue(!rule.activity.isFinishing, "document $n: the selection closed the app")
     }
 
     @After

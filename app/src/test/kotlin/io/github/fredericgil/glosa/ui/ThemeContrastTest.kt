@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.fredericgil.glosa.ui
 
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -12,7 +13,9 @@ import kotlin.test.assertTrue
 
 /**
  * docs/v0.2_spec.md NFR-21: both schemes set every colour role, none left at the default.
- * NFR-28, NFR-29: WCAG 2.2 AA contrast of every listed pair, in both schemes.
+ * NFR-28, NFR-29: WCAG 2.2 AA contrast of every listed pair, in both schemes; docs/spec.md NFR-28
+ * (v0.3) adds the selection colour as drawn, also over the highlight colour, and message M2 on the
+ * selection bar.
  */
 class ThemeContrastTest {
     private fun ratio(a: Color, b: Color): Double {
@@ -26,7 +29,7 @@ class ThemeContrastTest {
         if (r < min) failures += "$scheme $name: %.2f < %.1f".format(r, min)
     }
 
-    private fun pairs(scheme: String, c: ColorScheme, highlight: Color, emphasis: Color): List<String> {
+    private fun pairs(scheme: String, c: ColorScheme, highlight: Color, emphasis: Color, selection: TextSelectionColors): List<String> {
         val f = mutableListOf<String>()
         val surfaces = mapOf(
             "background" to c.background,
@@ -53,13 +56,25 @@ class ThemeContrastTest {
         check(scheme, f, "snackbar text", c.inverseOnSurface, c.inverseSurface, 4.5)
         check(scheme, f, "snackbar action", c.inversePrimary, c.inverseSurface, 4.5)
         check(scheme, f, "error text", c.error, c.background, 4.5)
+        // FR-85: M2 in the error colour on the selection bar (surfaceContainer).
+        check(scheme, f, "M2 on the selection bar", c.error, c.surfaceContainer, 4.5)
+        check(scheme, f, "line range on the selection bar", c.onSurface, c.surfaceContainer, 4.5)
+        // The selection is drawn behind the text and a highlight's background over it (the text draws its
+        // span backgrounds after the selection); both orders are checked.
+        val selected = selection.backgroundColor.compositeOver(c.background)
+        check(scheme, f, "text on the selection", c.onBackground, selected, 4.5)
+        check(scheme, f, "link on the selection", c.primary, selected, 4.5)
+        check(scheme, f, "text on the selection under a highlight", c.onBackground, highlight.compositeOver(selected), 4.5)
+        check(scheme, f, "text on the selection over a highlight", c.onBackground, selection.backgroundColor.compositeOver(highlight.compositeOver(c.background)), 4.5)
+        check(scheme, f, "text on the selection in a code block", c.onBackground, selection.backgroundColor.compositeOver(c.surfaceVariant), 4.5)
+        check(scheme, f, "selection handle on the background", selection.handleColor, c.background, 3.0)
         return f
     }
 
     @Test
     fun everyPairMeetsWcagAa() {
-        val failures = pairs("light", GlosaLight, HighlightLight, HighlightEmphasisLight) +
-            pairs("dark", GlosaDark, HighlightDark, HighlightEmphasisDark)
+        val failures = pairs("light", GlosaLight, HighlightLight, HighlightEmphasisLight, SelectionLight) +
+            pairs("dark", GlosaDark, HighlightDark, HighlightEmphasisDark, SelectionDark)
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
     }
 

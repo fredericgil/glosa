@@ -2,9 +2,6 @@
 package io.github.fredericgil.glosa
 
 import android.content.Intent
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModelProvider
@@ -42,8 +39,7 @@ class OpenOverPageTest {
         rule.waitUntil(10_000) { model.screen is Screen.Document }
         assertTrue(model.pages.isEmpty(), "pages still open: ${model.pages}")
         rule.waitUntil(10_000) {
-            rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText) and hasText("Shown at once."))
-                .fetchSemanticsNodes().isNotEmpty()
+            rule.onAllNodes(documentText("Shown at once.")).fetchSemanticsNodes().isNotEmpty()
         }
         file.delete()
     }

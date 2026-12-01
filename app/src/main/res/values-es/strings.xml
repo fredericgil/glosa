@@ -18,6 +18,8 @@
     <string name="list_empty">Aún no hay comentarios. Selecciona texto para añadir uno.</string>
     <string name="anchor_line">Línea %1$d</string>
     <string name="anchor_lines">Líneas %1$d–%2$d</string>
+    <string name="selection_line">Selección: línea %1$d</string>
+    <string name="selection_lines">Selección: líneas de la %1$d a la %2$d</string>
     <string name="export_title">Exportar comentarios</string>
     <string name="action_share_file">Compartir fichero</string>
     <string name="action_save_file">Guardar fichero</string>
@@ -46,7 +48,7 @@
         <item quantity="many">¿Quitar este documento y sus %d comentarios de la app? El fichero original no se toca.</item>
         <item quantity="other">¿Quitar este documento y sus %d comentarios de la app? El fichero original no se toca.</item>
     </plurals>
-    <string name="msg_m2">La selección es demasiado larga para un comentario (máx. 4096 caracteres).</string>
+    <string name="msg_m2">Demasiado largo para comentar: máx. 4096 caracteres.</string>
     <string name="msg_m3">No se puede abrir este fichero: no es texto UTF-8 o supera 1 MB.</string>
     <string name="msg_m4">Comparte el fichero, no su texto.</string>
     <string name="msg_m5">Los comentarios de este documento se guardaron con una versión más nueva de Glosa y no se pueden abrir aquí.</string>

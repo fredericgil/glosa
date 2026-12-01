@@ -2,6 +2,8 @@
 package io.github.fredericgil.glosa
 
 import android.net.Uri
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -9,6 +11,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.fredericgil.glosa.anchoring.Anchor
 import java.io.File
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -16,10 +20,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * docs/v0.2_spec.md FR-11, FR-43, FR-44, FR-45, FR-51, FR-64: a tap on a link asks first; inside a
- * commented passage the comments stay one tap away; a long press opens nothing; an address with a
- * user part before the host names the site it really goes to; an address with hidden characters
- * warns about them.
+ * docs/spec.md FR-11, FR-43, FR-44, FR-45, FR-51, FR-64: a tap on a link asks first; inside a
+ * commented passage the comments stay one tap away; a long press selects and opens nothing; an
+ * address with a user part before the host names the site it really goes to; an address with hidden
+ * characters warns about them. FR-87: while text is selected, a tap on a link only clears the
+ * selection. Run on the reading surface of v0.3 (§7).
  */
 @RunWith(AndroidJUnit4::class)
 class LinkTapUiTest {
@@ -77,11 +82,30 @@ class LinkTapUiTest {
         rule.onNodeWithText(text(R.string.action_show_comments)).assertDoesNotExist()
     }
 
+    private fun selectionBarShown() =
+        rule.onAllNodes(hasText(text(R.string.action_comment)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
+
     @Test
-    fun aLongPressOnALinkOpensNothing() {
+    fun aLongPressOnALinkSelectsAndOpensNothing() {
         rule.touchWord("map", long = true)
         rule.onNodeWithText(text(R.string.dialog_d4)).assertDoesNotExist()
         rule.onNodeWithText("Map comment").assertDoesNotExist()
+        // FR-44: the long press started a selection, on line 3.
+        rule.onNodeWithText(rule.activity.getString(R.string.anchor_line, 3)).assertExists()
+    }
+
+    @Test
+    fun whileTextIsSelectedATapOnALinkOnlyClearsTheSelection() {
+        rule.touchWord("today", long = true)
+        assertTrue(selectionBarShown(), "the long press selected text")
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.touchWord("site")
+        rule.onNodeWithText(text(R.string.dialog_d4)).assertDoesNotExist()
+        assertFalse(selectionBarShown(), "the tap cleared the selection")
+        // With nothing selected, the next tap acts as FR-11 says.
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.touchWord("site")
+        rule.onNodeWithText(text(R.string.dialog_d4)).assertExists()
     }
 
     @Test
