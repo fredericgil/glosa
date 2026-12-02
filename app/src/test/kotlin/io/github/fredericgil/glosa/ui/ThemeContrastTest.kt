@@ -15,7 +15,8 @@ import kotlin.test.assertTrue
  * docs/v0.2_spec.md NFR-21: both schemes set every colour role, none left at the default.
  * NFR-28, NFR-29: WCAG 2.2 AA contrast of every listed pair, in both schemes; docs/spec.md NFR-28
  * (v0.3) adds the selection colour as drawn, also over the highlight colour, and message M2 on the
- * selection bar.
+ * selection bar; every combination of highlight, jump emphasis, selection and code-block background
+ * (decisions.md 2026-12-02 — v0.3 code freeze: the accessibility review).
  */
 class ThemeContrastTest {
     private fun ratio(a: Color, b: Color): Double {
@@ -29,7 +30,7 @@ class ThemeContrastTest {
         if (r < min) failures += "$scheme $name: %.2f < %.1f".format(r, min)
     }
 
-    private fun pairs(scheme: String, c: ColorScheme, highlight: Color, emphasis: Color, selection: TextSelectionColors): List<String> {
+    private fun pairs(scheme: String, c: ColorScheme, highlight: (strong: Boolean, code: Boolean) -> Color, selection: TextSelectionColors): List<String> {
         val f = mutableListOf<String>()
         val surfaces = mapOf(
             "background" to c.background,
@@ -45,9 +46,6 @@ class ThemeContrastTest {
             check(scheme, f, "icons on $bgName", c.onSurfaceVariant, bg, 3.0)
             check(scheme, f, "control outline on $bgName", c.outline, bg, 3.0)
         }
-        check(scheme, f, "text on highlight", c.onBackground, highlight.compositeOver(c.background), 4.5)
-        check(scheme, f, "text on emphasised highlight", c.onBackground, emphasis.compositeOver(c.background), 4.5)
-        check(scheme, f, "link on highlight", c.primary, highlight.compositeOver(c.background), 4.5)
         check(scheme, f, "text on code block", c.onBackground, c.surfaceVariant, 4.5)
         check(scheme, f, "secondary text on code block", c.onSurfaceVariant, c.surfaceVariant, 4.5)
         check(scheme, f, "text on primary (buttons)", c.onPrimary, c.primary, 4.5)
@@ -60,21 +58,28 @@ class ThemeContrastTest {
         check(scheme, f, "M2 on the selection bar", c.error, c.surfaceContainer, 4.5)
         check(scheme, f, "line range on the selection bar", c.onSurface, c.surfaceContainer, 4.5)
         // The selection is drawn behind the text and a highlight's background over it (the text draws its
-        // span backgrounds after the selection); both orders are checked.
-        val selected = selection.backgroundColor.compositeOver(c.background)
-        check(scheme, f, "text on the selection", c.onBackground, selected, 4.5)
-        check(scheme, f, "link on the selection", c.primary, selected, 4.5)
-        check(scheme, f, "text on the selection under a highlight", c.onBackground, highlight.compositeOver(selected), 4.5)
-        check(scheme, f, "text on the selection over a highlight", c.onBackground, selection.backgroundColor.compositeOver(highlight.compositeOver(c.background)), 4.5)
-        check(scheme, f, "text on the selection in a code block", c.onBackground, selection.backgroundColor.compositeOver(c.surfaceVariant), 4.5)
+        // span backgrounds after the selection); both orders are checked. Inside a highlight, links are
+        // drawn in the body colour (DocumentScreen's styled()), so the body-text pairs cover them.
+        val sel = selection.backgroundColor
+        for ((baseName, base) in listOf("background" to c.background, "code block" to c.surfaceVariant)) {
+            val code = base == c.surfaceVariant
+            check(scheme, f, "text on the selection on $baseName", c.onBackground, sel.compositeOver(base), 4.5)
+            for ((kind, strong) in listOf("highlight" to false, "emphasis" to true)) {
+                val h = highlight(strong, code)
+                check(scheme, f, "text on $kind on $baseName", c.onBackground, h.compositeOver(base), 4.5)
+                check(scheme, f, "text on $kind over the selection on $baseName", c.onBackground, h.compositeOver(sel.compositeOver(base)), 4.5)
+                check(scheme, f, "text on the selection over $kind on $baseName", c.onBackground, sel.compositeOver(h.compositeOver(base)), 4.5)
+            }
+        }
+        check(scheme, f, "link on the selection", c.primary, sel.compositeOver(c.background), 4.5)
         check(scheme, f, "selection handle on the background", selection.handleColor, c.background, 3.0)
         return f
     }
 
     @Test
     fun everyPairMeetsWcagAa() {
-        val failures = pairs("light", GlosaLight, HighlightLight, HighlightEmphasisLight, SelectionLight) +
-            pairs("dark", GlosaDark, HighlightDark, HighlightEmphasisDark, SelectionDark)
+        val failures = pairs("light", GlosaLight, { strong, code -> highlightColor(strong, dark = false, code = code) }, SelectionLight) +
+            pairs("dark", GlosaDark, { strong, code -> highlightColor(strong, dark = true, code = code) }, SelectionDark)
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
     }
 

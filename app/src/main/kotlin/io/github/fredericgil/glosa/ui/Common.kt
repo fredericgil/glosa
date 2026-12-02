@@ -3,6 +3,9 @@ package io.github.fredericgil.glosa.ui
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -19,9 +22,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -88,3 +93,43 @@ fun Modifier.edgeFade(state: ScrollState, color: Color, width: Dp = 24.dp): Modi
         )
     }
 }
+
+/**
+ * Two buttons side by side at equal widths while both labels fit on one line in half the width;
+ * otherwise one above the other at full width, so that at the largest text sizes no label breaks
+ * inside a word or is clipped (NFR-26; docs/spec.md §5, small screens and large fonts).
+ */
+@Composable
+fun ButtonPair(modifier: Modifier = Modifier, spacing: Dp = 8.dp, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        check(measurables.size == 2) { "ButtonPair takes two buttons" }
+        val gap = spacing.roundToPx()
+        val width = constraints.maxWidth
+        val half = (width - gap) / 2
+        val sideBySide = constraints.hasBoundedWidth && measurables.all { it.maxIntrinsicWidth(Constraints.Infinity) <= half }
+        if (sideBySide) {
+            val placeables = measurables.map { it.measure(Constraints(minWidth = half, maxWidth = half, maxHeight = constraints.maxHeight)) }
+            val height = placeables.maxOf { it.height }
+            layout(width, height) {
+                placeables[0].placeRelative(0, (height - placeables[0].height) / 2)
+                placeables[1].placeRelative(half + gap, (height - placeables[1].height) / 2)
+            }
+        } else {
+            val full = if (constraints.hasBoundedWidth) width else measurables.maxOf { it.maxIntrinsicWidth(Constraints.Infinity) }
+            val placeables = measurables.map { it.measure(Constraints(minWidth = full, maxWidth = full)) }
+            layout(full, placeables[0].height + gap + placeables[1].height) {
+                placeables[0].placeRelative(0, 0)
+                placeables[1].placeRelative(0, placeables[0].height + gap)
+            }
+        }
+    }
+}
+
+/**
+ * The height of the system navigation bar in the current window. Read it in the screen, outside a
+ * Material 3 modal bottom sheet: inside, the sheet marks the insets as used without padding its
+ * content, and its own window reports none, so `navigationBarsPadding()` there gives nothing (§5,
+ * comment list; NFR-26).
+ */
+@Composable
+fun navigationBarHeight(): Dp = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()

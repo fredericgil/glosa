@@ -129,7 +129,22 @@ val HighlightDark = Color(0x40E8B04B)
 
 /** A passage just jumped to from the comment list (FR-18). */
 val HighlightEmphasisLight = Color(0xCCE8B04B)
-val HighlightEmphasisDark = Color(0x70E8B04B)
+
+/**
+ * NFR-28, dark scheme: the light amber lifts the background towards the text, so with the selection
+ * under or over it the jump emphasis, and any highlight on a code block's background, fall below
+ * 4.5:1. They use a darker amber instead (docs/spec.md §7, Colours).
+ */
+val HighlightEmphasisDark = Color(0xE06B4208)
+val HighlightCodeDark = Color(0xA05E3A06)
+val HighlightEmphasisCodeDark = Color(0xF05E3A06)
+
+/** The background of a commented passage: [strong] while emphasised (FR-107), [code] on a code block's background. */
+fun highlightColor(strong: Boolean, dark: Boolean, code: Boolean): Color = when {
+    !dark -> if (strong) HighlightEmphasisLight else HighlightLight
+    code -> if (strong) HighlightEmphasisCodeDark else HighlightCodeDark
+    else -> if (strong) HighlightEmphasisDark else HighlightDark
+}
 
 /**
  * NFR-28: the selection, drawn behind the text (and under a highlight's background, which the text

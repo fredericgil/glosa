@@ -235,7 +235,9 @@ private fun App(model: AppViewModel) {
             onDismissRequest = { pendingLink = null },
             title = { Text(stringResource(R.string.dialog_d4)) },
             text = {
-                Column(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
+                // The dialog gives its text the room left by the title and the buttons, and it scrolls
+                // there, so at the largest sizes the address still shows below the warnings (NFR-26).
+                Column(Modifier.verticalScroll(rememberScrollState())) {
                     // FR-51: an address with a user part before the host names the site it really goes to.
                     link.realHost?.let { host ->
                         Text(
@@ -269,17 +271,17 @@ private fun App(model: AppViewModel) {
                     }
                 }) { Text(stringResource(R.string.action_open_link)) }
             },
+            // The buttons go straight into the dialog's own button row, which moves a button to a new
+            // line when it does not fit (NFR-26); a Row of their own would squeeze Cancel instead.
             dismissButton = {
-                Row {
-                    // FR-43: the comments of the passage the link lies in.
-                    pending.showComments?.let { show ->
-                        TextButton(onClick = {
-                            pendingLink = null
-                            show()
-                        }) { Text(stringResource(R.string.action_show_comments)) }
-                    }
-                    TextButton(onClick = { pendingLink = null }) { Text(stringResource(R.string.action_cancel)) }
+                // FR-43: the comments of the passage the link lies in.
+                pending.showComments?.let { show ->
+                    TextButton(onClick = {
+                        pendingLink = null
+                        show()
+                    }) { Text(stringResource(R.string.action_show_comments)) }
                 }
+                TextButton(onClick = { pendingLink = null }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }

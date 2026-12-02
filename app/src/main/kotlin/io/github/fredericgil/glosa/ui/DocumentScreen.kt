@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.contextmenu.builder.item
 import androidx.compose.foundation.text.contextmenu.data.TextContextMenuKeys
@@ -494,19 +495,20 @@ fun DocumentScreen(
             onDismissRequest = { exporting = false },
             title = { Text(stringResource(R.string.export_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // NFR-26: the buttons stack when a label does not fit, and the content scrolls.
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(pluralStringResource(R.plurals.export_body, state.comments.size, state.comments.size))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { exporting = false; copyText() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_copy)) }
-                        OutlinedButton(onClick = { exporting = false; shareText() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_share)) }
+                    ButtonPair {
+                        OutlinedButton(onClick = { exporting = false; copyText() }) { Text(stringResource(R.string.action_copy)) }
+                        OutlinedButton(onClick = { exporting = false; shareText() }) { Text(stringResource(R.string.action_share)) }
                     }
                     Text(stringResource(R.string.export_file_body), modifier = Modifier.padding(top = 8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { exporting = false; shareFile() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_share_file)) }
+                    ButtonPair {
+                        OutlinedButton(onClick = { exporting = false; shareFile() }) { Text(stringResource(R.string.action_share_file)) }
                         OutlinedButton(onClick = {
                             exporting = false
                             model.annotatedCopy()?.let { (name, _) -> saveLauncher.launch(name) }
-                        }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.action_save_file)) }
+                        }) { Text(stringResource(R.string.action_save_file)) }
                     }
                 }
             },
@@ -587,7 +589,10 @@ private fun CommentList(
     onDeleteAll: () -> Unit,
 ) {
     val scale = LocalTextScale.current
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    val navigationBar = navigationBarHeight()
+    // §5: the list ends above the system navigation bar (NFR-26). Opened half way, a long list would
+    // run off the bottom of the screen and show through the bar, so it opens at its full height.
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         // FR-52: the title says whether the list shows all comments, one passage's or one block's, with the count.
         // FR-53: "Delete all comments" sits in its menu, only in the full list and while there are comments.
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -603,13 +608,13 @@ private fun CommentList(
         if (comments.isEmpty()) {
             Text(
                 stringResource(R.string.list_empty),
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp).navigationBarsPadding(),
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp + navigationBar),
                 style = MaterialTheme.typography.bodyLarge.scaledBy(scale),
             )
             return@ModalBottomSheet
         }
         HorizontalDivider()
-        LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+        LazyColumn(Modifier.padding(bottom = navigationBar), contentPadding = PaddingValues(bottom = 24.dp)) {
             items(comments, key = { it.comment.id }) { l ->
                 val c = l.comment
                 Column(Modifier.fillMaxWidth().clickable { onJump(l) }.padding(start = 24.dp, end = 8.dp, top = 12.dp)) {
@@ -634,7 +639,6 @@ private fun CommentList(
                 }
                 HorizontalDivider()
             }
-            item { Spacer(Modifier.navigationBarsPadding()) }
         }
     }
 }
@@ -824,7 +828,7 @@ private fun BlockText(
     val emphasis = emphasized?.takeIf { id -> highlights.any { it.commentId == id } }
     // §7, "Source positions": built inside the item.
     val annotated = remember(ref, text, highlights, emphasis, colors, dark) {
-        marked(ref, styled(text, highlights, emphasis, colors.primary, colors.surfaceVariant, dark))
+        marked(ref, styled(text, highlights, emphasis, colors.primary, colors.onBackground, colors.surfaceVariant, dark, kind == BlockKind.CODE))
     }
     val layout = remember { LayoutHolder() }
     val index by rememberUpdatedState(passages)
@@ -896,14 +900,20 @@ private suspend fun PointerInputScope.detectTapsWithoutConsuming(onTap: (Offset)
     }
 }
 
-/** The text with its inline styles and its highlights (FR-106), [emphasis] stronger (FR-107). */
+/**
+ * The text with its inline styles and its highlights (FR-106), [emphasis] stronger (FR-107). Inside a
+ * highlight, link text takes the [body] colour and keeps its underline (NFR-28); [inCodeBlock]: the
+ * text sits on a code block's background.
+ */
 private fun styled(
     text: RenderedText,
     highlights: List<Highlight>,
     emphasis: String?,
     link: Color,
+    body: Color,
     codeBackground: Color,
     dark: Boolean,
+    inCodeBlock: Boolean,
 ): AnnotatedString = buildAnnotatedString {
     append(text.text)
     for (s in text.styles) {
@@ -919,13 +929,7 @@ private fun styled(
     }
     // The emphasised passage last, so a passage overlapping it does not cover its emphasis.
     for (h in highlights.sortedBy { it.commentId == emphasis }) {
-        val strong = h.commentId == emphasis
-        val color = when {
-            strong && dark -> HighlightEmphasisDark
-            strong -> HighlightEmphasisLight
-            dark -> HighlightDark
-            else -> HighlightLight
-        }
-        addStyle(SpanStyle(background = color), h.start, h.endExclusive)
+        val color = highlightColor(strong = h.commentId == emphasis, dark = dark, code = inCodeBlock)
+        addStyle(SpanStyle(color = body, background = color), h.start, h.endExclusive)
     }
 }
