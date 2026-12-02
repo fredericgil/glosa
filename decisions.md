@@ -111,6 +111,7 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-12-01 | [v0.3 design freeze: the PO's answers on the product design](#2026-12-01--v03-design-freeze-the-pos-answers-on-the-product-design) | Product | Proposal |
 | 2026-12-01 | [v0.3 spec freeze: the PO's answers on the reviews; Select all removed](#2026-12-01--v03-spec-freeze-the-pos-answers-on-the-reviews-select-all-removed) | Product | Found |
 | 2026-12-02 | [Usage limits: one agent at a time, a context budget, session cut points](#2026-12-02--usage-limits-one-agent-at-a-time-a-context-budget-session-cut-points) | Process | Proposal |
+| 2026-12-02 | [v0.3 target date: 2026-12-11](#2026-12-02--v03-target-date-2026-12-11) | Release | Proposal |
 
 ## Entries
 
@@ -1171,3 +1172,12 @@ Superseded entries keep their place, with their status saying what replaced them
   - (5) the producer's session is cut at the end of each group of tasks, once `STATUS.md` and `TRACKER.md` are up to date, and the PO starts a new one; within a session, files are read by ranges and long outputs filtered.
 - **Context:** on 2026-12-01 agents running two at a time hit the account's 5-hour limit twice. The tracker's figures: about 381k tokens for the new reading surface, 229k for its taps and TalkBack, 213k for the feasibility tests, about 270k for each spec-freeze reviewer and 78k to 125k for each core task; the producer's long session also sends its whole context again on every turn. The PO asked whether a budget would lower the quality of the code. The best findings of the day came from reading beyond the brief (an overflow in `SourceIndex`; how Compose 1.13's selection behaves), so the budget limits the spec and exploration, not the code a developer changes, and the reviewers keep reading in full.
 - **Consequences:** tasks no longer run in parallel, so the build takes longer in elapsed time. The v0.3 retro compares the agents' figures before and after this entry (C14). `CLAUDE.md` (Process from v0.3, Agents) points here.
+
+---
+
+### 2026-12-02 — v0.3 target date: 2026-12-11
+
+- **Status:** active
+- **Decision:** v0.3 is published on Friday 2026-12-11. Milestones: the build ends by 2026-12-04; code freeze on 2026-12-07, after the reviewers, the device tests and the PO's long reading session; the release candidate runs on the PO's phone from 2026-12-08 to 2026-12-10; the release key signs and the release is published on 2026-12-11. If the plan slips, the date moves before anything is cut, and a Should is cut only if the PO decides it, as for v0.2.0.
+- **Context:** the spec freeze left the date open until the feasibility task of the new reading surface reported (decisions.md 2026-12-01 — v0.3 spec freeze, point 7). It reported on 2026-12-01 with every check passed on Android 16 and 8.0, and by 2026-12-02 nine of the eleven build tasks were done; the producer proposed the date and the PO accepted it.
+- **Consequences:** the Brief's time horizon (§11) gets the v0.3 line; the release checklist's work for v0.3 is planned against these dates.

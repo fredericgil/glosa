@@ -182,7 +182,8 @@ Documents may contain project details. Each document and its comments stay on th
 
 Short iterations, as soon as possible. The reason: Glosa helps projects that work with an AI agent move forward, and that includes improving Glosa itself, so a usable MVP came first (PO, 2026-11-19). This Brief was reviewed with Glosa.
 - **v0.1:** target 2026-11-25 (decisions.md 2026-11-18); delivered on 2026-11-18.
-- **v0.2.0 (public release):** 2026-11-30 (decisions.md 2026-11-19 — v0.2.0 release details).
+- **v0.2.0 (public release):** target 2026-11-30 (decisions.md 2026-11-19 — v0.2.0 release details); published on 2026-11-29.
+- **v0.3:** target 2026-12-11 (decisions.md 2026-12-02 — v0.3 target date: 2026-12-11).
 
 ## 12. Pending decisions
 
@@ -199,6 +200,7 @@ Short iterations, as soon as possible. The reason: Glosa helps projects that wor
 
 ## Document history
 
+- **2026-12-02** — §11 Time horizon: the v0.3 target date, and the publication date of v0.2.0. Reviewed by the producer against the PO's decision.
 - **2026-12-01** — the header, §7 (v0.3's spec at baseline), A9 (the Language row on Android 13 and later), §9 Stored (the reading position) and the wording of the security findings follow the v0.3 spec (`docs/spec.md`, baseline 2026-12-01; decisions.md 2026-12-01 — v0.3 spec freeze: the PO's answers on the reviews; Select all removed). Reviewed by the producer against the spec and the coherence-reviewer's report.
 - **2026-11-30** — §7 Scope: v0.2.0 marked as published; v0.3 and v0.4 added from decisions.md 2026-11-30 — v0.3 scope: comment better; several rounds move to v0.4; resolved comments and re-anchoring move from "Later" to v0.4. Reviewed by the producer against the PO's decision.
 - **2026-11-28** — §1 Review effort gives the results of the four timed reviews, and PD9 says the private working files were removed from the history (decisions.md 2026-11-19 — Publication readiness: README, measured problem, atomic requirements, verified sources, history (PD9), point 3; 2026-11-22 — Working files kept private). Reviewed by the PO; no scope change.
