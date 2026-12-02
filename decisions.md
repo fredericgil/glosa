@@ -112,6 +112,9 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-12-01 | [v0.3 spec freeze: the PO's answers on the reviews; Select all removed](#2026-12-01--v03-spec-freeze-the-pos-answers-on-the-reviews-select-all-removed) | Product | Found |
 | 2026-12-02 | [Usage limits: one agent at a time, a context budget, session cut points](#2026-12-02--usage-limits-one-agent-at-a-time-a-context-budget-session-cut-points) | Process | Proposal |
 | 2026-12-02 | [v0.3 target date: 2026-12-11](#2026-12-02--v03-target-date-2026-12-11) | Release | Proposal |
+| 2026-12-02 | [v0.3 code freeze: three visible changes from the build](#2026-12-02--v03-code-freeze-three-visible-changes-from-the-build) | Product | Found |
+| 2026-12-02 | [v0.3 release candidate: "Glosa RC" beside the published app](#2026-12-02--v03-release-candidate-glosa-rc-beside-the-published-app) | Release | Proposal |
+| 2026-12-02 | [v0.3 code freeze: the security review's findings](#2026-12-02--v03-code-freeze-the-security-reviews-findings) | Security | Found |
 
 ## Entries
 
@@ -1203,3 +1206,18 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Decision:** the build has a third type, `rc`: the release build with its own applicationId (`io.github.fredericgil.glosa.rc`) and name ("Glosa RC"), signed with the debug key. The PO installs it beside the published Glosa and uses it for the long reading session before code freeze and as the release candidate after it (decisions.md 2026-11-29 — v0.2.0 postmortem, C9). In it the PO reads only the documents a PO would read in this phase: the reviewers' findings that need a decision and v0.3's public texts.
 - **Why:** the PO's phone holds v0.2.0 signed with the release key; a build with the same applicationId and another key cannot install over it, and uninstalling v0.2.0 would delete the PO's comments. The release key signs only once, at the end.
 - **Consequences:** the two apps keep their data apart, and Android asks which one opens a file. The release APK is unchanged by the new type; the published v0.3.0 installs over v0.2.0 and keeps its data. The release checklist gets the release candidate step (TK-16).
+
+---
+
+### 2026-12-02 — v0.3 code freeze: the security review's findings
+
+- **Status:** active
+- **Decision:** from the code-freeze security review (🔴 0 · 🟡 4 · 🟢 2):
+  - (1) link reference definitions and the info string of a code block's opening fence are drawn as visible text, so a selection across blocks cannot carry into the quote a line the reviewer has not seen. A definition shows as plain text, as written, like raw HTML (FR-09). A code block with an info string shows the whole string as a small label at the top of the block;
+  - (2) each read of a received file runs on its own thread, so reads left behind by a provider that never returns cannot use up the shared pool and stop later opens;
+  - (3) the annotated copy is written outside the storage thread, so a provider that hangs while saving it cannot hold back comment saves;
+  - (4) a very long selection is measured on the Android 8.0 emulator before anything is decided about it;
+  - (5) and (6), hardening: a fingerprint in the recents index is accepted only as 64 hex characters, and the Language row opens only a system app's screen.
+- **Context:** finding 1 comes from v0.3's selection across blocks. The quote is the source text between the selection's two ends (§3.2), and these two kinds of line are in the source but not drawn, which breaks §3.4's promise that nothing the reviewer cannot see reaches the agent; v0.2's one-block selections could not contain them. The PO's documents come from the AI agent, so the practical risk for the PO is low, but Glosa is public. Finding 3 could lose comments in rare cases; finding 2 needs a malicious app and affects availability only. The producer recommended fixing the three; the PO chose to fix them.
+- **Alternatives discarded:** for (1), accepting it as an extension of F11's residual risk (the export already marks quotes as data); showing the whole quote in the editor (the reviewer would still have to notice the hidden line); marking undrawn lines in the export (the reviewer still would not see them). For (2) and (3), accepting the risk.
+- **Consequences:** (1) is a visible change: the spec gets two requirements as changes after baseline, and NFR-38's comparison counts it as a listed change; documents with reference-style links show their definitions. (2), (3), (5) and (6) change nothing the reviewer sees. The public audit `docs/verification/v0.3_security_audit.md` records the findings and their outcome. The architect, accessibility and coherence reviewers run after the fixes.
