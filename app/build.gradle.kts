@@ -18,8 +18,8 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         // NFR-34
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -32,6 +32,14 @@ android {
             // RC-01: no signing settings. The build gives the same unsigned APK here and on F-Droid's
             // servers; the PO signs it with scripts/sign_release.sh and the release key.
             vcsInfo.include = false
+        }
+        // Release candidate (decisions.md 2026-12-02 — v0.3 release candidate: "Glosa RC" beside the
+        // published app): built like the release, with its own applicationId and name (src/rc) so it
+        // installs beside the published Glosa, and signed with the debug key, never the release key.
+        create("rc") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".rc"
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

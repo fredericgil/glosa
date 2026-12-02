@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Release candidate only: the name that tells it apart from the published Glosa installed beside it. -->
+<resources>
+    <string name="app_name" translatable="false">Glosa RC</string>
+</resources>
