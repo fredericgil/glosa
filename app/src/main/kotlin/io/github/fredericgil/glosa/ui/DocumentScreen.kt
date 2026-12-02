@@ -301,7 +301,7 @@ fun DocumentScreen(
     // the block's source text is too long.
     fun commentOnBlock(ref: TextRef) {
         val range = document.passageOf(ref) ?: return
-        if (range.last + 1 - range.first > Anchor.MAX_SELECTED_LENGTH) {
+        if (sourceIndex.summary(range).tooLong) {
             scope.launch { snackbar.showSnackbar(m2) }
             return
         }

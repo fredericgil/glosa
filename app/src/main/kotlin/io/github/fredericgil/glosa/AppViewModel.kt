@@ -95,6 +95,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val storage = Dispatchers.IO.limitedParallelism(1)
 
     /**
+     * FR-66, FR-67: documents are decoded and rendered here, one at a time. A render cannot be
+     * interrupted, so one that an open left behind (a new open, Cancel, Back) runs to its end; without
+     * this limit, opens sent in a loop would render side by side until memory ran out (architect's
+     * review of v0.3 at code freeze, finding 2).
+     */
+    private val rendering = Dispatchers.Default.limitedParallelism(1)
+
+    /**
      * FR-73 to FR-75, FR-105: the number of the open in progress. Every new open, Cancel, Back and any
      * other screen that replaces an open takes a new number, so whatever an older open reads later is
      * discarded: the number is checked on [storage] right before the copy is stored, and again before
@@ -199,7 +207,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /**
      * FR-01, FR-02: read the whole file once, keep a private copy (FR-05), show its comments (FR-04).
      * NFR-35: only the cleaned name is shown, stored and exported. FR-71 to FR-76: the file is read on
-     * Dispatchers.IO while the loading screen watches it: LD2 after 10 s without the whole file, and
+     * a thread of its own ([receive]) while the loading screen watches it: LD2 after 10 s without the whole file, and
      * message M14 after 30 s without data.
      */
     fun open(uri: Uri) {
@@ -208,7 +216,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             when (val arrival = receive(resolver, uri, opening)) {
                 Arrival.Stalled -> Screen.Error(R.string.msg_m14)
                 Arrival.Unreadable -> Screen.Error(R.string.msg_m3)
-                is Arrival.File -> when (val r = withContext(Dispatchers.Default) { DocumentText.decode(arrival.bytes) }) {
+                is Arrival.File -> when (val r = withContext(rendering) { DocumentText.decode(arrival.bytes) }) {
                     DocumentText.Result.Rejected -> Screen.Error(R.string.msg_m3)
                     is DocumentText.Result.Ok -> shown(opening.id, arrival.name, r.document)
                 }
@@ -223,14 +231,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * FR-66, FR-67: renders the document and checks the display limits on Dispatchers.Default; a
+     * FR-66, FR-67: renders the document and checks the display limits on [rendering]; a
      * document that can't be shown gets its message and is not stored. Then, on [storage] and only
      * while open [id] is still the current one (FR-73, FR-75, FR-105), reads its comment file and
      * stores the copy (FR-04, FR-05). Returns null for an open that is no longer the current one.
      * FR-79, FR-80: the screen carries the version's saved reading position, if it fits the document.
      */
     private suspend fun shown(id: Long, name: String, text: DocumentText): Screen? {
-        val rendered = when (val drawn = withContext(Dispatchers.Default) { draw(text) }) {
+        val rendered = when (val drawn = withContext(rendering) { draw(text) }) {
             is Drawn.Refused -> return drawn.message
             is Drawn.Shown -> drawn.document
         }
@@ -309,7 +317,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun saveReadingPosition() {
         val doc = screen as? Screen.Document ?: return
         val kept = latest?.takeIf { it.openId == doc.openId } ?: return
-        viewModelScope.launch(storage) { store.savePosition(kept.sha256, kept.position) }
+        viewModelScope.launch(storage) {
+            try {
+                store.savePosition(kept.sha256, kept.position)
+            } catch (_: IOException) {
+                // §3.1: a position that cannot be written, for example with the storage full, is dropped.
+            }
+        }
     }
 
     /** FR-27. */
@@ -399,7 +413,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Keeps top-level fields other tools added to an existing file (MRSF requires it). */
     private fun review(doc: Screen.Document, comments: List<Comment>): ReviewFile =
-        doc.stored?.copy(document = doc.name, app = appVersion, comments = comments)
+        doc.stored?.copy(document = doc.name, documentSha256 = doc.text.sha256, app = appVersion, comments = comments)
             ?: ReviewFile(doc.name, doc.text.sha256, appVersion, comments)
 
     /**
@@ -466,12 +480,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun receive(resolver: ContentResolver, uri: Uri, opening: Opening): Arrival {
         val watchdog = OpenWatchdog(SystemClock.elapsedRealtime())
         val arrival = CompletableDeferred<Arrival>()
-        thread(name = "Glosa open ${opening.id}", isDaemon = true) {
-            try {
-                arrival.complete(read(resolver, uri, opening, watchdog))
-            } catch (_: Exception) {
-                arrival.complete(Arrival.Unreadable)
+        try {
+            thread(name = "Glosa open ${opening.id}", isDaemon = true) {
+                try {
+                    arrival.complete(read(resolver, uri, opening, watchdog))
+                } catch (_: Exception) {
+                    arrival.complete(Arrival.Unreadable)
+                }
             }
+        } catch (_: Throwable) {
+            // No thread could be started (out of memory or threads): the open fails like an unreadable file.
+            opening.stop()
+            return Arrival.Unreadable
         }
         while (true) {
             withTimeoutOrNull(WATCH_MS) { arrival.await() }?.let { return it }
