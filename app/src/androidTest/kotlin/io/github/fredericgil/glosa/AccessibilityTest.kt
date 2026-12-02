@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.fredericgil.glosa
 
+import android.content.Intent
 import android.net.Uri
 import android.view.KeyEvent
 import androidx.compose.ui.semantics.SemanticsNode
@@ -16,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.fredericgil.glosa.anchoring.Anchor
+import io.github.fredericgil.glosa.testing.ScriptedProvider
 import java.io.File
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -124,6 +126,14 @@ class AccessibilityTest {
         rule.runOnUiThread { (model.screen as Screen.Home).recents.forEach(model::removeRecent) }
         waitUntil { (model.screen as? Screen.Home)?.recents?.isEmpty() == true }
         checkControls("Home, empty")
+
+        // The loading screen (FR-71), held by a file that never arrives; then Cancel (FR-73).
+        val never = ScriptedProvider.uri(600_000, 1, 0, "nfr09_loading.md")
+        rule.runOnUiThread { model.handleIntent(Intent(Intent.ACTION_VIEW, never)) }
+        waitUntil { model.screen is Screen.Loading }
+        checkControls("Loading screen")
+        rule.runOnUiThread { model.cancelOpen() }
+        waitUntil { model.screen is Screen.Home }
 
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }

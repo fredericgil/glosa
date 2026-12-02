@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+  Debug builds only, never in the release APK: a provider that delivers a file slowly, late or never,
+  for the instrumented tests of FR-71 to FR-76 and FR-105 (docs/spec.md §2.1). It lives in the app's
+  debug build, not in the test APK, because the test APK leaves out the libraries the app already has,
+  and a provider started in the test package's own process crashes without them (seen on Android 8.0).
+  Not exported: only the app under test reads it.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider
+            android:name="io.github.fredericgil.glosa.testing.ScriptedProvider"
+            android:authorities="io.github.fredericgil.glosa.testing.scripted"
+            android:exported="false" />
+    </application>
+</manifest>

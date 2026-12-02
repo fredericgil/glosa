@@ -15,6 +15,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -55,8 +56,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -148,9 +150,10 @@ private fun App(model: AppViewModel) {
                     onOpenRecent = model::openRecent,
                     onRemove = model::removeRecent,
                 )
-                Screen.Loading -> Centered {
-                    val label = stringResource(R.string.loading)
-                    CircularProgressIndicator(Modifier.semantics { contentDescription = label })
+                is Screen.Loading -> {
+                    // FR-73: Back on the loading screen cancels the open, as Cancel does.
+                    BackHandler(onBack = model::cancelOpen)
+                    LoadingScreen(slow = s.slow, onCancel = model::cancelOpen)
                 }
                 is Screen.Error -> {
                     BackHandler(onBack = model::back)
@@ -326,6 +329,33 @@ private fun RecentRow(recent: Recent, onClick: () -> Unit, onRemove: () -> Unit)
         }
         // FR-40: Remove sits in the row's menu.
         OverflowMenu(listOf(MenuItem(stringResource(R.string.action_remove), onRemove)))
+    }
+}
+
+/**
+ * FR-71 to FR-73 (docs/spec.md §5, "Loading screen"): the progress indicator, with no TalkBack label;
+ * LD1, or LD2 once the file is slow (FR-72), as a polite live region; and Cancel, which needs no
+ * confirmation. TalkBack reads the text, then Cancel. At large font scales the content scrolls.
+ */
+@Composable
+private fun LoadingScreen(slow: Boolean, onCancel: () -> Unit) {
+    Scaffold { padding ->
+        BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            ) {
+                CircularProgressIndicator(Modifier.clearAndSetSemantics {})
+                Text(
+                    stringResource(if (slow) R.string.loading_ld2 else R.string.loading),
+                    modifier = Modifier.widthIn(max = 480.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Button(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
+            }
+        }
     }
 }
 

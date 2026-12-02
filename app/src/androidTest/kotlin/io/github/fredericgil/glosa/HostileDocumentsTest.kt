@@ -55,13 +55,17 @@ class HostileDocumentsTest {
         val uri = FileProvider.getUriForFile(rule.activity, rule.activity.packageName + ".files", file)
         val start = SystemClock.elapsedRealtime()
         rule.runOnUiThread { model.handleIntent(Intent(Intent.ACTION_VIEW, uri)) }
+        var slow = false
         rule.waitUntil(TIMEOUT) {
+            if ((model.screen as? Screen.Loading)?.slow == true) slow = true
             val matcher = if (message == null) documentText(title) else hasText(message)
             rule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
         }
         val elapsed = SystemClock.elapsedRealtime() - start
         Log.i("HostileDocumentsTest", "document $n: $elapsed ms")
         assertTrue(elapsed <= TIMEOUT, "document $n took $elapsed ms")
+        // docs/spec.md FR-72: these documents arrive at once, so the loading screen never shows LD2.
+        assertTrue(!slow, "document $n showed LD2")
         assertTrue(!rule.activity.isFinishing, "document $n closed the app")
         if (message == null) selectAcrossTheFirstScreen(n, title)
         file.delete()

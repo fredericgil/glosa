@@ -96,6 +96,8 @@
     <string name="msg_m11">This file can\'t be shown: it has more than 100,000 blocks of text (paragraphs, headings, code blocks and table cells).</string>
     <string name="msg_m12">This file can\'t be shown: Glosa ran out of memory or could not process its Markdown.</string>
     <string name="msg_m13" tools:ignore="PluralsCandidate">This file can\'t be shown: the text starting on line %1$d has more than 100,000 characters.</string>
+    <string name="loading_ld2">The file hasn\'t arrived yet. The app sending it may be slow or not responding.</string>
+    <string name="msg_m14">This file can\'t be opened: nothing arrived for 30 seconds. Try opening it again.</string>
     <string name="warning_w1">Careful: this link goes to %1$s. The part before the @ is not the website.</string>
     <string name="warning_w2">Careful: this link has hidden characters, shown as &lt;U+…&gt;. Normal links do not have them.</string>
     <string name="dialog_d4">Open this link?</string>

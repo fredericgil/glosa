@@ -93,6 +93,8 @@
     <string name="msg_m11">No se puede mostrar este fichero: tiene más de 100.000 bloques de texto (párrafos, títulos, bloques de código y celdas de tabla).</string>
     <string name="msg_m12">No se puede mostrar este fichero: Glosa se quedó sin memoria o no pudo procesar su Markdown.</string>
     <string name="msg_m13">No se puede mostrar este fichero: el texto que empieza en la línea %1$d tiene más de 100.000 caracteres.</string>
+    <string name="loading_ld2">Todavía no ha llegado el fichero. Puede que la app que lo envía vaya lenta o no responda.</string>
+    <string name="msg_m14">No se puede abrir este fichero: no ha llegado nada en 30 segundos. Prueba a abrirlo otra vez.</string>
     <string name="warning_w1">Cuidado: este enlace lleva a %1$s. Lo que va antes de la @ no es la web.</string>
     <string name="warning_w2">Cuidado: este enlace tiene caracteres ocultos, marcados como &lt;U+…&gt;. Los enlaces normales no los llevan.</string>
     <string name="dialog_d4">¿Abrir este enlace?</string>
