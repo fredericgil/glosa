@@ -1181,3 +1181,16 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Decision:** v0.3 is published on Friday 2026-12-11. Milestones: the build ends by 2026-12-04; code freeze on 2026-12-07, after the reviewers, the device tests and the PO's long reading session; the release candidate runs on the PO's phone from 2026-12-08 to 2026-12-10; the release key signs and the release is published on 2026-12-11. If the plan slips, the date moves before anything is cut, and a Should is cut only if the PO decides it, as for v0.2.0.
 - **Context:** the spec freeze left the date open until the feasibility task of the new reading surface reported (decisions.md 2026-12-01 — v0.3 spec freeze, point 7). It reported on 2026-12-01 with every check passed on Android 16 and 8.0, and by 2026-12-02 nine of the eleven build tasks were done; the producer proposed the date and the PO accepted it.
 - **Consequences:** the Brief's time horizon (§11) gets the v0.3 line; the release checklist's work for v0.3 is planned against these dates.
+
+---
+
+### 2026-12-02 — v0.3 code freeze: three visible changes from the build
+
+- **Status:** active
+- **Decision:** three changes that came out of the v0.3 build, and change what the reviewer sees, are accepted into the spec as changes after baseline:
+  - (a) the selection colour is the primary colour at 25 % opacity, lighter than v0.2.0's;
+  - (b) the document area ends above the system navigation bar instead of scrolling under it;
+  - (c) a tap opens a link or shows a passage's comments only on the text itself, not on the blank space after the end of the line.
+- **Context:** the spec reached baseline on 2026-12-01 and the build found these while implementing it (TK-29, TK-30). A technical change that alters what the user sees goes back to the PO (decisions.md 2026-11-29 — v0.2.0 postmortem, C8). (a) is needed for accessibility: Material's default, 40 %, fails the contrast rule NFR-28 (a link on the selection 3.65:1 in the light theme; text on the highlight over the selection 3.72:1 in the dark theme); the cost is a slightly fainter selection. (b) comes from the new reading surface: the selection handles and the edge scrolling of FR-89 work within the document area, so it must end where the visible area ends; the cost is that the band behind the navigation bar no longer shows text while scrolling. (c) follows FR-11 and FR-15 literally and avoids opening a link or a comment by touching near a short line; the cost is that the blank space after a line that ends in a link no longer opens it. The PO accepted the three, and the producer explained their costs when the PO asked.
+- **Alternatives discarded:** keeping Material's 40 % (breaks NFR-28); keeping the document under the navigation bar (the handles and edge scrolling would act on a hidden band); counting taps on the blank space after a line (more accidental opens, and the tap target would extend past the text).
+- **Consequences:** the spec lists them under "Changes after baseline" (FR-11, FR-15, the Document view, §7) and NFR-38's comparison with v0.2.0 counts them as listed changes. The coherence reviewer reviews them with the rest at code freeze. If the PO's long reading session shows a problem with any of them, it comes back as a new decision.
