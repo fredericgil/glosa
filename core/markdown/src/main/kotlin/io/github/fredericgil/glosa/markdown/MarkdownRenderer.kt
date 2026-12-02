@@ -163,13 +163,59 @@ object MarkdownRenderer {
                             }
                             cell = cell.next
                         }
-                        if (section is TableHead) header += cells else rows += cells
+                        if (section is TableHead) header += cells else rows += cells + extraCells(row, header.size)
                     }
                     row = row.next
                 }
                 section = section.next
             }
             return Block.Table(container(q, l), header, rows, alignments, sourceLine = firstLine(t))
+        }
+
+        /**
+         * FR-110: GFM ignores a body row's cells beyond the header's count, but they stay in the
+         * source, so a selection across rows would quote text the reviewer never saw (§3.4). They are
+         * drawn as written, after the row's other cells, split as the parser splits a row: on pipes
+         * that no backslash escapes, each trimmed, without the row's first and last pipe. Empty cells
+         * at the end are left out.
+         */
+        private fun extraCells(row: TableRow, columns: Int): List<RenderedText> {
+            val line = segments(row).firstOrNull() ?: return emptyList()
+            val cells = rowCells(line)
+            if (cells.size <= columns) return emptyList()
+            return cells.drop(columns).dropLastWhile { it.isEmpty() }.map { cell ->
+                val b = TextBuilder(src)
+                for (k in cell) b.append(src[k], k, k + 1)
+                b.build()
+            }
+        }
+
+        /** The source range of each cell of a table row's [line], trimmed (empty for an empty cell). */
+        private fun rowCells(line: IntRange): List<IntRange> {
+            fun blank(c: Char) = c == ' ' || c == '\t'
+            var i = line.first
+            var end = line.last + 1
+            while (i < end && blank(src[i])) i++
+            while (end > i && blank(src[end - 1])) end--
+            if (i < end && src[i] == '|') i++
+            val cells = mutableListOf<IntRange>()
+            var start = i
+            fun close(e: Int) {
+                var s = start
+                var t = e
+                while (s < t && blank(src[s])) s++
+                while (t > s && blank(src[t - 1])) t--
+                cells += s until t
+            }
+            while (i < end) {
+                when {
+                    src[i] == '\\' && i + 1 < end && src[i + 1] == '|' -> i += 2
+                    src[i] == '|' -> { close(i); i++; start = i }
+                    else -> i++
+                }
+            }
+            if (start < end) close(end)
+            return cells
         }
 
         private fun alignment(c: TableCell) = when (c.alignment) {

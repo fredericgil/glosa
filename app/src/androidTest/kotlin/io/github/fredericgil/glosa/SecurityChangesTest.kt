@@ -24,7 +24,8 @@ import org.junit.runner.RunWith
 /**
  * The independent security review's changes that need the phone (decisions.md 2026-11-21 — Gap
  * detected: the independent security review finds ways to mislead the reviewer or stop the app):
- * received names (NFR-35), a new folder for each share (FR-29) and the indentation cap (FR-68).
+ * received names (NFR-35), a new folder for each share (FR-29) and the indentation cap (FR-68); and
+ * from the v0.3 code-freeze architect review, the cells GFM drops (FR-110).
  */
 @RunWith(AndroidJUnit4::class)
 class SecurityChangesTest {
@@ -94,6 +95,13 @@ class SecurityChangesTest {
         }
         assertEquals(width("quotesix"), width("quotethirty"))
         assertEquals(width("listsix"), width("listthirty"))
+    }
+
+    /** FR-110 (v0.3 code freeze): a row's cells beyond the header's count are shown, not dropped. */
+    @Test
+    fun aRowsCellsBeyondTheHeaderAreShown() {
+        open("security_cells.md", "# FR-110\n\n| A | B |\n|---|---|\n| a | b | extranote |\n| c | d |\n")
+        assertTrue(rule.onAllNodes(documentText("extranote")).fetchSemanticsNodes().isNotEmpty())
     }
 
     private companion object {

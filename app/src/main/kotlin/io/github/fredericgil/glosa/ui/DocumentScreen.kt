@@ -763,8 +763,9 @@ private fun BlockView(
 /** [cell] gets each cell's index among the table's texts: the header cells, then each row's cells (Block.Table.texts). */
 @Composable
 private fun TableView(table: Block.Table, cell: @Composable (index: Int, text: RenderedText, header: Boolean) -> Unit) {
-    val columns = table.header.size
     val rows = listOf(table.header) + table.rows
+    // FR-110: a row may have more cells than the header; the extra columns have an empty header cell.
+    val columns = rows.maxOf { it.size }
     // Column widths follow the system font scale (FR-10) and the in-app text size (FR-33),
     // so short cells do not wrap mid-word.
     val fontScale = LocalDensity.current.fontScale

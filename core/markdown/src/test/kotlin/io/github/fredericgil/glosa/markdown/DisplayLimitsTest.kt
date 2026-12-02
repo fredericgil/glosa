@@ -24,6 +24,14 @@ class DisplayLimitsTest {
         assertEquals(Broken.LargeTable(5), check("Intro\n\n- item\n\n  " + table(1_001).replace("\n|", "\n  |")))
     }
 
+    /** FR-110: a row's cells beyond the header's count are drawn, so they count for L2. */
+    @Test
+    fun l2CountsExtraCells() {
+        val header = "| h |\n|---|\n"
+        assertEquals(null, check(header + "|" + " x |".repeat(999) + "\n"))
+        assertEquals(Broken.LargeTable(1), check(header + "|" + " x |".repeat(1_000) + "\n"))
+    }
+
     @Test
     fun l3RunWithoutSpaces() {
         assertEquals(null, check("Intro\n\nx " + "a".repeat(10_000) + " y"))
