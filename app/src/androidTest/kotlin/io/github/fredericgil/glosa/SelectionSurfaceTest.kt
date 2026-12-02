@@ -27,6 +27,7 @@ import java.io.File
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -80,6 +81,9 @@ class SelectionSurfaceTest {
         rule.waitUntil(TIMEOUT) { model.screen is Screen.Document }
         rule.waitForIdle()
     }
+
+    @Before
+    fun connectToTheMenu() = SystemTextToolbar.connect()
 
     @After
     fun removeDocument() {
