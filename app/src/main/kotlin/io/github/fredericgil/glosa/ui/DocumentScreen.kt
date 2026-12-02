@@ -29,9 +29,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.contextmenu.builder.item
@@ -70,6 +70,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -109,6 +110,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import io.github.fredericgil.glosa.AppViewModel
 import io.github.fredericgil.glosa.DocumentTap
 import io.github.fredericgil.glosa.R
@@ -118,6 +121,7 @@ import io.github.fredericgil.glosa.anchoring.Comment
 import io.github.fredericgil.glosa.anchoring.Highlight
 import io.github.fredericgil.glosa.anchoring.PassageIndex
 import io.github.fredericgil.glosa.anchoring.Placed
+import io.github.fredericgil.glosa.anchoring.ReadingPosition
 import io.github.fredericgil.glosa.anchoring.SelectionSummary
 import io.github.fredericgil.glosa.anchoring.SourceIndex
 import io.github.fredericgil.glosa.documentTap
@@ -130,7 +134,9 @@ import io.github.fredericgil.glosa.markdown.RenderedText
 import io.github.fredericgil.glosa.markdown.TextRef
 import io.github.fredericgil.glosa.markdown.passageOf
 import io.github.fredericgil.glosa.markdown.sourceRange
+import io.github.fredericgil.glosa.restoredOffset
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -185,6 +191,19 @@ const val DOCUMENT_TAG = "glosa-document"
 private fun Block.shape() = Triple(javaClass, container.quoteDepth, container.listDepth)
 
 /**
+ * docs/spec.md §3.1, restore rule, once the list is laid out: item [position]`.topBlock` at the top
+ * again, its offset kept only while smaller than the item's height, without an animation (FR-79).
+ */
+private suspend fun LazyListState.restore(position: ReadingPosition) {
+    val layout = snapshotFlow { layoutInfo }.first { it.totalItemsCount > 0 }
+    val height = layout.visibleItemsInfo.firstOrNull { it.index == position.topBlock }?.size
+    val offset = restoredOffset(position.topOffset, height)
+    if (firstVisibleItemIndex != position.topBlock || firstVisibleItemScrollOffset != offset) {
+        scrollToItem(position.topBlock, offset)
+    }
+}
+
+/**
  * §7, "Taps": the container clears a selection on the same tap that reaches a link, so whether text was
  * selected is recorded when the finger goes down, before anything else sees the event.
  */
@@ -209,8 +228,27 @@ fun DocumentScreen(
     var confirmDeleteAll by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
     var emphasized by remember { mutableStateOf<String?>(null) }
-    val listState = rememberLazyListState()
+    // FR-79 to FR-81: every open of a version, and a recreated screen, starts at its reading position from
+    // the first frame, with no scrolling; with no position, at the top. The keys keep one document's scroll
+    // out of the next, and start a new open of the shown version from its saved position again.
+    val listState = remember(state.text.sha256, state.openId) {
+        val start = model.readingPosition(state)
+        LazyListState(start?.topBlock ?: 0, start?.topOffset ?: 0)
+    }
+    val covered = model.pages.isNotEmpty()
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(listState, covered) {
+        // FR-78: while Settings or About covers the document, the position saved when it opened stands.
+        if (covered) return@LaunchedEffect
+        // §3.1, restore rule, after the first layout; also on the way back from a page, where a new text
+        // size or theme changed the blocks' heights (FR-79).
+        model.readingPosition(state)?.let { listState.restore(it) }
+        snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+            .collect { (block, offset) -> model.trackPosition(state, block, offset) }
+    }
+    // FR-78: another app, the screen locked, or a rotation.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.saveReadingPosition() }
 
     // §7, "State": a plain SelectionState, never rememberSelectionState(), whose saved state would hold
     // every selected text with its annotations. A selection is not kept through a rotation.

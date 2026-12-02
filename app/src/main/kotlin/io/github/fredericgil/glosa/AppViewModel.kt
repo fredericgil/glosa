@@ -26,6 +26,7 @@ import io.github.fredericgil.glosa.anchoring.Comment
 import io.github.fredericgil.glosa.anchoring.DocumentStore
 import io.github.fredericgil.glosa.anchoring.DocumentText
 import io.github.fredericgil.glosa.anchoring.Export
+import io.github.fredericgil.glosa.anchoring.ReadingPosition
 import io.github.fredericgil.glosa.anchoring.Recent
 import io.github.fredericgil.glosa.anchoring.ReviewFile
 import io.github.fredericgil.glosa.markdown.DisplayLimits
@@ -66,6 +67,10 @@ sealed interface Screen {
         val comments: List<Comment>,
         /** The comment file as loaded, so a rewrite keeps fields other tools added. */
         val stored: ReviewFile?,
+        /** FR-79, FR-80: the version's saved reading position when it was opened, if it fits; null for the top. */
+        val position: ReadingPosition?,
+        /** The number of the open that showed it, so that every open starts from the saved position (FR-79). */
+        val openId: Long,
     ) : Screen
 }
 
@@ -119,7 +124,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var pages by mutableStateOf<List<Page>>(emptyList())
         private set
 
+    /**
+     * FR-78, FR-81: the latest reading position of the shown document, kept here so that a recreated
+     * screen and the return from a page start from it before the stored copy is written. It does not
+     * change while a page covers the document, so the return re-applies the position saved when the
+     * page opened (FR-79). Touched only on the main thread.
+     */
+    private var latest: LatestPosition? = null
+
+    /** FR-78: opening Settings or About over a document saves its reading position. */
     fun openPage(page: Page) {
+        if (pages.isEmpty()) saveReadingPosition()
         pages = pages + page
     }
 
@@ -162,7 +177,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val stream = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)
                 when {
                     stream == null -> {
-                        // The message replaces an open in progress, which stops (FR-105).
+                        // The message replaces an open in progress, which stops (FR-105), or a document (FR-78).
+                        saveReadingPosition()
                         stopOpening()
                         screen = Screen.Error(R.string.msg_m4)
                     }
@@ -210,6 +226,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * document that can't be shown gets its message and is not stored. Then, on [storage] and only
      * while open [id] is still the current one (FR-73, FR-75, FR-105), reads its comment file and
      * stores the copy (FR-04, FR-05). Returns null for an open that is no longer the current one.
+     * FR-79, FR-80: the screen carries the version's saved reading position, if it fits the document.
      */
     private suspend fun shown(id: Long, name: String, text: DocumentText): Screen? {
         val rendered = when (val drawn = withContext(Dispatchers.Default) { draw(text) }) {
@@ -222,7 +239,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // Flow 2: a comment file from a newer version stops the open before the copy is stored.
                 val stored = store.review(text.sha256)
                 store.open(name, text, System.currentTimeMillis())
-                Screen.Document(name, text, rendered, stored?.comments.orEmpty(), stored)
+                // The position of the document left before this open is already written: it was queued on
+                // [storage] before the open started (saveReadingPosition in [start]).
+                val position = store.recents().firstOrNull { it.sha256 == text.sha256 }?.position?.validFor(rendered.blocks.size)
+                Screen.Document(name, text, rendered, stored?.comments.orEmpty(), stored, position, id)
             } catch (_: ReviewFile.UnsupportedVersionException) {
                 // §3.3: refuse to load a file from an unknown major version and never rewrite it.
                 Screen.Error(R.string.msg_m5)
@@ -254,10 +274,41 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** FR-73: Cancel on the loading screen. */
     fun cancelOpen() = back()
 
-    /** Back from a document or a message, and from the loading screen, where it cancels the open (FR-73). */
+    /**
+     * Back from a document, which saves its reading position (FR-78), or a message, and from the loading
+     * screen, where it cancels the open (FR-73).
+     */
     fun back() {
+        saveReadingPosition()
         stopOpening()
         showHome()
+    }
+
+    /**
+     * FR-79, FR-81: where the shown document [doc] starts, or is put back after a page: its latest
+     * position in this open, else the position it was opened with; null for the top (FR-80).
+     */
+    fun readingPosition(doc: Screen.Document): ReadingPosition? =
+        startPosition(latest?.takeIf { it.openId == doc.openId }?.position, doc.position, doc.rendered.blocks.size)
+
+    /**
+     * Keeps in memory the item at the top of the shown document [doc] and how far it is scrolled past the
+     * top (§3.1), while no page covers it. A call for a document no longer shown is ignored.
+     */
+    fun trackPosition(doc: Screen.Document, topBlock: Int, topOffset: Int) {
+        if (pages.isNotEmpty() || (screen as? Screen.Document)?.openId != doc.openId) return
+        latest = LatestPosition(doc.openId, doc.text.sha256, ReadingPosition(topBlock, topOffset, doc.rendered.blocks.size))
+    }
+
+    /**
+     * FR-78: stores the shown document's latest reading position in its version's recents entry, on
+     * [storage] (NFR-12). Called before the screen leaves the document, so the write is queued before
+     * anything a next open does there; and when Glosa stops being shown (another app, the screen locked).
+     */
+    fun saveReadingPosition() {
+        val doc = screen as? Screen.Document ?: return
+        val kept = latest?.takeIf { it.openId == doc.openId } ?: return
+        viewModelScope.launch(storage) { store.savePosition(kept.sha256, kept.position) }
     }
 
     /** FR-27. */
@@ -360,9 +411,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * FR-71, FR-105: stops any open in progress, shows the loading screen of a new one and runs [work]
-     * for it. The screen [work] returns is shown only while this open is still the current one.
+     * for it. The screen [work] returns is shown only while this open is still the current one. A
+     * document shown until now has its reading position saved first (FR-78).
      */
     private fun start(work: suspend (Opening) -> Screen?) {
+        saveReadingPosition()
         stopOpening()
         val next = Opening(requests.incrementAndGet())
         inProgress = next
@@ -480,6 +533,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.SECONDS).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
     }
 }
+
+/** FR-78: the latest reading [position] of the version [sha256], shown by the open numbered [openId]. */
+private class LatestPosition(val openId: Long, val sha256: String, val position: ReadingPosition)
 
 /** What came of reading a file from another app. */
 private sealed interface Arrival {
