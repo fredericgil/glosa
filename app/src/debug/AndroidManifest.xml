@@ -6,6 +6,9 @@
   debug build, not in the test APK, because the test APK leaves out the libraries the app already has,
   and a provider started in the test package's own process crashes without them (seen on Android 8.0).
   Not exported: only the app under test reads it.
+  StubLocaleSettings answers Android's per-app language request, as another app could, so that
+  LanguageTest can check that the Language row only ever asks a system app (security review of v0.3,
+  finding 6). Not exported.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
@@ -13,5 +16,14 @@
             android:name="io.github.fredericgil.glosa.testing.ScriptedProvider"
             android:authorities="io.github.fredericgil.glosa.testing.scripted"
             android:exported="false" />
+        <activity
+            android:name="io.github.fredericgil.glosa.testing.StubLocaleSettings"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.settings.APP_LOCALE_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

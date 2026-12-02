@@ -16,6 +16,7 @@ import android.system.OsConstants
 import android.system.StructPollfd
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /**
@@ -28,9 +29,15 @@ import kotlin.concurrent.thread
  * parts 20 s apart, and `/3000/1/0/late.md` delivers after 3 s. The thread stops as soon as nobody
  * reads the pipe any more. `query` answers `DISPLAY_NAME` (`<name>`) and `SIZE`.
  *
- * It accepts only mode `r`, so every test that opens a file here also checks that Glosa opens files
- * only for reading (NFR-03). Declared only in the instrumented tests' manifest, never in the app's;
- * it may run in a process of its own, so everything it needs is in the address.
+ * With `?hang=<call>`, the call named blocks the caller's thread for `firstDelayMs`, ignoring the
+ * cancellation signal, as a hostile provider may (security review of v0.3, findings 2 and 3):
+ * `query` and `open` then go on as usual with no further delay; `write` accepts mode `wt` and then
+ * fails. [hanging] counts the calls blocked at the moment.
+ *
+ * Apart from `?hang=write`, it accepts only mode `r`, so every test that opens a file here also checks
+ * that Glosa opens files only for reading (NFR-03). Declared in the app's debug manifest
+ * (`app/src/debug/AndroidManifest.xml`), not exported, never in the release build; everything it
+ * needs is in the address.
  */
 class ScriptedProvider : ContentProvider() {
     override fun onCreate(): Boolean = true
@@ -45,6 +52,7 @@ class ScriptedProvider : ContentProvider() {
         sortOrder: String?,
     ): Cursor? {
         val script = Script.of(uri) ?: return null
+        if (script.hang == Hang.QUERY) hang(script.firstDelayMs)
         val columns = projection ?: arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
         val row = columns.map { column ->
             when (column) {
@@ -57,12 +65,27 @@ class ScriptedProvider : ContentProvider() {
     }
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+        val script = Script.of(uri) ?: throw FileNotFoundException(uri.toString())
+        if (script.hang == Hang.WRITE && mode.startsWith("w")) {
+            hang(script.firstDelayMs)
+            throw FileNotFoundException("write refused after the hang")
+        }
         // NFR-03: Glosa opens a file only for reading.
         if (mode != "r") throw FileNotFoundException("mode \"$mode\" refused: only \"r\"")
-        val script = Script.of(uri) ?: throw FileNotFoundException(uri.toString())
+        if (script.hang == Hang.OPEN) hang(script.firstDelayMs)
         val (read, write) = ParcelFileDescriptor.createPipe()
         thread(name = "ScriptedProvider ${script.name}", isDaemon = true) { deliver(script, write) }
         return read
+    }
+
+    /** Blocks this thread for [ms], whatever the caller cancels. */
+    private fun hang(ms: Long) {
+        hanging.incrementAndGet()
+        try {
+            SystemClock.sleep(ms)
+        } finally {
+            hanging.decrementAndGet()
+        }
     }
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? = null
@@ -73,9 +96,10 @@ class ScriptedProvider : ContentProvider() {
 
     private fun deliver(script: Script, write: ParcelFileDescriptor) {
         val bytes = content(script.name)
+        val firstDelayMs = if (script.hang == null) script.firstDelayMs else 0L
         try {
             ParcelFileDescriptor.AutoCloseOutputStream(write).use { out ->
-                if (!waitWhileRead(write, script.firstDelayMs)) return
+                if (!waitWhileRead(write, firstDelayMs)) return
                 for (part in 0 until script.parts) {
                     if (part > 0 && !waitWhileRead(write, script.pauseMs)) return
                     val from = bytes.size * part / script.parts
@@ -110,7 +134,10 @@ class ScriptedProvider : ContentProvider() {
         }
     }
 
-    private class Script(val firstDelayMs: Long, val parts: Int, val pauseMs: Long, val name: String) {
+    /** The call that blocks (`?hang=`). */
+    enum class Hang(val key: String) { QUERY("query"), OPEN("open"), WRITE("write") }
+
+    private class Script(val firstDelayMs: Long, val parts: Int, val pauseMs: Long, val name: String, val hang: Hang?) {
         companion object {
             fun of(uri: Uri): Script? {
                 if (uri.authority != AUTHORITY) return null
@@ -119,7 +146,8 @@ class ScriptedProvider : ContentProvider() {
                 val first = path[0].toLongOrNull()?.takeIf { it >= 0 } ?: return null
                 val parts = path[1].toIntOrNull()?.takeIf { it in 1..MAX_PARTS } ?: return null
                 val pause = path[2].toLongOrNull()?.takeIf { it >= 0 } ?: return null
-                return Script(first, parts, pause, path[3])
+                val hang = uri.getQueryParameter("hang")?.let { key -> Hang.entries.firstOrNull { it.key == key } ?: return null }
+                return Script(first, parts, pause, path[3], hang)
             }
         }
     }
@@ -133,14 +161,18 @@ class ScriptedProvider : ContentProvider() {
         /** Fewer parts than the shortest file has bytes. */
         private const val MAX_PARTS = 16
 
-        /** The address of a file named [name] that arrives as the other arguments say. */
-        fun uri(firstDelayMs: Long, parts: Int, pauseMs: Long, name: String): Uri = Uri.Builder()
+        /** The calls blocked in [hang] at the moment, in this process. */
+        val hanging = AtomicInteger()
+
+        /** The address of a file named [name] that arrives as the other arguments say; [hang] blocks one call first. */
+        fun uri(firstDelayMs: Long, parts: Int, pauseMs: Long, name: String, hang: Hang? = null): Uri = Uri.Builder()
             .scheme(ContentResolver.SCHEME_CONTENT)
             .authority(AUTHORITY)
             .appendPath(firstDelayMs.toString())
             .appendPath(parts.toString())
             .appendPath(pauseMs.toString())
             .appendPath(name)
+            .apply { if (hang != null) appendQueryParameter("hang", hang.key) }
             .build()
 
         /** The bytes of the file named [name]: a small Markdown document, the same every time, different for each name. */

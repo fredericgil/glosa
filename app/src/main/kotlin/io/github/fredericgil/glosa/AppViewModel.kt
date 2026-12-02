@@ -42,6 +42,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.concurrent.thread
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -371,11 +372,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** FR-30: writes the annotated copy to a new file the PO created in the system dialog. */
+    /**
+     * FR-30: writes the annotated copy to a new file the PO created in the system dialog. On
+     * Dispatchers.IO, never on [storage]: the provider chosen may block for as long as it wants, and
+     * comment saves must not wait for it (security review of v0.3, finding 3).
+     */
     suspend fun saveAnnotatedCopy(target: Uri): Boolean {
         val (_, content) = annotatedCopy() ?: return false
         val resolver = getApplication<Application>().contentResolver
-        return withContext(storage) {
+        return withContext(Dispatchers.IO) {
             try {
                 resolver.openOutputStream(target, "wt")?.use { it.write(content.toByteArray(Charsets.UTF_8)) } != null
             } catch (_: Exception) {
@@ -452,14 +457,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * FR-72, FR-74, FR-76: reads the file on Dispatchers.IO while this coroutine looks at the time of
-     * the last data every [WATCH_MS]. The read is not part of this coroutine: a read that the other
-     * app never answers is left behind, never waited for.
+     * FR-72, FR-74, FR-76: reads the file on a thread of its own while this coroutine looks at the time
+     * of the last data every [WATCH_MS]. The read is not part of this coroutine: a read that the other
+     * app never answers is left behind, never waited for. Not on Dispatchers.IO, whose threads are
+     * shared and limited: reads left behind there would end by stopping every later open (security
+     * review of v0.3, finding 2).
      */
     private suspend fun receive(resolver: ContentResolver, uri: Uri, opening: Opening): Arrival {
         val watchdog = OpenWatchdog(SystemClock.elapsedRealtime())
         val arrival = CompletableDeferred<Arrival>()
-        viewModelScope.launch(Dispatchers.IO) {
+        thread(name = "Glosa open ${opening.id}", isDaemon = true) {
             try {
                 arrival.complete(read(resolver, uri, opening, watchdog))
             } catch (_: Exception) {
@@ -480,7 +487,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Runs on Dispatchers.IO and may block for as long as the other app wants: the name query, then the
+     * Runs on the open's own thread and may block for as long as the other app wants: the name query, then the
      * file itself, opened only for reading (NFR-03), both with the open's cancellation signal.
      */
     private fun read(resolver: ContentResolver, uri: Uri, opening: Opening, watchdog: OpenWatchdog): Arrival {

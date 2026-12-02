@@ -3,6 +3,9 @@ package io.github.fredericgil.glosa
 
 import android.app.LocaleManager
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.LocaleList
 import android.provider.Settings as AndroidSettings
@@ -16,8 +19,10 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -78,6 +83,20 @@ class LanguageTest {
         assertEquals(AndroidSettings.ACTION_APP_LOCALE_SETTINGS, intent.action)
         assertEquals("package", intent.data?.scheme)
         assertEquals(app.packageName, intent.data?.schemeSpecificPart)
+    }
+
+    /** Security review of v0.3, finding 6: the debug build's `StubLocaleSettings` answers the same request, and is never chosen. */
+    @Test
+    fun onlyASystemAppAnswersTheRequest() {
+        assumeTrue(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        val intent = assertNotNull(LanguageScreen.intent(app))
+        val any = Intent(intent).setPackage(null)
+        val answering = app.packageManager.queryIntentActivities(any, PackageManager.ResolveInfoFlags.of(0)).map { it.activityInfo.packageName }
+        assertTrue(app.packageName in answering, "the stub does not answer the request: $answering")
+        val target = assertNotNull(intent.`package`)
+        assertNotEquals(app.packageName, target)
+        val info = app.packageManager.getApplicationInfo(target, PackageManager.ApplicationInfoFlags.of(0))
+        assertTrue((info.flags and ApplicationInfo.FLAG_SYSTEM) != 0, "$target is not a system app")
     }
 
     @Test

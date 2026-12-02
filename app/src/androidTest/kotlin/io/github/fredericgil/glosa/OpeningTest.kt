@@ -15,6 +15,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.fredericgil.glosa.anchoring.Anchor
@@ -26,6 +27,7 @@ import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -325,7 +327,60 @@ class OpeningTest {
         assertNothingOf(first)
     }
 
+    /**
+     * Security review of v0.3, finding 2: 70 opens, each replaced by the next while its provider blocks
+     * in `query` or in its open call ignoring the signal, leave the next open working within 5 s. On
+     * Dispatchers.IO, 64 such reads used up its threads and later opens never read.
+     */
+    @Test
+    fun readsLeftBehindDoNotStopLaterOpens() {
+        val before = ScriptedProvider.hanging.get()
+        for (i in 0 until LEFT_BEHIND) {
+            val hang = if (i % 2 == 0) ScriptedProvider.Hang.QUERY else ScriptedProvider.Hang.OPEN
+            openWith(ScriptedProvider.uri(HANG_MS, 1, 0, PREFIX + "held_$i.md", hang))
+            rule.waitUntil(TIMEOUT) { ScriptedProvider.hanging.get() >= before + i + 1 }
+        }
+        val after = PREFIX + "after_held.md"
+        openWith(scripted(0, 1, 0, "after_held.md"))
+        rule.waitUntil(5_000) { (model.screen as? Screen.Document)?.name == after }
+        rule.waitUntil(TIMEOUT) { shows(documentText(ScriptedProvider.LAST_LINE)) }
+    }
+
+    /**
+     * Security review of v0.3, finding 3: while the provider chosen for the annotated copy blocks in
+     * its open call, a new comment is still saved within 2 s and a recent document still opens.
+     */
+    @Test
+    fun aCopySaveThatHangsHoldsBackNoCommentSave() {
+        val name = PREFIX + "copy_hang.md"
+        openWith(scripted(0, 1, 0, "copy_hang.md"))
+        rule.waitUntil(TIMEOUT) { (model.screen as? Screen.Document)?.name == name }
+        val before = ScriptedProvider.hanging.get()
+        val sink = ScriptedProvider.uri(HANG_MS, 1, 0, PREFIX + "sink.md", ScriptedProvider.Hang.WRITE)
+        rule.runOnUiThread { model.viewModelScope.launch { model.saveAnnotatedCopy(sink) } }
+        rule.waitUntil(TIMEOUT) { ScriptedProvider.hanging.get() > before }
+
+        rule.runOnUiThread {
+            val source = (model.screen as Screen.Document).text.text
+            val start = source.indexOf("arrives")
+            model.addComment(Anchor.fromSourceRange(source, start, start + 7)!!, "finding 3 comment")
+        }
+        val review = File(documents, "${sha(name)}.review.json")
+        rule.waitUntil(2_000) { review.exists() && review.readText().contains("finding 3 comment") }
+
+        rule.runOnUiThread { model.back() }
+        rule.waitUntil(TIMEOUT) { model.screen is Screen.Home && recents().any { it.name == name } }
+        rule.runOnUiThread { model.openRecent(recents().first { it.name == name }) }
+        rule.waitUntil(TIMEOUT) { (model.screen as? Screen.Document)?.name == name }
+    }
+
     private companion object {
+        /** Opens left behind in [readsLeftBehindDoNotStopLaterOpens]: more than Dispatchers.IO's 64 threads. */
+        const val LEFT_BEHIND = 70
+
+        /** How long a provider call blocks in the tests of findings 2 and 3; the threads end on their own afterwards. */
+        const val HANG_MS = 60_000L
+
         /** Every file name this test opens starts with this, so it never meets another test's documents. */
         const val PREFIX = "opening_"
 

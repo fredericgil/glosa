@@ -230,6 +230,27 @@ class DocumentStoreTest {
         assertEquals(ReadingPosition(0, max, max), stored(doc.sha256)?.position)
     }
 
+    // Security review of v0.3, finding 5: a fingerprint that is not a SHA-256 names no file.
+
+    @Test fun anEntryWhoseFingerprintIsNotASha256IsLeftOutAndNamesNoFile() {
+        store.open("a.md", doc, nowMs = 1)
+        val outside = File(dir.parentFile, "${dir.name}-outside.md").apply { writeText("keep") }
+        val bad = listOf("../${dir.name}-outside", doc.sha256.uppercase(), doc.sha256 + "0", "")
+        for (sha in bad) {
+            recentsFile.writeText(
+                """[{"sha256":"$sha","name":"bad.md","opened":2,"comments":0},""" +
+                    """{"sha256":"${doc.sha256}","name":"a.md","opened":1,"comments":0}]""",
+            )
+            assertEquals(listOf("a.md"), store.recents().map { it.name }, sha)
+            assertNull(store.text(sha), sha)
+            assertNull(store.review(sha), sha)
+            store.remove(sha)
+            assertTrue(outside.exists(), sha)
+            assertTrue(File(dir, "${doc.sha256}.md").exists(), sha)
+        }
+        outside.delete()
+    }
+
     /** An index with [doc]'s entry holding [values] (raw JSON), and a valid entry for [other]. */
     private fun writeIndex(values: Map<String, String>) {
         val extra = values.entries.joinToString("") { (k, v) -> ""","$k":$v""" }

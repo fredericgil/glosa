@@ -31,13 +31,18 @@ object DisplayLimits {
         data class LongText(val line: Int) : Broken
     }
 
-    /** The first limit [document] breaks: L1, then each block in reading order (L2, then L3, L4 and L5 per text). */
+    /** The first limit [document] breaks: L1, then each block in reading order (L2, a code block's label for L3 and L5, then L3, L4 and L5 per text). */
     fun check(document: MarkdownDocument): Broken? {
         if (document.blocks.sumOf { it.texts.size } > MAX_TEXTS) return Broken.TooManyTexts
         val lines = LineNumbers(document.source)
         for (block in document.blocks) {
             val texts = block.texts
             if (block is Block.Table && texts.size > MAX_TABLE_CELLS) return Broken.LargeTable(block.sourceLine + 1)
+            // FR-109: a code block's label is drawn too, before its text: L3 and L5 apply to it.
+            (block as? Block.Code)?.label?.let { label ->
+                longRunStart(label.text)?.let { return Broken.LongWord(lines.of(label.sourceStart(it))) }
+                if (label.text.length > MAX_TEXT_LENGTH) return Broken.LongText(lines.of(label.sourceStart(0)))
+            }
             for (text in texts) {
                 longRunStart(text.text)?.let { return Broken.LongWord(lines.of(text.sourceStart(it))) }
                 if (text.styles.size > MAX_STYLES) return Broken.ManyStyles(lines.of(text.sourceStart(0)))

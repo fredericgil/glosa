@@ -70,7 +70,7 @@ class DocumentStore(private val dir: File) {
      * comment count and reading position are kept, whatever name it is opened under.
      */
     fun open(name: String, document: DocumentText, nowMs: Long) {
-        val copy = textFile(document.sha256)
+        val copy = requireNotNull(textFile(document.sha256)) { "not a SHA-256" }
         if (!copy.exists()) writeAtomically(copy, document.text)
         val all = recents()
         val existing = all.firstOrNull { it.sha256 == document.sha256 }
@@ -80,18 +80,18 @@ class DocumentStore(private val dir: File) {
     }
 
     fun text(sha256: String): DocumentText? =
-        textFile(sha256).takeIf { it.exists() }?.let { DocumentText.restore(it.readText(), sha256) }
+        textFile(sha256)?.takeIf { it.exists() }?.let { DocumentText.restore(it.readText(), sha256) }
 
     /**
      * The stored comments for [sha256], or null if there are none yet.
      * @throws ReviewFile.UnsupportedVersionException for an unknown MRSF major version.
      */
     fun review(sha256: String): ReviewFile? =
-        reviewFile(sha256).takeIf { it.exists() }?.let { ReviewFile.parse(it.readText()) }
+        reviewFile(sha256)?.takeIf { it.exists() }?.let { ReviewFile.parse(it.readText()) }
 
     /** Writes the comments and updates the version's comment count; its reading position is kept. */
     fun saveReview(review: ReviewFile) {
-        writeAtomically(reviewFile(review.documentSha256), review.toJson())
+        writeAtomically(requireNotNull(reviewFile(review.documentSha256)) { "not a SHA-256" }, review.toJson())
         writeRecents(recents().map { if (it.sha256 == review.documentSha256) it.copy(comments = review.comments.size) else it })
     }
 
@@ -112,13 +112,14 @@ class DocumentStore(private val dir: File) {
     /**
      * FR-06: newest first. An unreadable index gives an empty list, and the copies and comment
      * files stay (§3.1). A bad reading position gives an entry with no position, never a lost
-     * entry.
+     * entry; an entry whose fingerprint is not a SHA-256 is left out.
      */
     fun recents(): List<Recent> {
         if (!recentsFile.exists()) return emptyList()
         return try {
-            Json.parseToJsonElement(recentsFile.readText()).jsonArray.map {
+            Json.parseToJsonElement(recentsFile.readText()).jsonArray.mapNotNull {
                 val o = it.jsonObject
+                if (!isSha256(o.getValue(SHA256).jsonPrimitive.content)) return@mapNotNull null
                 Recent(
                     sha256 = o.getValue(SHA256).jsonPrimitive.content,
                     name = o.getValue(NAME).jsonPrimitive.content,
@@ -134,13 +135,19 @@ class DocumentStore(private val dir: File) {
 
     /** FR-27: deletes the copy, the comments and the list entry, with its reading position. */
     fun remove(sha256: String) {
-        textFile(sha256).delete()
-        reviewFile(sha256).delete()
+        textFile(sha256)?.delete()
+        reviewFile(sha256)?.delete()
         writeRecents(recents().filter { it.sha256 != sha256 })
     }
 
-    private fun textFile(sha: String) = File(dir, "$sha.md")
-    private fun reviewFile(sha: String) = File(dir, "$sha.review.json")
+    /**
+     * §3.1: a version's files are named by its fingerprint, 64 lowercase hexadecimal characters;
+     * anything else names no file, so a changed index cannot reach outside [dir] (security review
+     * of v0.3, finding 5).
+     */
+    private fun isSha256(s: String) = s.length == 64 && s.all { it in '0'..'9' || it in 'a'..'f' }
+    private fun textFile(sha: String) = if (isSha256(sha)) File(dir, "$sha.md") else null
+    private fun reviewFile(sha: String) = if (isSha256(sha)) File(dir, "$sha.review.json") else null
 
     private fun writeRecents(list: List<Recent>) {
         val array = JsonArray(

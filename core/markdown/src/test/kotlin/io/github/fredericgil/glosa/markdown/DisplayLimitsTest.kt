@@ -52,6 +52,18 @@ class DisplayLimitsTest {
     }
 
     @Test
+    fun aCodeBlocksLabelCountsForL3AndL5() {
+        // FR-109: the info string is drawn as a label, so its runs and its length are limited too.
+        assertEquals(null, check("Intro\n\n```x " + "a".repeat(10_000) + "\ncode\n```\n"))
+        assertEquals(Broken.LongWord(3), check("Intro\n\n```x " + "a".repeat(10_001) + "\ncode\n```\n"))
+        val words = { n: Int -> ("a".repeat(9_998) + " ").repeat(11).take(n) }
+        assertEquals(null, check("Intro\n\n```" + words(100_000) + "\ncode\n```\n"))
+        assertEquals(Broken.LongText(3), check("Intro\n\n```" + words(100_001) + "\ncode\n```\n"))
+        // The label is checked before the block's own text.
+        assertEquals(Broken.LongWord(3), check("Intro\n\n```" + "a".repeat(10_001) + "\n" + "b".repeat(10_001) + "\n```\n"))
+    }
+
+    @Test
     fun theFirstLimitInReadingOrderWins() {
         val longWord = "x " + "a".repeat(10_001)
         assertEquals(Broken.LongWord(1), check(longWord + "\n\n" + table(1_001)))

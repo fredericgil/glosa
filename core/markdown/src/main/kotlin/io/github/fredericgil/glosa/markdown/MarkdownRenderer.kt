@@ -83,6 +83,16 @@ object MarkdownRenderer {
         fun blocks(parent: Node, quoteDepth: Int, listDepth: Int) {
             var n = parent.firstChild
             while (n != null) {
+                if (n is LinkReferenceDefinition) {
+                    // FR-108: a run of definitions is drawn as written, as one block.
+                    val run = mutableListOf<Node>()
+                    while (n is LinkReferenceDefinition) {
+                        run += n
+                        n = n.next
+                    }
+                    definitions(run)?.let { out += Block.Code(container(quoteDepth, listDepth), "", it) }
+                    continue
+                }
                 block(n, quoteDepth, listDepth)
                 n = n.next
             }
@@ -95,7 +105,12 @@ object MarkdownRenderer {
                     out += Block.Paragraph(container(q, l), inlineText(n))
                 }
                 is Heading -> out += Block.Heading(container(q, l), n.level, inlineText(n))
-                is FencedCodeBlock -> out += Block.Code(container(q, l), n.info.orEmpty(), codeText(n.literal, firstLine(n) + 1))
+                is FencedCodeBlock -> out += Block.Code(
+                    container(q, l),
+                    n.info.orEmpty(),
+                    codeText(n.literal, firstLine(n) + 1),
+                    label = fenceLabel(n),
+                )
                 is IndentedCodeBlock -> out += Block.Code(container(q, l), "", codeText(n.literal, firstLine(n)))
                 is HtmlBlock -> out += Block.Code(container(q, l), "html", codeText(n.literal, firstLine(n)))
                 is YamlFrontMatterBlock -> out += Block.Code(container(q, l), "yaml", rawLines(n), frontMatter = true)
@@ -108,7 +123,6 @@ object MarkdownRenderer {
                     items(n, q, l + 1) { "${number++}$delimiter" }
                 }
                 is TableBlock -> out += table(n, q, l)
-                is LinkReferenceDefinition -> Unit
                 is TaskListItemMarker -> pendingMarker = taskMarker(n)
                 else -> if (n.sourceSpans.isNotEmpty()) out += Block.Code(container(q, l), "", rawLines(n))
             }
@@ -263,6 +277,45 @@ object MarkdownRenderer {
                     if (i < lines.lastIndex) b.append('\n', le, le + 1)
                 }
             }
+            return b.build()
+        }
+
+        /**
+         * FR-108: the definitions' source lines without the container markers the parser removed,
+         * one per line; null if the parser gave them no positions.
+         */
+        private fun definitions(run: List<Node>): RenderedText? {
+            val spans = run.flatMap(::segments)
+            if (spans.isEmpty()) return null
+            val b = TextBuilder(src)
+            for ((k, span) in spans.withIndex()) {
+                if (k > 0) {
+                    val nl = newlineAfter(spans[k - 1].last + 1)
+                    b.append('\n', nl, nl + 1)
+                }
+                for (i in span) b.append(src[i], i, i + 1)
+            }
+            return b.build()
+        }
+
+        /**
+         * FR-109: the info string of [n]'s opening fence as written (entities and escapes not
+         * decoded, unlike the parser's `info`), without the fence and the spaces around it; null
+         * if there is none.
+         */
+        private fun fenceLabel(n: FencedCodeBlock): RenderedText? {
+            val line = segments(n).firstOrNull() ?: return null
+            var i = line.first
+            val end = line.last + 1
+            while (i < end && (src[i] == ' ' || src[i] == '\t')) i++
+            val fence = if (i < end) src[i] else return null
+            while (i < end && src[i] == fence) i++
+            while (i < end && (src[i] == ' ' || src[i] == '\t')) i++
+            var e = end
+            while (e > i && (src[e - 1] == ' ' || src[e - 1] == '\t')) e--
+            if (i >= e) return null
+            val b = TextBuilder(src)
+            for (k in i until e) b.append(src[k], k, k + 1)
             return b.build()
         }
 

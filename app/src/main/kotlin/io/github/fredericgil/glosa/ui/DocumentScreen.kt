@@ -726,10 +726,28 @@ private fun BlockView(
                     }
                     val codeBackground = MaterialTheme.colorScheme.surfaceVariant
                     Surface(color = codeBackground, shape = MaterialTheme.shapes.small) {
-                        // FR-08: wide code scrolls horizontally, with a fade where more is hidden.
-                        val scroll = rememberScrollState()
-                        Box(Modifier.edgeFade(scroll, codeBackground).horizontalScroll(scroll).padding(12.dp)) {
-                            text(0, BlockKind.CODE, block.text, typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
+                        Column {
+                            // FR-109: the info string, whole and wrapped, outside every selection; L3 and L5 bound it.
+                            val label = block.label
+                            if (label != null) {
+                                DisableSelection {
+                                    Text(
+                                        label.text,
+                                        modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp),
+                                        style = typography.labelMedium.scaledBy(scale),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            // FR-08: wide code scrolls horizontally, with a fade where more is hidden.
+                            val scroll = rememberScrollState()
+                            val top = if (label != null) 4.dp else 12.dp
+                            Box(
+                                Modifier.edgeFade(scroll, codeBackground).horizontalScroll(scroll)
+                                    .padding(start = 12.dp, top = top, end = 12.dp, bottom = 12.dp),
+                            ) {
+                                text(0, BlockKind.CODE, block.text, typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
+                            }
                         }
                     }
                 }

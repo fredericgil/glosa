@@ -93,8 +93,8 @@ class PassageIndex(document: MarkdownDocument, comments: List<Comment>) {
     private companion object {
         /**
          * The source range of [anchor], if it still matches the text. A column outside the text is
-         * refused first: [SourceIndex.offset] adds the column to the line's start without checking for
-         * an overflow, so a column near [Int.MAX_VALUE] would wrap to a negative offset.
+         * refused first, a cheap check before [SourceIndex.range]; [SourceIndex.offset] also refuses
+         * a column that would pass the end of the text, so one near [Int.MAX_VALUE] cannot overflow.
          */
         fun rangeOf(anchor: Anchor, index: SourceIndex, length: Int): IntRange? {
             if (anchor.startColumn !in 0..length || anchor.endColumn !in 0..length) return null

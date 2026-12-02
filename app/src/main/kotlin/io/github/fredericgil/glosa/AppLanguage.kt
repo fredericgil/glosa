@@ -4,6 +4,7 @@ package io.github.fredericgil.glosa
 import android.app.LocaleManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -28,13 +29,17 @@ fun languageName(languageTags: List<String>): String? {
 object LanguageScreen {
     /**
      * FR-97, FR-99: the request for Android's language screen for this app, or null where the phone runs
-     * Android 8 to 12 or nothing answers it (the manifest's `<queries>` lets Android tell).
+     * Android 8 to 12 or no system app answers it (the manifest's `<queries>` lets Android tell). Only a
+     * system app may answer: another app that declares the same request gets no chance to show a screen
+     * of its own in place of Android's (security review of v0.3, finding 6).
      */
     fun intent(context: Context): Intent? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
         val intent = Intent(AndroidSettings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", context.packageName, null))
-        val flags = PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())
-        return intent.takeIf { context.packageManager.resolveActivity(it, flags) != null }
+        val flags = PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong() or PackageManager.MATCH_SYSTEM_ONLY.toLong())
+        val settings = context.packageManager.queryIntentActivities(intent, flags)
+            .firstOrNull { (it.activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0 } ?: return null
+        return intent.setPackage(settings.activityInfo.packageName)
     }
 
     /** FR-98: the BCP 47 tags of the languages chosen for Glosa; empty when none is chosen or before Android 13. */
