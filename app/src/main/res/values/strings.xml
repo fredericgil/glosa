@@ -22,6 +22,17 @@
     <!-- TalkBack labels of the selection bar's line range (SB1, SB2); %1$d and %2$d are line numbers, not counts. -->
     <string name="selection_line">Selection: line %1$d</string>
     <string name="selection_lines">Selection: lines %1$d to %2$d</string>
+    <!-- TalkBack block actions (FR-91) and block state (FR-93); "Show comments" is action_show_comments (FR-92). -->
+    <string name="action_comment_paragraph">Comment on this paragraph</string>
+    <string name="action_comment_heading">Comment on this heading</string>
+    <string name="action_comment_cell">Comment on this cell</string>
+    <string name="action_comment_code">Comment on this code block</string>
+    <string name="state_has_comments">Has comments</string>
+    <!-- The comment list's title when opened from a block's Show comments action (FR-52). -->
+    <string name="comments_title_paragraph">Comments on this paragraph (%d)</string>
+    <string name="comments_title_heading">Comments on this heading (%d)</string>
+    <string name="comments_title_cell">Comments on this cell (%d)</string>
+    <string name="comments_title_code">Comments on this code block (%d)</string>
     <string name="export_title">Export comments</string>
     <string name="action_share_file">Share file</string>
     <string name="action_save_file">Save file</string>

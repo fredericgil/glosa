@@ -20,6 +20,15 @@
     <string name="anchor_lines">Líneas %1$d–%2$d</string>
     <string name="selection_line">Selección: línea %1$d</string>
     <string name="selection_lines">Selección: líneas de la %1$d a la %2$d</string>
+    <string name="action_comment_paragraph">Comentar este párrafo</string>
+    <string name="action_comment_heading">Comentar este título</string>
+    <string name="action_comment_cell">Comentar esta celda</string>
+    <string name="action_comment_code">Comentar este bloque de código</string>
+    <string name="state_has_comments">Tiene comentarios</string>
+    <string name="comments_title_paragraph">Comentarios de este párrafo (%d)</string>
+    <string name="comments_title_heading">Comentarios de este título (%d)</string>
+    <string name="comments_title_cell">Comentarios de esta celda (%d)</string>
+    <string name="comments_title_code">Comentarios de este bloque de código (%d)</string>
     <string name="export_title">Exportar comentarios</string>
     <string name="action_share_file">Compartir fichero</string>
     <string name="action_save_file">Guardar fichero</string>

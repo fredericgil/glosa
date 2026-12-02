@@ -117,13 +117,17 @@ private fun App(model: AppViewModel) {
     val m6 = stringResource(R.string.msg_m6)
     val m7 = stringResource(R.string.msg_m7)
 
-    // FR-11, FR-41: only absolute web and email addresses get as far as dialog D4.
-    // FR-43, FR-45: inside a highlighted passage, the comments stay one tap away.
-    fun onLink(destination: String?, showComments: (() -> Unit)?) {
-        when (val tap = LinkTap.of(destination, inCommentedPassage = showComments != null)) {
-            is LinkTap.Confirm -> pendingLink = PendingLink(tap.target, showComments)
-            LinkTap.ShowComments -> showComments?.invoke()
-            LinkTap.Refused -> scope.launch { snackbar.showSnackbar(m6) }
+    // FR-11: dialog D4; FR-43: with "Show comments" when the link lies in a commented passage.
+    fun confirmLink(target: LinkTarget.Open, showComments: (() -> Unit)?) {
+        pendingLink = PendingLink(target, showComments)
+    }
+
+    // FR-11, FR-41: only absolute web and email addresses get as far as dialog D4 (About's links).
+    fun onLink(destination: String) {
+        when (val tap = documentTap(selectionAtDown = false, link = destination, comments = emptyList())) {
+            is DocumentTap.Confirm -> confirmLink(tap.target, null)
+            DocumentTap.Refused -> scope.launch { snackbar.showSnackbar(m6) }
+            else -> Unit
         }
     }
 
@@ -159,7 +163,7 @@ private fun App(model: AppViewModel) {
                 }
                 is Screen.Document -> {
                     BackHandler(onBack = model::back)
-                    DocumentScreen(s, model, snackbar, menu, onLink = ::onLink)
+                    DocumentScreen(s, model, snackbar, menu, onLink = ::confirmLink)
                 }
             }
         }
@@ -176,7 +180,7 @@ private fun App(model: AppViewModel) {
                             versionCode = model.versionCode,
                             onLicence = { model.openPage(Page.Licence(gpl, null, "licences/GPL-3.0.txt")) },
                             onThirdParty = { model.openPage(Page.ThirdParty) },
-                            onLink = { onLink(it, null) },
+                            onLink = ::onLink,
                             onBack = model::closePage,
                         )
                     }

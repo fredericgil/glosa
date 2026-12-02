@@ -8,6 +8,7 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -87,11 +88,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -106,29 +110,33 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.fredericgil.glosa.AppViewModel
+import io.github.fredericgil.glosa.DocumentTap
 import io.github.fredericgil.glosa.R
 import io.github.fredericgil.glosa.Screen
 import io.github.fredericgil.glosa.anchoring.Anchor
 import io.github.fredericgil.glosa.anchoring.Comment
+import io.github.fredericgil.glosa.anchoring.Highlight
+import io.github.fredericgil.glosa.anchoring.PassageIndex
+import io.github.fredericgil.glosa.anchoring.Placed
 import io.github.fredericgil.glosa.anchoring.SelectionSummary
 import io.github.fredericgil.glosa.anchoring.SourceIndex
+import io.github.fredericgil.glosa.documentTap
 import io.github.fredericgil.glosa.markdown.Block
 import io.github.fredericgil.glosa.markdown.InlineStyle
+import io.github.fredericgil.glosa.markdown.LinkTarget
 import io.github.fredericgil.glosa.markdown.MarkdownDocument
 import io.github.fredericgil.glosa.markdown.RenderedText
 import io.github.fredericgil.glosa.markdown.TextRef
+import io.github.fredericgil.glosa.markdown.passageOf
 import io.github.fredericgil.glosa.markdown.sourceRange
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Where a stored comment sits in this document: its source range and the block showing it. */
-private data class Located(val comment: Comment, val source: IntRange, val block: Int)
-
-/** A tap on a link: its destination, and how to show the comments when it lies in a highlighted passage (FR-43, FR-45). */
-typealias LinkHandler = (destination: String?, showComments: (() -> Unit)?) -> Unit
-
-/** A highlighted rendered range in one text, with the comments it belongs to. */
-private data class Highlight(val range: IntRange, val ids: List<String>)
+/**
+ * Dialog D4 for an openable link (FR-11), shown by the app; [showComments] is set when the link lies in a
+ * commented passage, for D4's "Show comments" (FR-43, FR-63).
+ */
+typealias ConfirmLink = (target: LinkTarget.Open, showComments: (() -> Unit)?) -> Unit
 
 /** What the selection bar and Comment act on: the selection's source range and the bar's data (FR-84, FR-85). */
 private data class SourceSelection(val range: IntRange, val summary: SelectionSummary)
@@ -136,8 +144,23 @@ private data class SourceSelection(val range: IntRange, val summary: SelectionSu
 private sealed interface Sheet {
     data class New(val anchor: Anchor) : Sheet
     data class Edit(val comment: Comment) : Sheet
-    /** FR-17 (all comments) or FR-15 (only those on a tapped passage). */
-    data class List(val only: Set<String>? = null) : Sheet
+
+    /**
+     * FR-17: all comments ([only] null); FR-15, FR-92: only the comments [only], of a tapped passage or
+     * of a block. [title] says which (FR-52).
+     */
+    data class List(val only: Set<String>? = null, @param:StringRes val title: Int = R.string.comments_title) : Sheet
+}
+
+/** The kind of block a text belongs to: its TalkBack Comment action (FR-91) and its comment list's title (FR-52). */
+private enum class BlockKind(@param:StringRes val comment: Int, @param:StringRes val title: Int) {
+    /** A paragraph, also inside a list item or a quote (§2.6). */
+    PARAGRAPH(R.string.action_comment_paragraph, R.string.comments_title_paragraph),
+    HEADING(R.string.action_comment_heading, R.string.comments_title_heading),
+    CELL(R.string.action_comment_cell, R.string.comments_title_cell),
+
+    /** A code block, the front matter included (§2.6). */
+    CODE(R.string.action_comment_code, R.string.comments_title_code),
 }
 
 private object CommentMenuKey
@@ -175,7 +198,7 @@ fun DocumentScreen(
     model: AppViewModel,
     snackbar: SnackbarHostState,
     menu: List<MenuItem>,
-    onLink: LinkHandler,
+    onLink: ConfirmLink,
 ) {
     val source = state.text.text
     val document = state.rendered
@@ -199,7 +222,10 @@ fun DocumentScreen(
     }
     val gate = remember(selection) { TapGate() }
 
-    val located = remember(state.comments, state.rendered) { locate(state.comments, source, blocks) }
+    // §7, "Highlights": where each commented passage lies, in every text it touches (FR-106, FR-15, FR-92).
+    val passages = remember(document, state.comments) { PassageIndex(document, state.comments) }
+    val m2 = stringResource(R.string.msg_m2)
+    val m6 = stringResource(R.string.msg_m6)
 
     LaunchedEffect(emphasized) {
         if (emphasized != null) {
@@ -215,6 +241,38 @@ fun DocumentScreen(
     fun startComment(anchor: Anchor) {
         selection.clear()
         sheet = Sheet.New(anchor)
+    }
+
+    // FR-15, FR-63: the comments of a passage, under "Comments on this passage (N)" (FR-52).
+    fun showPassage(ids: List<String>) {
+        sheet = Sheet.List(ids.toSet(), R.string.comments_title_passage)
+    }
+
+    // What a tap on the document does: FR-87, FR-11, FR-41, FR-43, FR-45, FR-15.
+    fun tapped(tap: DocumentTap, passage: List<String>) {
+        when (tap) {
+            DocumentTap.ClearOnly, DocumentTap.None -> Unit
+            is DocumentTap.Confirm -> onLink(tap.target, if (tap.withComments) ({ showPassage(passage) }) else null)
+            is DocumentTap.ShowComments -> showPassage(tap.ids)
+            DocumentTap.Refused -> scope.launch { snackbar.showSnackbar(m6) }
+        }
+    }
+
+    // FR-91: the editor with the whole block as the passage (§3.2, rule 7); FR-26: M2 at the bottom if
+    // the block's source text is too long.
+    fun commentOnBlock(ref: TextRef) {
+        val range = document.passageOf(ref) ?: return
+        if (range.last + 1 - range.first > Anchor.MAX_SELECTED_LENGTH) {
+            scope.launch { snackbar.showSnackbar(m2) }
+            return
+        }
+        Anchor.fromSourceRange(source, range.first, range.last + 1)?.let { sheet = Sheet.New(it) }
+    }
+
+    // FR-92: the comments of every passage in the block, titled after the block (FR-52).
+    fun showBlockComments(ref: TextRef, kind: BlockKind) {
+        val ids = passages.commentsIn(ref)
+        if (ids.isNotEmpty()) sheet = Sheet.List(ids.toSet(), kind.title)
     }
 
     // FR-88: while text is selected, Back clears the selection and the document stays.
@@ -299,15 +357,15 @@ fun DocumentScreen(
                     // §7: one item per block of the render model; a text's selection survives scrolling, because
                     // selected items stay composed while scrolled away (FR-102).
                     itemsIndexed(blocks, contentType = { _, block -> block.shape() }) { bi, block ->
-                        val inBlock = located.filter { it.block == bi }
                         BlockView(
                             index = bi,
                             block = block,
-                            highlightsFor = { text -> highlights(text, inBlock) },
+                            passages = passages,
                             emphasized = emphasized,
                             gate = gate,
-                            onTapHighlight = { ids -> sheet = Sheet.List(ids.toSet()) },
-                            onTapLink = onLink,
+                            onTap = { tap, passage -> tapped(tap, passage) },
+                            onComment = { ref -> commentOnBlock(ref) },
+                            onShowComments = { ref, kind -> showBlockComments(ref, kind) },
                         )
                     }
                 }
@@ -329,14 +387,16 @@ fun DocumentScreen(
             onSave = { text -> model.editComment(s.comment.id, text); sheet = Sheet.List() },
         )
         is Sheet.List -> CommentList(
-            comments = located.filter { s.only == null || it.comment.id in s.only },
+            comments = passages.placed.filter { s.only == null || it.comment.id in s.only },
+            title = s.title,
             showsAll = s.only == null,
             onDismiss = { sheet = null },
-            onJump = { l ->
+            onJump = { p ->
                 sheet = null
                 scope.launch {
-                    listState.animateScrollToItem(l.block)
-                    emphasized = l.comment.id
+                    // FR-18: the block where the passage starts; FR-107: every part of it emphasised.
+                    listState.animateScrollToItem(p.startBlock)
+                    emphasized = p.comment.id
                 }
             },
             onEdit = { sheet = Sheet.Edit(it) },
@@ -442,20 +502,6 @@ private class EdgeBringIntoViewSpec(private val edge: Float) : BringIntoViewSpec
     }
 }
 
-private fun locate(comments: List<Comment>, source: String, blocks: List<Block>): List<Located> {
-    val index = SourceIndex(source)
-    return comments.mapNotNull { c ->
-        val range = index.range(c.anchor) ?: return@mapNotNull null
-        val block = blocks.indexOfFirst { b -> b.texts.any { it.toRenderedRange(range.first, range.last + 1) != null } }
-        if (block < 0) null else Located(c, range, block)
-    }.sortedWith(compareBy({ it.comment.anchor.line }, { it.comment.anchor.startColumn }, { it.comment.timestamp }))
-}
-
-private fun highlights(text: RenderedText, located: List<Located>): List<Highlight> =
-    located.mapNotNull { l ->
-        text.toRenderedRange(l.source.first, l.source.last + 1)?.let { Highlight(it, listOf(l.comment.id)) }
-    }
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CommentEditor(quote: String, initial: String, onCancel: () -> Unit, onSave: (String) -> Unit) {
@@ -491,21 +537,22 @@ private fun CommentEditor(quote: String, initial: String, onCancel: () -> Unit, 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CommentList(
-    comments: List<Located>,
+    comments: List<Placed>,
+    @StringRes title: Int,
     showsAll: Boolean,
     onDismiss: () -> Unit,
-    onJump: (Located) -> Unit,
+    onJump: (Placed) -> Unit,
     onEdit: (Comment) -> Unit,
     onDelete: (Comment) -> Unit,
     onDeleteAll: () -> Unit,
 ) {
     val scale = LocalTextScale.current
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        // FR-52: the title says whether the list shows all comments or one passage's, with the count.
+        // FR-52: the title says whether the list shows all comments, one passage's or one block's, with the count.
         // FR-53: "Delete all comments" sits in its menu, only in the full list and while there are comments.
         Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(if (showsAll) R.string.comments_title else R.string.comments_title_passage, comments.size),
+                stringResource(title, comments.size),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f).padding(vertical = 12.dp).semantics { heading() },
             )
@@ -568,11 +615,12 @@ private fun ConfirmDialog(text: String, confirm: String, onConfirm: () -> Unit, 
 private fun BlockView(
     index: Int,
     block: Block,
-    highlightsFor: (RenderedText) -> List<Highlight>,
+    passages: PassageIndex,
     emphasized: String?,
     gate: TapGate,
-    onTapHighlight: (List<String>) -> Unit,
-    onTapLink: LinkHandler,
+    onTap: (DocumentTap, passage: List<String>) -> Unit,
+    onComment: (TextRef) -> Unit,
+    onShowComments: (TextRef, BlockKind) -> Unit,
 ) {
     val c = block.container
     val scale = LocalTextScale.current
@@ -599,21 +647,24 @@ private fun BlockView(
             val typography = MaterialTheme.typography
 
             @Composable
-            fun text(ti: Int, text: RenderedText, style: TextStyle) = BlockText(
+            fun text(ti: Int, kind: BlockKind, text: RenderedText, style: TextStyle) = BlockText(
                 ref = TextRef(index, ti),
+                kind = kind,
                 text = text,
                 style = style.scaledBy(scale),
-                highlights = highlightsFor(text),
+                passages = passages,
                 emphasized = emphasized,
                 gate = gate,
-                onTapHighlight = onTapHighlight,
-                onTapLink = onTapLink,
+                onTap = onTap,
+                onComment = onComment,
+                onShowComments = onShowComments,
             )
 
             when (block) {
-                is Block.Paragraph -> text(0, block.text, typography.bodyLarge)
+                is Block.Paragraph -> text(0, BlockKind.PARAGRAPH, block.text, typography.bodyLarge)
                 is Block.Heading -> text(
                     0,
+                    BlockKind.HEADING,
                     block.text,
                     when (block.level) {
                         1 -> typography.headlineMedium
@@ -638,13 +689,13 @@ private fun BlockView(
                         // FR-08: wide code scrolls horizontally, with a fade where more is hidden.
                         val scroll = rememberScrollState()
                         Box(Modifier.edgeFade(scroll, codeBackground).horizontalScroll(scroll).padding(12.dp)) {
-                            text(0, block.text, typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
+                            text(0, BlockKind.CODE, block.text, typography.bodyMedium.copy(fontFamily = FontFamily.Monospace))
                         }
                     }
                 }
                 is Block.ThematicBreak -> HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 is Block.Table -> TableView(block) { ti, text, header ->
-                    text(ti, text, typography.bodyMedium.copy(fontWeight = if (header) FontWeight.SemiBold else null))
+                    text(ti, BlockKind.CELL, text, typography.bodyMedium.copy(fontWeight = if (header) FontWeight.SemiBold else null))
                 }
             }
         }
@@ -691,49 +742,80 @@ private class LayoutHolder {
 
 /**
  * One selectable text of the document (§7, "Reading surface"): a [Text] inside the document's selection
- * container, marked with its key and positions so that a selection maps back to the source.
+ * container, marked with its key and positions so that a selection maps back to the source, with its
+ * commented passages highlighted (FR-106) and its TalkBack actions and state (FR-91 to FR-93).
  */
 @Composable
 private fun BlockText(
     ref: TextRef,
+    kind: BlockKind,
     text: RenderedText,
     style: TextStyle,
-    highlights: List<Highlight>,
+    passages: PassageIndex,
     emphasized: String?,
     gate: TapGate,
-    onTapHighlight: (List<String>) -> Unit,
-    onTapLink: LinkHandler,
+    onTap: (DocumentTap, passage: List<String>) -> Unit,
+    onComment: (TextRef) -> Unit,
+    onShowComments: (TextRef, BlockKind) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val dark = LocalDarkTheme.current
+    val highlights = passages.highlights(ref)
+    // FR-107: only the texts that the emphasised passage touches are drawn again.
+    val emphasis = emphasized?.takeIf { id -> highlights.any { it.commentId == id } }
     // §7, "Source positions": built inside the item.
-    val annotated = remember(ref, text, highlights, emphasized, colors, dark) {
-        marked(ref, styled(text, highlights, emphasized, colors.primary, colors.surfaceVariant, dark))
+    val annotated = remember(ref, text, highlights, emphasis, colors, dark) {
+        marked(ref, styled(text, highlights, emphasis, colors.primary, colors.surfaceVariant, dark))
     }
     val layout = remember { LayoutHolder() }
-    val tapHighlight by rememberUpdatedState(onTapHighlight)
-    val tapLink by rememberUpdatedState(onTapLink)
+    val index by rememberUpdatedState(passages)
+    val tap by rememberUpdatedState(onTap)
+    val comment by rememberUpdatedState(onComment)
+    val showComments by rememberUpdatedState(onShowComments)
     val hasLinks = text.styles.any { it.style == InlineStyle.LINK }
 
-    val taps = if (!hasLinks && highlights.isEmpty()) Modifier else Modifier.pointerInput(text, highlights, gate) {
+    val taps = if (!hasLinks && highlights.isEmpty()) Modifier else Modifier.pointerInput(ref, text, highlights, gate) {
         detectTapsWithoutConsuming { position ->
-            // FR-87: with text selected when the finger went down, the tap only clears the selection.
-            if (gate.selectedAtDown) return@detectTapsWithoutConsuming
-            val at = layout.result?.getOffsetForPosition(position) ?: return@detectTapsWithoutConsuming
-            val hit = highlights.filter { at >= it.range.first && at <= it.range.last + 1 }.flatMap { it.ids }
-            // FR-43, FR-45: a tap on a link is a link tap, inside a highlighted passage too, and the
-            // passage's comments stay one tap away.
-            val link = text.styles.firstOrNull { it.style == InlineStyle.LINK && at >= it.start && at <= it.end }
-            if (link != null) {
-                tapLink(link.destination, if (hit.isNotEmpty()) ({ tapHighlight(hit) }) else null)
-                return@detectTapsWithoutConsuming
-            }
-            // FR-15: a tap elsewhere in a highlighted passage shows its comments.
-            if (hit.isNotEmpty()) tapHighlight(hit)
+            // FR-87 comes first: with text selected when the finger went down, the tap only clears it.
+            val at = layout.result?.characterAt(position)
+            val link = at?.let { c -> text.styles.firstOrNull { it.style == InlineStyle.LINK && c >= it.start && c < it.end } }
+            // FR-15: the comments whose passage covers the tapped character, in whichever block it is.
+            val passage = at?.let { index.commentsAt(ref, it) }.orEmpty()
+            tap(documentTap(gate.selectedAtDown, link?.let { it.destination.orEmpty() }, passage), passage)
         }
     }
 
-    Text(annotated, modifier = taps, style = style.copy(color = colors.onBackground), onTextLayout = { layout.result = it })
+    // FR-91 to FR-93, on the Text itself, not a wrapper (§7, "TalkBack").
+    val commentLabel = stringResource(kind.comment)
+    val showLabel = stringResource(R.string.action_show_comments)
+    val hasCommentsLabel = stringResource(R.string.state_has_comments)
+    val commentable = text.text.isNotEmpty()
+    val commented = highlights.isNotEmpty()
+    val talkBack = if (!commentable) Modifier else Modifier.semantics {
+        val actions = ArrayList<CustomAccessibilityAction>(2)
+        actions += CustomAccessibilityAction(commentLabel) { comment(ref); true }
+        if (commented) {
+            actions += CustomAccessibilityAction(showLabel) { showComments(ref, kind); true }
+            stateDescription = hasCommentsLabel
+        }
+        customActions = actions
+    }
+
+    Text(annotated, modifier = taps.then(talkBack), style = style.copy(color = colors.onBackground), onTextLayout = { layout.result = it })
+}
+
+/**
+ * The character under [position], or null when the finger is beside the text, such as past the end of
+ * a line: the caret offset nearest to the finger is before the character on its right half and after
+ * it on its left half, so the character is the one at that offset or the one before it.
+ */
+private fun TextLayoutResult.characterAt(position: Offset): Int? {
+    val length = layoutInput.text.length
+    val caret = getOffsetForPosition(position)
+    for (c in intArrayOf(caret, caret - 1)) {
+        if (c in 0 until length && getBoundingBox(c).contains(position)) return c
+    }
+    return null
 }
 
 /**
@@ -755,11 +837,11 @@ private suspend fun PointerInputScope.detectTapsWithoutConsuming(onTap: (Offset)
     }
 }
 
-/** The text with its inline styles and its highlights (FR-106; the jump emphasis, FR-107). */
+/** The text with its inline styles and its highlights (FR-106), [emphasis] stronger (FR-107). */
 private fun styled(
     text: RenderedText,
     highlights: List<Highlight>,
-    emphasized: String?,
+    emphasis: String?,
     link: Color,
     codeBackground: Color,
     dark: Boolean,
@@ -776,14 +858,15 @@ private fun styled(
         }
         addStyle(span, s.start, s.end)
     }
-    for (h in highlights) {
-        val strong = emphasized != null && emphasized in h.ids
+    // The emphasised passage last, so a passage overlapping it does not cover its emphasis.
+    for (h in highlights.sortedBy { it.commentId == emphasis }) {
+        val strong = h.commentId == emphasis
         val color = when {
             strong && dark -> HighlightEmphasisDark
             strong -> HighlightEmphasisLight
             dark -> HighlightDark
             else -> HighlightLight
         }
-        addStyle(SpanStyle(background = color), h.range.first, h.range.last + 1)
+        addStyle(SpanStyle(background = color), h.start, h.endExclusive)
     }
 }
