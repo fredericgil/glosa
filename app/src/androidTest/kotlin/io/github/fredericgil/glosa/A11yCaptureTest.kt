@@ -154,6 +154,10 @@ class A11yCaptureTest {
         rule.touchWord("map")
         capture("08_link_dialog")
         pressBack()
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.touchWord("mirror")
+        capture("08c_link_dialog_warnings")
+        pressBack()
 
         rule.touchWord("bold", long = true)
         capture("09_selection_word")
@@ -186,6 +190,17 @@ class A11yCaptureTest {
         rule.touchWord("valley")
         capture("12b_list_passage")
         pressBack()
+
+        // Selections over commented passages, one across the commented link (NFR-28 pairs).
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.touchWord("quiet", long = true)
+        capture("11b_selection_on_comment")
+        pressBack()
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.longPressAndDrag(rule.pointOf("See"), rule.pointOf("bold"))
+        capture("11c_selection_over_commented_link")
+        pressBack()
+        rule.mainClock.advanceTimeBy(1_000)
 
         tapDescription(commentsIcon(2))
         capture("12_list_full")
@@ -226,6 +241,10 @@ class A11yCaptureTest {
         waitUntil { (model.screen as? Screen.Document)?.name == LONG }
         rule.longPressAndDrag(rule.pointOf("Start"), rule.pointOf("end"))
         capture("19_selection_too_long")
+        pressBack()
+        rule.mainClock.advanceTimeBy(1_000)
+        tapDescription(commentsIcon(0))
+        capture("19b_list_empty")
         pressBack()
 
         // Home with recent documents, a row's menu (FR-77) and D3.
@@ -418,7 +437,7 @@ class A11yCaptureTest {
     private companion object {
         const val SETTLE_MS = 800L
         const val DEMO = "a11y_demo.md"
-        const val LONG = "a11y_long.md"
+        const val LONG = "a11y_long_document_name_to_see_how_the_top_bar_and_the_home_row_shorten_it.md"
         const val BAD = "a11y_bad.md"
         val DEMO_TEXT = """
             |---
@@ -429,6 +448,8 @@ class A11yCaptureTest {
             |See the [map](https://example.com/map) and **bold** text near the river.
             |
             |The valley has quiet trails and a small bridge.
+            |
+            |An old [mirror](https://example.com@files.example.net/archive/2026/field-notes/a${"\u200B"}b/maps/rivers/valleys/bridges/trails/index.html) link.
             |
             |- First item
             |- Second item
