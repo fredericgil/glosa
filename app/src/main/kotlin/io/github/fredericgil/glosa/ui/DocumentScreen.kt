@@ -121,6 +121,7 @@ import io.github.fredericgil.glosa.anchoring.Placed
 import io.github.fredericgil.glosa.anchoring.SelectionSummary
 import io.github.fredericgil.glosa.anchoring.SourceIndex
 import io.github.fredericgil.glosa.documentTap
+import io.github.fredericgil.glosa.exportClip
 import io.github.fredericgil.glosa.markdown.Block
 import io.github.fredericgil.glosa.markdown.InlineStyle
 import io.github.fredericgil.glosa.markdown.LinkTarget
@@ -437,7 +438,8 @@ fun DocumentScreen(
             context.startActivity(Intent.createChooser(share, shareTitle))
         }
         fun copyText() = model.exportText()?.let { text ->
-            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Glosa", text))
+            // FR-96: marked as sensitive.
+            context.getSystemService(ClipboardManager::class.java).setPrimaryClip(exportClip(text))
             // Android 13+ confirms copies itself.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) scope.launch { snackbar.showSnackbar(copied) }
         }

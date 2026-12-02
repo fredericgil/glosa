@@ -6,6 +6,15 @@
     <!-- Non-negotiable: no network access (decisions.md 2026-11-18). Removes it even if a library asks for it. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 
+    <!-- FR-97: lets Android tell whether it has a language screen for apps (Android 13 and later).
+         Neither a permission nor an exported component (NFR-01, NFR-32). -->
+    <queries>
+        <intent>
+            <action android:name="android.settings.APP_LOCALE_SETTINGS" />
+            <data android:scheme="package" />
+        </intent>
+    </queries>
+
     <!-- NFR-07: nothing leaves the phone through Android backup or device transfer.
          NFR-25: a large heap, because parsing a hostile 1 MiB document can take over 100 MB. -->
     <application

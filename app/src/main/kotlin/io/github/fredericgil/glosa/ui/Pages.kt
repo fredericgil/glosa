@@ -19,6 +19,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -30,8 +31,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -76,9 +80,23 @@ private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** US-09, US-10, FR-31: theme and document text size, applied at once. */
+/** FR-98: the Language row's value: the language's own name, or null for System default. */
+data class LanguageValue(val name: String?)
+
+/**
+ * US-09, US-10, FR-31: theme and document text size, applied at once. US-20, FR-97: a Language section,
+ * last, only when [language] is not null (Android 13 and later, with Android's language screen).
+ */
 @Composable
-fun SettingsPage(theme: ThemeChoice, textScale: Float, onTheme: (ThemeChoice) -> Unit, onTextScale: (Float) -> Unit, onBack: () -> Unit) {
+fun SettingsPage(
+    theme: ThemeChoice,
+    textScale: Float,
+    language: LanguageValue?,
+    onTheme: (ThemeChoice) -> Unit,
+    onTextScale: (Float) -> Unit,
+    onLanguage: () -> Unit,
+    onBack: () -> Unit,
+) {
     Page(stringResource(R.string.settings), onBack) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
             SectionTitle(stringResource(R.string.theme))
@@ -101,7 +119,43 @@ fun SettingsPage(theme: ThemeChoice, textScale: Float, onTheme: (ThemeChoice) ->
                     RadioRow(percent.format(scale.toDouble()), textScale == scale) { onTextScale(scale) }
                 }
             }
+            if (language != null) {
+                SectionTitle(stringResource(R.string.language))
+                LanguageRow(language, onLanguage)
+            }
         }
+    }
+}
+
+/**
+ * FR-98, FR-99 (docs/spec.md §5, Settings): the current language, LA1 and the `open_in_new` icon; a tap
+ * opens Android's screen. TalkBack reads "Language: <value>" with the action LA1 names; the icon has no label.
+ */
+@Composable
+private fun LanguageRow(value: LanguageValue, onClick: () -> Unit) {
+    val current = value.name ?: stringResource(R.string.language_system)
+    val description = stringResource(R.string.language_label, current)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 72.dp)
+            .clickable(onClickLabel = stringResource(R.string.language_action), role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).clearAndSetSemantics {}) {
+            Text(current, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.language_la1),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(
+            painterResource(R.drawable.ic_open_in_new),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp),
+        )
     }
 }
 

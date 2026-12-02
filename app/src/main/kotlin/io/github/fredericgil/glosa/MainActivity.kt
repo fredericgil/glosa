@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.fredericgil.glosa
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
@@ -65,11 +67,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.fredericgil.glosa.anchoring.Recent
 import io.github.fredericgil.glosa.markdown.LinkTarget
 import io.github.fredericgil.glosa.ui.AboutPage
 import io.github.fredericgil.glosa.ui.DocumentScreen
 import io.github.fredericgil.glosa.ui.GlosaTheme
+import io.github.fredericgil.glosa.ui.LanguageValue
 import io.github.fredericgil.glosa.ui.LicencePage
 import io.github.fredericgil.glosa.ui.MenuItem
 import io.github.fredericgil.glosa.ui.OverflowMenu
@@ -118,6 +122,7 @@ private fun App(model: AppViewModel) {
     var pendingLink by remember { mutableStateOf<PendingLink?>(null) }
     val m6 = stringResource(R.string.msg_m6)
     val m7 = stringResource(R.string.msg_m7)
+    val m15 = stringResource(R.string.msg_m15)
 
     // FR-11: dialog D4; FR-43: with "Show comments" when the link lies in a commented passage.
     fun confirmLink(target: LinkTarget.Open, showComments: (() -> Unit)?) {
@@ -175,7 +180,31 @@ private fun App(model: AppViewModel) {
             BackHandler(onBack = model::closePage)
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 when (page) {
-                    Page.Settings -> SettingsPage(model.theme, model.textScale, model::changeTheme, model::changeTextScale, model::closePage)
+                    Page.Settings -> {
+                        // FR-97, FR-98: read again whenever Glosa comes back, as Android's screen may have
+                        // changed it (FR-101: Android also recreates the screens, and Settings stays open).
+                        var language by remember { mutableStateOf(languageValue(context)) }
+                        LifecycleResumeEffect(Unit) {
+                            language = languageValue(context)
+                            onPauseOrDispose {}
+                        }
+                        SettingsPage(
+                            theme = model.theme,
+                            textScale = model.textScale,
+                            language = language,
+                            onTheme = model::changeTheme,
+                            onTextScale = model::changeTextScale,
+                            onLanguage = {
+                                // FR-99; FR-100: any error from starting Android's screen gives M15.
+                                try {
+                                    context.startActivity(LanguageScreen.intent(context) ?: throw ActivityNotFoundException())
+                                } catch (_: Exception) {
+                                    scope.launch { snackbar.showSnackbar(m15) }
+                                }
+                            },
+                            onBack = model::closePage,
+                        )
+                    }
                     Page.About -> {
                         val gpl = stringResource(R.string.gpl_title)
                         AboutPage(
@@ -256,6 +285,10 @@ private fun App(model: AppViewModel) {
     }
 }
 
+/** FR-97, FR-98: the Language row's value, or null where Settings has no Language section. */
+private fun languageValue(context: Context): LanguageValue? =
+    LanguageScreen.intent(context)?.let { LanguageValue(languageName(LanguageScreen.chosen(context))) }
+
 /** A link waiting in dialog D4, with the comments action when it lies in a highlighted passage (FR-43). */
 private class PendingLink(val target: LinkTarget.Open, val showComments: (() -> Unit)?)
 
@@ -327,8 +360,8 @@ private fun RecentRow(recent: Recent, onClick: () -> Unit, onRemove: () -> Unit)
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        // FR-40: Remove sits in the row's menu.
-        OverflowMenu(listOf(MenuItem(stringResource(R.string.action_remove), onRemove)))
+        // FR-40: Remove sits in the row's menu. FR-77: its label names the document (the cleaned name, NFR-35).
+        OverflowMenu(listOf(MenuItem(stringResource(R.string.action_remove), onRemove)), stringResource(R.string.action_more_for, recent.name))
     }
 }
 

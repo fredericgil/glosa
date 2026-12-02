@@ -38,13 +38,13 @@ fun BackButton(onClick: () -> Unit) {
 /** A menu item for [OverflowMenu]. */
 class MenuItem(val label: String, val onClick: () -> Unit)
 
-/** NFR-22: the ⋮ button and its menu (FR-35, FR-40). */
+/** NFR-22: the ⋮ button and its menu (FR-35, FR-40); TalkBack reads [label], "More options" by default (FR-77). */
 @Composable
-fun OverflowMenu(items: List<MenuItem>) {
+fun OverflowMenu(items: List<MenuItem>, label: String? = null) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.action_more))
+            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = label ?: stringResource(R.string.action_more))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             for (item in items) {

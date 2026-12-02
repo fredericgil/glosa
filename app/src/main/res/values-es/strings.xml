@@ -62,6 +62,7 @@
     <string name="msg_m4">Comparte el fichero, no su texto.</string>
     <string name="msg_m5">Los comentarios de este documento se guardaron con una versión más nueva de Glosa y no se pueden abrir aquí.</string>
     <string name="action_more">Más opciones</string>
+    <string name="action_more_for">Más opciones de %1$s</string>
     <string name="settings">Ajustes</string>
     <string name="about">Acerca de Glosa</string>
     <string name="theme">Tema</string>
@@ -70,6 +71,12 @@
     <string name="theme_dark">Oscuro</string>
     <string name="text_size">Tamaño del texto</string>
     <string name="text_preview">Así se verán tus documentos.</string>
+    <string name="language">Idioma</string>
+    <string name="language_system">Según el sistema</string>
+    <string name="language_la1">Cámbialo en los ajustes del teléfono</string>
+    <string name="language_label">Idioma: %1$s</string>
+    <string name="language_action">cambiarlo en los ajustes del teléfono</string>
+    <string name="msg_m15">No se ha podido abrir el ajuste de idioma del teléfono.</string>
     <string name="version">Versión %1$s (%2$d)</string>
     <string name="description_de1">Lee Markdown y comenta pasajes sin modificar el archivo.</string>
     <string name="about_ab1">Glosa no tiene acceso a internet ni recoge datos. Tus documentos y comentarios se quedan en este teléfono, salvo que los exportes o compartas. Los enlaces que abras se abren en otra app.</string>
