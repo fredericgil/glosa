@@ -110,6 +110,7 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-11-30 | ★ [v0.3 scope: comment better; several rounds move to v0.4](#2026-11-30--v03-scope-comment-better-several-rounds-move-to-v04) | Product | Changed |
 | 2026-12-01 | [v0.3 design freeze: the PO's answers on the product design](#2026-12-01--v03-design-freeze-the-pos-answers-on-the-product-design) | Product | Proposal |
 | 2026-12-01 | [v0.3 spec freeze: the PO's answers on the reviews; Select all removed](#2026-12-01--v03-spec-freeze-the-pos-answers-on-the-reviews-select-all-removed) | Product | Found |
+| 2026-12-02 | [Usage limits: one agent at a time, a context budget, session cut points](#2026-12-02--usage-limits-one-agent-at-a-time-a-context-budget-session-cut-points) | Process | Proposal |
 
 ## Entries
 
@@ -1118,6 +1119,8 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Alternatives discarded:** marking a start and an end (counter-intuitive for the PO). Everything in v0.3 (two large risks in one version). A choice of language inside Glosa on every Android version (more work and tests, above all on Android 8). A Settings switch for the reading position (every reader app reopens where you left; another row and its texts for little gain). A comment type and a notice of comments not exported yet (little value: the agent reads the intent from the text, and the conversation asks for the feedback). Highlight colours, search, larger tables, reporting by email, a comments file next to the `.md`, the MRSF export, the agent's replies and fuzzing stay in the backlog.
 - **Consequences:** the spec is updated in place with a list of changes for v0.3: FR-25 (a selection stays within one block) and the Won't line "comments across several blocks" change. The UI designer drafts the screens of the product copy, which the PO reads in Glosa and approves at design freeze (C9). At spec freeze the architect splits the work into core and UI tasks for the two developers' pilot (C12). TalkBack selection and hostile documents are checked early in the build, and the accessibility reviewer looks at them again at code freeze. The Brief's scope gets the v0.3 and v0.4 lines. The release work of v0.3 follows decisions.md 2026-11-30 — Repository security for v0.3.
 
+---
+
 ### 2026-12-01 — v0.3 design freeze: the PO's answers on the product design
 
 - **Status:** active
@@ -1136,6 +1139,8 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Alternatives discarded:** no bar, with Comment only in the selection menu and the length shown only after tapping it; a bar shown only when the selection is too long. Select all removed outright, or replaced by "Select paragraph" (more work; kept for later). No way to comment with TalkBack in v0.3. A tap that also opens a link or the comments while text is selected, as in v0.2.0. Cancel with no automatic stop; a fixed 30-second stop. The Language row first. No count in the copy, or a sentence that is always there. The export left unmarked on the clipboard.
 - **Consequences:** `docs/spec.md` follows these answers: the selection bar (FR-84, FR-85, FR-90), Select all and its condition (FR-86), the TalkBack block actions (FR-91 to FR-93), the tap and Back while text is selected (FR-87, FR-88), opening a file (FR-71 to FR-76), the Language row (FR-97 to FR-101), the escaped marks (FR-94, FR-95) and the sensitive mark (FR-96). The product copy stays private and is deleted once v0.3 is published, so this entry is the public record of the answers.
 
+---
+
 ### 2026-12-01 — v0.3 spec freeze: the PO's answers on the reviews; Select all removed
 
 - **Status:** active
@@ -1152,3 +1157,17 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Context:** the three agents found nothing that stops the build. The architect read the code of Compose 1.13.0: Select all walks only the texts on screen; the built-in scrolling while a handle is dragged starts only once the finger leaves the document area, also scrolls wide tables and code blocks sideways, and the app cannot see a handle held still. The reviewers also found cases the design had not settled (the menu when the selection is too long, the selection after the editor opens, a second file while one loads, the list title when a block holds several passages) and visible texts the PO had not seen. Escaping CriticMarkup in the reviewer's own comment text, raised by two reviewers, is outside the security finding F9 and waits for a later version, since nothing new enters v0.3 after the design freeze.
 - **Alternatives discarded:** (1) no sideways scrolling (custom code, and TalkBack to check again in wide tables), or no scrolling at the edge; (2) Comment kept in the menu, with message M2 on a tap, as v0.2.0 described; (5) one title for every case, "Comments on this passage (N)", or "Comments in this block (N)", a word the reviewer never sees; a Select all made by Glosa for Copy only, which would copy more than it shows selected; (7) a date before the feasibility task.
 - **Consequences:** `docs/spec.md` reaches baseline with FR-89 as in (1), FR-12 (2), FR-104 (3), FR-105 (4), FR-52 and FR-53 (5), §5 (6), and FR-86 rewritten as "no Select all"; the Won't list gains Select all and loses the rule against sideways scrolling. If the feasibility task shows that a hostile document of 1 MB in a single table cannot be opened within NFR-25, the producer brings options to the PO, a new display limit first.
+
+---
+
+### 2026-12-02 — Usage limits: one agent at a time, a context budget, session cut points
+
+- **Status:** active
+- **Decision:** to keep the work within the account's usage limits:
+  - (1) the producer runs one agent at a time;
+  - (2) each brief is self-contained: it copies the requirement rows, texts and interfaces the task needs and names the spec sections and files; a follow-up goes to the same agent, resumed, instead of a new one;
+  - (3) the producer does small or mechanical tasks itself (manifest entries, test fixes, small items);
+  - (4) every agent definition gets a context budget. A developer reads only the spec sections the brief names, and in the code the files it changes plus their direct callers and callees, anything else only if its report says why; it reads compiled library code only if the brief asks. The architect and the reviewers at the freeze points read without that limit. Reports are capped at about 600 words for developers and 1,000 for reviewers, except gaps, questions and anything suspicious, which go in full. A one-page private code map, kept by the producer, replaces exploring the code;
+  - (5) the producer's session is cut at the end of each group of tasks, once `STATUS.md` and `TRACKER.md` are up to date, and the PO starts a new one; within a session, files are read by ranges and long outputs filtered.
+- **Context:** on 2026-12-01 agents running two at a time hit the account's 5-hour limit twice. The tracker's figures: about 381k tokens for the new reading surface, 229k for its taps and TalkBack, 213k for the feasibility tests, about 270k for each spec-freeze reviewer and 78k to 125k for each core task; the producer's long session also sends its whole context again on every turn. The PO asked whether a budget would lower the quality of the code. The best findings of the day came from reading beyond the brief (an overflow in `SourceIndex`; how Compose 1.13's selection behaves), so the budget limits the spec and exploration, not the code a developer changes, and the reviewers keep reading in full.
+- **Consequences:** tasks no longer run in parallel, so the build takes longer in elapsed time. The v0.3 retro compares the agents' figures before and after this entry (C14). `CLAUDE.md` (Process from v0.3, Agents) points here.
