@@ -2,7 +2,7 @@
 package io.github.fredericgil.glosa.markdown
 
 /**
- * docs/v0.2_spec.md FR-66, display limits L1 to L5: sizes beyond which drawing a document would
+ * docs/spec.md FR-66 and §2.10, display limits L1 to L5: sizes beyond which drawing a document would
  * freeze the phone or pass the largest size Android's layout allows (decisions.md 2026-11-21 — Gap
  * detected: hostile documents freeze or close the app (NFR-25); Gap detected: the independent
  * security review finds ways to mislead the reviewer or stop the app). Lines are numbered from 1.
@@ -27,7 +27,7 @@ object DisplayLimits {
         /** L4, message M9: the line where the text starts. */
         data class ManyStyles(val line: Int) : Broken
 
-        /** L5, message M13: the line where the text starts. */
+        /** L5, message M13: the line where the text or the code block's label starts. */
         data class LongText(val line: Int) : Broken
     }
 
