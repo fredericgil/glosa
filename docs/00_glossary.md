@@ -50,10 +50,10 @@ Related to: Review loop, AI agent.\
 Introduced in: 01_project_brief.md.\
 Updated: 2026-11-19 (term renamed).
 
-**Block** — A unit of the rendered document that holds text: a paragraph, heading, list item, block-quote paragraph, table cell or code block. Until v0.3 a selection for a comment stayed within one block; from v0.3 it can run across blocks.\
-Related to: Anchor, Comment, Text (display limits).\
+**Block** — A unit of the rendered document that holds text: a paragraph, heading, list item, block-quote paragraph, table cell or code block. Until v0.3 a selection for a comment stayed within one block; from v0.3 it can run across blocks. The reading position counts a whole table as one item (spec.md §3.1).\
+Related to: Anchor, Comment, Text (display limits), Reading position.\
 Introduced in: v0.1_spec.md.\
-Updated: 2026-12-01 (selection across blocks, spec.md FR-82).
+Updated: 2026-12-01 (selection across blocks, spec.md FR-82); 2026-12-03 (the reading position's item).
 
 **MRSF** — Markdown Review Sidecar Format v1.0 (draft): an open format for review comments on a Markdown file, kept outside the file and anchored to source lines and columns. Glosa stores its comments in MRSF's JSON form.\
 Related to: Comment, Anchor.\
@@ -213,9 +213,10 @@ Introduced in: v0.2_spec.md (2026-11-20).
 Related to: Security audit, Display limit.\
 Introduced in: 01_project_brief.md (2026-11-19, R12).
 
-**Display limit** — One of five sizes beyond which Glosa does not show a document, because drawing it would freeze the phone: more than 100,000 texts, a table with more than 1,000 cells, a run of more than 10,000 characters without a space, a text with more than 1,000 inline styles, or a text with more than 100,000 characters. Glosa shows a message that names the limit and the line where it is broken instead.\
-Related to: Hostile document.\
+**Display limit** — One of five sizes beyond which Glosa does not show a document, because drawing it would freeze the phone: more than 100,000 texts, a table with more than 1,000 cells (extra cells beyond the header's count included), a run of more than 10,000 characters without a space, a text with more than 1,000 inline styles, or a text with more than 100,000 characters; from v0.3 a code block's label counts for the run and the length. Glosa shows a message that names the limit and the line where it is broken instead.\
+Related to: Hostile document, Code block label.\
 Introduced in: v0.2_spec.md (2026-11-21, FR-66).\
+Updated: 2026-12-03 (spec.md §2.10: extra cells, FR-110; the code block's label, FR-109).\
 Updated: 2026-11-21 (run limit lowered from 50,000, text length limit added, after the security review).
 
 **Channel** — A way to get Glosa: GitHub releases or F-Droid (Google Play later). Every channel ships APKs signed with the same release key, so the reviewer can switch between them.\
@@ -234,11 +235,11 @@ Introduced in: CLAUDE.md (the project's method).
 Related to: Gap, Release checklist.\
 Introduced in: v0.1_spec.md.
 
-**TalkBack** — Android's screen reader, which reads aloud the labels of what is on screen. Every control in Glosa has a TalkBack label (v0.2_spec.md NFR-09).\
+**TalkBack** — Android's screen reader, which reads aloud the labels of what is on screen. Every control in Glosa has a TalkBack label (spec.md NFR-09).\
 Related to: Reviewer.\
 Introduced in: v0.1_spec.md.
 
-**Themed icon** — The single-colour layer of an app's launcher icon, which Android 13 and later tint to match the wallpaper (v0.2_spec.md NFR-23).\
+**Themed icon** — The single-colour layer of an app's launcher icon, which Android 13 and later tint to match the wallpaper (spec.md NFR-23).\
 Related to: Release APK.\
 Introduced in: v0.2_spec.md (2026-11-19).
 
@@ -274,7 +275,7 @@ Introduced in: spec.md (v0.3, 2026-12-01).
 Related to: Passage, Comment.\
 Introduced in: spec.md (v0.3, 2026-12-01).
 
-**Reading position** — Where the reviewer left a document version: the block at the top of the document and how far it was scrolled, kept so that the version reopens there.\
+**Reading position** — Where the reviewer left a document version: the item at the top of the document (a block, or a whole table) and how far it was scrolled, kept so that the version reopens there.\
 Related to: Document version, Block.\
 Introduced in: spec.md (v0.3, 2026-12-01).
 
@@ -306,13 +307,30 @@ Introduced in: spec.md (v0.3, 2026-12-01).
 Related to: Document copy, Reading position.\
 Introduced in: v0.1_spec.md (§3.1); named here 2026-12-01.
 
+**Link reference definition** — A Markdown line that gives a link's address apart from the text, such as `[n]: https://example.com "Title"`, so that `[text][n]` links to it. From v0.3 Glosa shows definitions as written, in a code block, so that a selection across blocks cannot quote one the reviewer has not seen.\
+Related to: Openable link, Block.\
+Introduced in: spec.md (v0.3, 2026-12-02, FR-108).
+
+**Code block label** — The info string written after the opening fence of a code block, such as `kotlin` in ```` ```kotlin ````, shown as written in small text at the top of the block. It is not part of the commentable text.\
+Related to: Block, Display limit.\
+Introduced in: spec.md (v0.3, 2026-12-02, FR-109).
+
+**Edge scrolling** — While the reviewer drags a selection handle near the top or the bottom of the document area, the document scrolls and the selection grows with it.\
+Related to: Selection handle, Selection bar.\
+Introduced in: spec.md (v0.3, 2026-12-01, FR-89).
+
+**Jump emphasis** — The stronger highlight a commented passage gets for 1.5 seconds after the reviewer taps its comment in the comment list and the document scrolls to it.\
+Related to: Comment list, Commented passage.\
+Introduced in: spec.md (v0.3, 2026-12-01, FR-107).
+
 **Product copy** — A short private document per version, written for the PO to read on the phone: its stories, screens, texts and scope. The PO's approval of it is the design freeze; it is deleted once the version is published, and the decisions it held are recorded in decisions.md.\
 Related to: Spec, Freeze points.\
 Introduced in: decisions.md 2026-11-29 (C8).
 
-**Freeze points** — The three points after which a version takes no new work: the design freeze (the PO approves the product copy), the spec freeze (the spec's one baseline per version, after the independent reviewers) and the code freeze (every inspection and device test has run; only blocking defects are fixed after it).\
+**Freeze points** — The three points after which a version takes no new work: the design freeze (the PO approves the product copy), the spec freeze (the spec's one baseline per version, after the independent reviewers) and the code freeze (every inspection and device test has run; only blocking defects are fixed after it). In decisions.md, entries titled "v0.3 code freeze: …" record the work that leads to the code freeze, its reviews and device tests; the point itself is reached when all of it has run.\
 Related to: Product copy, Spec, Release candidate.\
-Introduced in: decisions.md 2026-11-29 (C9).
+Introduced in: decisions.md 2026-11-29 (C9).\
+Updated: 2026-12-03 (what the "code freeze" entries of decisions.md record).
 
 **Release candidate** — An APK built like the final one but signed with a test key, installed beside the published app so the PO can use it for a few days while the checks on the APK run; the release key signs only the final APK.\
 Related to: Release APK, Release key, Freeze points.\

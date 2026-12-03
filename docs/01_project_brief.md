@@ -110,6 +110,7 @@ An Android app that renders a Markdown file, lets the reviewer select text and c
 - *Re-anchoring, with orphan comments* — when the agent updates a document, its comments move to the same passages in the new version. A comment whose passage is gone is kept as an orphan comment instead of being lost.
 - *Mark a comment as resolved* — the comment stays visible but marked as done, so a review can be followed over several rounds.
 - *Changes since the last round* — the passages changed since the commented version can be marked, with a switch in Settings.
+- *Accessibility* — the TalkBack improvements found at the v0.3 code freeze, such as opening each link, spoken confirmations, headings and table cells with their row and column (decisions.md 2026-12-02 — v0.3 code freeze: the accessibility review; what fails a Must now, the rest in v0.4).
 
 **Later** (no version assigned yet):
 - *Highlight colours* — a colour per comment, for example to tell questions from requested changes.
@@ -200,6 +201,7 @@ Short iterations, as soon as possible. The reason: Glosa helps projects that wor
 
 ## Document history
 
+- **2026-12-03** — §7 Scope: accessibility added to v0.4, from decisions.md 2026-12-02 — v0.3 code freeze: the accessibility review; what fails a Must now, the rest in v0.4 (code-freeze coherence review). Reviewed by the producer against the PO's decision.
 - **2026-12-02** — §11 Time horizon: the v0.3 target date, and the publication date of v0.2.0. Reviewed by the producer against the PO's decision.
 - **2026-12-01** — the header, §7 (v0.3's spec at baseline), A9 (the Language row on Android 13 and later), §9 Stored (the reading position) and the wording of the security findings follow the v0.3 spec (`docs/spec.md`, baseline 2026-12-01; decisions.md 2026-12-01 — v0.3 spec freeze: the PO's answers on the reviews; Select all removed). Reviewed by the producer against the spec and the coherence-reviewer's report.
 - **2026-11-30** — §7 Scope: v0.2.0 marked as published; v0.3 and v0.4 added from decisions.md 2026-11-30 — v0.3 scope: comment better; several rounds move to v0.4; resolved comments and re-anchoring move from "Later" to v0.4. Reviewed by the producer against the PO's decision.
