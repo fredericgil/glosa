@@ -118,6 +118,7 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-12-02 | [v0.3 code freeze: the architect's review](#2026-12-02--v03-code-freeze-the-architects-review) | Security | Found |
 | 2026-12-02 | [v0.3 code freeze: the accessibility review; what fails a Must now, the rest in v0.4](#2026-12-02--v03-code-freeze-the-accessibility-review-what-fails-a-must-now-the-rest-in-v04) | Product | Found |
 | 2026-12-03 | [TalkBack checked on the emulator, with TalkBack built from its source](#2026-12-03--talkback-checked-on-the-emulator-with-talkback-built-from-its-source) | Process | PO |
+| 2026-12-03 | [v0.3 code freeze: edge scrolling moves with the finger, not on its own](#2026-12-03--v03-code-freeze-edge-scrolling-moves-with-the-finger-not-on-its-own) | Product | Found |
 
 ## Entries
 
@@ -1265,3 +1266,13 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Decision:** v0.3's TalkBack checks by hand run on the Android 16 emulator with TalkBack built from Google's published source (version 16.2), instead of on the PO's phone. The producer drives it with real touch gestures and reads what it says from a log, through a speech engine that only records the text; nothing is heard. The PO's phone keeps one check that needs it: whether the phone's keyboard still pastes the copied export (FR-96).
 - **Context:** the PO asked the producer to run the checks instead of following a guide on the phone. On 2026-11-28 building TalkBack was set aside as hours of work for one check (decisions.md 2026-11-28 — NFR-09: what each view gives to TalkBack is inspected on the emulator); now there are about a dozen checks, and the accessibility work left for v0.4 will need TalkBack again (decisions.md 2026-12-02 — v0.3 code freeze: the accessibility review; what fails a Must now, the rest in v0.4). Installing TalkBack from a store needs an account on the emulator, and from a download site is not safe.
 - **Consequences:** the verification report gives the TalkBack version and how it was driven, and says what this cannot show: how the labels sound, and TalkBack versions or settings other than this build's. NFR-09's method does not change. The same set-up serves v0.4's accessibility work.
+
+---
+
+### 2026-12-03 — v0.3 code freeze: edge scrolling moves with the finger, not on its own
+
+- **Status:** active
+- **Decision:** FR-89 stays as built in v0.3: while a selection handle is dragged within 48 dp of the top or the bottom edge, the document scrolls a step each time the finger moves, and a finger held still stops the scrolling. The verification report records the limitation; the spec does not change. Scrolling on its own while the finger rests at the edge goes to the backlog for v0.4, next to stopping edge scrolling once a selection is too long to comment.
+- **Context:** the product copy said that holding a handle near the top or the bottom would scroll the document, and that if the build could not do it the case would come back to the PO before deciding. The by-hand checks of 2026-12-03 found that the scrolling comes from Compose bringing the dragged handle into view, so it advances only with the finger's movement. On the Android 16 emulator, with about fifteen one-pixel moves per second, a selection grew from the first screen of the 40 KB fixture to its third in 13 seconds; with no movement it stopped. On the PO's phone, with a check file of 40 numbered paragraphs, the document stopped while the finger was still and scrolled again after a small movement; the selection reached about paragraph 15, beyond the 4,096-character limit of a comment. FR-89's demonstration, from the first screen to the third without lifting the finger, passes on both devices.
+- **Alternatives discarded:** scrolling on a timer while the handle rests in the edge band, in v0.3: the app's own scrolling on the new reading surface four days before the code freeze, with NFR-25's memory measured again on Android 8.0, for a Should that passes its demonstration.
+- **Consequences:** the verification report gives FR-89's result on both devices, with the limitation. The backlog gets the v0.4 idea. FR-89 and its verification method are unchanged.
