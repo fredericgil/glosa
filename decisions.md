@@ -119,6 +119,7 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-12-02 | [v0.3 code freeze: the accessibility review; what fails a Must now, the rest in v0.4](#2026-12-02--v03-code-freeze-the-accessibility-review-what-fails-a-must-now-the-rest-in-v04) | Product | Found |
 | 2026-12-03 | [TalkBack checked on the emulator, with TalkBack built from its source](#2026-12-03--talkback-checked-on-the-emulator-with-talkback-built-from-its-source) | Process | PO |
 | 2026-12-03 | [v0.3 code freeze: edge scrolling moves with the finger, not on its own](#2026-12-03--v03-code-freeze-edge-scrolling-moves-with-the-finger-not-on-its-own) | Product | Found |
+| 2026-12-04 | [Signed releases: a minisign signature next to each APK](#2026-12-04--signed-releases-a-minisign-signature-next-to-each-apk) | Release | Proposal |
 
 ## Entries
 
@@ -1276,3 +1277,13 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Context:** the product copy said that holding a handle near the top or the bottom would scroll the document, and that if the build could not do it the case would come back to the PO before deciding. The by-hand checks of 2026-12-03 found that the scrolling comes from Compose bringing the dragged handle into view, so it advances only with the finger's movement. On the Android 16 emulator, with about fifteen one-pixel moves per second, a selection grew from the first screen of the 40 KB fixture to its third in 13 seconds; with no movement it stopped. On the PO's phone, with a check file of 40 numbered paragraphs, the document stopped while the finger was still and scrolled again after a small movement; the selection reached about paragraph 15, beyond the 4,096-character limit of a comment. FR-89's demonstration, from the first screen to the third without lifting the finger, passes on both devices.
 - **Alternatives discarded:** scrolling on a timer while the handle rests in the edge band, in v0.3: the app's own scrolling on the new reading surface four days before the code freeze, with NFR-25's memory measured again on Android 8.0, for a Should that passes its demonstration.
 - **Consequences:** the verification report gives FR-89's result on both devices, with the limitation. The backlog gets the v0.4 idea. FR-89 and its verification method are unchanged.
+
+---
+
+### 2026-12-04 — Signed releases: a minisign signature next to each APK
+
+- **Status:** active
+- **Decision:** from v0.3.0, each GitHub release carries a minisign signature of its APK (`glosa-<version>.apk.minisig`), made with a key of its own that the PO creates and keeps, protected by a passphrase. The public key goes in the README, next to the signing certificate's fingerprint. v0.2.0's APK gets its signature file too: its release was published before release immutability was switched on, so a file can still be added to it.
+- **Why:** OpenSSF Scorecard's Signed-Releases check looks only for signature or provenance files among a release's files, not at the APK's own signature, so it scored 0 (decisions.md 2026-11-30 — Repository security for v0.3, point 3). A signature file in every release gives 8 of 10. Provenance would give 10, but it needs the APK built by a GitHub workflow, and the release key never reaches GitHub. The real gain in security is small, since the APK's own signature already shows who signed it; the minisign file also lets a downloader check the APK with one command, without the Android SDK tools. The producer proposed four options with a recommended default, and the PO chose it.
+- **Alternatives discarded:** an SSH signature, which gives the same score but is harder for a downloader to check; a Sigstore signature made by a workflow, which needs write access to releases and which anyone who took over the account could also make; GPG, the heaviest to use; no signature file, which leaves the check at 0.
+- **Consequences:** the release work gets two steps: the PO creates the key once, and signs each APK with it after the release key; the signature file is attached to the draft release with the APK and its checksum. The README's check section gets the public key and the command. Losing this key would not stop updates, unlike the release key. The release checklist gives Signed-Releases with this method (RC-11).
