@@ -2,6 +2,8 @@
 
 Captures all relevant project decisions: analysis, design decisions with functional consequences, and gaps detected during implementation.
 
+**Reviewed by:** the PO, every entry up to 2026-11-29. From 2026-11-30 the PO closes each decision in the conversation and the producer reviews its entry against it; the PO approves word for word the entries that quote the PO or touch something sensitive to publish (decisions.md 2026-11-30 — Decision entries: closed by the PO, reviewed by the producer).
+
 Entry format:
 
 ```

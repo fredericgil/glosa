@@ -1,6 +1,7 @@
 # 01 — Project Brief — Glosa
 
 **Status:** baseline 2026-11-21; how it got here is in the Document history at the end.\
+**Reviewed by:** the PO, up to v0.2.0; the v0.3 changes by the producer, as its Document history says (decisions.md 2026-11-29 — v0.2.0 postmortem: process changes for v0.3, C8).\
 **Profile:** Light, streamlined (`decisions.md` 2026-11-18). This Brief covers the whole product; from v0.3 the app is described in one spec, `docs/spec.md`, updated in place (v0.1 and v0.2.0 had one spec each, `docs/v0.1_spec.md` and `docs/v0.2_spec.md`).
 
 **App name:** Glosa; the repository folder keeps the working name `md_editor` (decisions.md 2026-11-18 — App name: Glosa).

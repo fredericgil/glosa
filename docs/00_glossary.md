@@ -1,6 +1,7 @@
 # Glossary — Glosa
 
-> Living document. Opens with the Project Brief and is updated at every phase.
+> Living document. Opens with the Project Brief and is updated at every phase.\
+> **Reviewed by:** the PO, up to v0.2.0; the v0.3 changes by the producer (decisions.md 2026-11-29 — v0.2.0 postmortem: process changes for v0.3, C8).
 
 Standard entry format:
 
