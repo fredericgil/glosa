@@ -120,6 +120,7 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-12-03 | [TalkBack checked on the emulator, with TalkBack built from its source](#2026-12-03--talkback-checked-on-the-emulator-with-talkback-built-from-its-source) | Process | PO |
 | 2026-12-03 | [v0.3 code freeze: edge scrolling moves with the finger, not on its own](#2026-12-03--v03-code-freeze-edge-scrolling-moves-with-the-finger-not-on-its-own) | Product | Found |
 | 2026-12-04 | [Signed releases: a minisign signature next to each APK](#2026-12-04--signed-releases-a-minisign-signature-next-to-each-apk) | Release | Proposal |
+| 2026-12-04 | [CodeQL from a workflow instead of GitHub's default setup](#2026-12-04--codeql-from-a-workflow-instead-of-githubs-default-setup) | Security | Proposal |
 
 ## Entries
 
@@ -1287,3 +1288,12 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Why:** OpenSSF Scorecard's Signed-Releases check looks only for signature or provenance files among a release's files, not at the APK's own signature, so it scored 0 (decisions.md 2026-11-30 — Repository security for v0.3, point 3). A signature file in every release gives 8 of 10. Provenance would give 10, but it needs the APK built by a GitHub workflow, and the release key never reaches GitHub. The real gain in security is small, since the APK's own signature already shows who signed it; the minisign file also lets a downloader check the APK with one command, without the Android SDK tools. The producer proposed four options with a recommended default, and the PO chose it.
 - **Alternatives discarded:** an SSH signature, which gives the same score but is harder for a downloader to check; a Sigstore signature made by a workflow, which needs write access to releases and which anyone who took over the account could also make; GPG, the heaviest to use; no signature file, which leaves the check at 0.
 - **Consequences:** the release work gets two steps: the PO creates the key once, and signs each APK with it after the release key; the signature file is attached to the draft release with the APK and its checksum. The README's check section gets the public key and the command. Losing this key would not stop updates, unlike the release key. The release checklist gives Signed-Releases with this method (RC-11).
+
+---
+
+### 2026-12-04 — CodeQL from a workflow instead of GitHub's default setup
+
+- **Status:** active
+- **Decision:** CodeQL runs from a workflow in the repository, `.github/workflows/codeql.yml`, instead of GitHub's default setup, which is switched off. The workflow keeps the default setup's languages (Kotlin and Java, GitHub Actions, Python), build modes and categories. It runs on every push to `main` and once a week, pins every action to a verified commit and uses no cache.
+- **Why:** OpenSSF Scorecard's SAST check scored 0 although CodeQL analysed every push. Scorecard detects CodeQL only through `github/codeql-action` in a workflow, or on merged pull requests, and Glosa has none (decisions.md 2026-11-30 — Repository security for v0.3, point 3). GitHub does not run both setups at once. The workflow was tried first on a branch, with its results not uploaded, and it built and analysed the app. The producer proposed the change, and the PO accepted it.
+- **Consequences:** the workflow builds the app on GitHub, without the release key. Dependabot keeps its actions up to date. RC-04's CodeQL run on the release commit is this workflow's. If the workflow stops working, the default setup can be switched on again.
