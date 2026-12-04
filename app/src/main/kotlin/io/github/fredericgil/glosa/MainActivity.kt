@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -271,17 +272,21 @@ private fun App(model: AppViewModel) {
                     }
                 }) { Text(stringResource(R.string.action_open_link)) }
             },
-            // The buttons go straight into the dialog's own button row, which moves a button to a new
-            // line when it does not fit (NFR-26); a Row of their own would squeeze Cancel instead.
+            // Show comments and Cancel stay together, as v0.2.0's Row kept them: beside Open while all
+            // three fit, otherwise on the line below it (NFR-38). The group wraps instead of squeezing,
+            // so a button that does not fit moves to a line of its own (NFR-26), with no space between
+            // the lines, as in the dialog's own button row.
             dismissButton = {
-                // FR-43: the comments of the passage the link lies in.
-                pending.showComments?.let { show ->
-                    TextButton(onClick = {
-                        pendingLink = null
-                        show()
-                    }) { Text(stringResource(R.string.action_show_comments)) }
+                FlowRow(horizontalArrangement = Arrangement.End) {
+                    // FR-43: the comments of the passage the link lies in.
+                    pending.showComments?.let { show ->
+                        TextButton(onClick = {
+                            pendingLink = null
+                            show()
+                        }) { Text(stringResource(R.string.action_show_comments)) }
+                    }
+                    TextButton(onClick = { pendingLink = null }) { Text(stringResource(R.string.action_cancel)) }
                 }
-                TextButton(onClick = { pendingLink = null }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }

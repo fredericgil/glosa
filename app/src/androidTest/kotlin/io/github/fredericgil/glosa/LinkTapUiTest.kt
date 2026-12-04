@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.fredericgil.glosa.anchoring.Anchor
 import java.io.File
+import kotlin.math.abs
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.After
@@ -24,7 +25,7 @@ import org.junit.runner.RunWith
  * commented passage the comments stay one tap away; a long press selects and opens nothing; an
  * address with a user part before the host names the site it really goes to; an address with hidden
  * characters warns about them. FR-87: while text is selected, a tap on a link only clears the
- * selection. Run on the reading surface of v0.3 (§7).
+ * selection. NFR-38: D4 keeps v0.2.0's order of buttons. Run on the reading surface of v0.3 (§7).
  */
 @RunWith(AndroidJUnit4::class)
 class LinkTapUiTest {
@@ -73,6 +74,17 @@ class LinkTapUiTest {
         rule.waitForIdle()
         rule.onNodeWithText(text(R.string.dialog_d4)).assertDoesNotExist()
         rule.onNodeWithText("Map comment").assertExists()
+    }
+
+    // NFR-38: v0.2.0's order, Show comments · Cancel · Open, with Cancel between the two actions. At
+    // the default text size the three fit on one line.
+    @Test
+    fun theCommentsActionStandsLeftOfCancelAndOpen() {
+        rule.touchWord("map")
+        val (show, cancel, open) = listOf(R.string.action_show_comments, R.string.action_cancel, R.string.action_open_link)
+            .map { rule.onNodeWithText(text(it)).fetchSemanticsNode().boundsInRoot }
+        assertTrue(abs(show.top - open.top) < 1f && abs(cancel.top - open.top) < 1f, "the three buttons are on one line")
+        assertTrue(show.right <= cancel.left && cancel.right <= open.left, "Show comments, Cancel, Open from left to right")
     }
 
     @Test
