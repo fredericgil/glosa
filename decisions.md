@@ -122,6 +122,7 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-12-04 | [Signed releases: a minisign signature next to each APK](#2026-12-04--signed-releases-a-minisign-signature-next-to-each-apk) | Release | Proposal |
 | 2026-12-04 | [CodeQL from a workflow instead of GitHub's default setup](#2026-12-04--codeql-from-a-workflow-instead-of-githubs-default-setup) | Security | Proposal |
 | 2026-12-04 | [Contributions: issues only, no pull requests for now](#2026-12-04--contributions-issues-only-no-pull-requests-for-now) | Process | Proposal |
+| 2026-12-04 | [Best Practices badge: in progress, not passing](#2026-12-04--best-practices-badge-in-progress-not-passing) | Security | Changed |
 
 ## Entries
 
@@ -1307,3 +1308,12 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Decision:** problems and ideas come through GitHub issues, security problems through private reporting (SECURITY.md), and pull requests are not accepted for now. `CONTRIBUTING.md` says so.
 - **Why:** the OpenSSF Best Practices badge, one of the Scorecard follow-ups for v0.3 (decisions.md 2026-11-30 — Repository security for v0.3, point 3), requires public information on how to suggest improvements and how to contribute, including whether pull requests are used, and nothing public said it. Every change starts in the spec and goes through its reviews before any code is written, and the project has one maintainer, so outside code would either skip that process or add review work the project cannot take on. The producer proposed issues only, and the PO chose it over accepting pull requests that follow an agreed issue.
 - **Consequences:** the badge's two required criteria on contributing are met; the recommended one on requirements for contributions is left unmet, with this reason. Scorecard's Code-Review and Contributors checks stay at 0, as before. The choice can be revisited if someone offers to contribute.
+
+---
+
+### 2026-12-04 — Best Practices badge: in progress, not passing
+
+- **Status:** active
+- **Decision:** Glosa registers for the OpenSSF Best Practices badge and answers as unmet the two required criteria on what its primary developer knows: how to design secure software, and the common errors in this kind of software. The badge stays "in progress" instead of "passing". The other criteria are answered from the repository as it is, and SECURITY.md keeps "no fixed response time", although a passing badge would need a first answer to every vulnerability report within 14 days.
+- **Why:** both criteria ask about a primary developer, which the PO reads as a person. Glosa's code is written by an AI agent under the PO's direction, so under that reading neither criterion is met, even though the design, the security requirements and the audit and independent review of each public release apply what they describe. The producer proposed answering met and saying how; the PO chose unmet.
+- **Consequences:** Scorecard's CII-Best-Practices check gives 2 instead of 5, which lowers the total by less than 0.1. This check applies but does not pass, an exception to decisions.md 2026-11-30 — Repository security for v0.3, point 3, and the release checklist says why.
