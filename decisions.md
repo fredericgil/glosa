@@ -121,6 +121,7 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-12-03 | [v0.3 code freeze: edge scrolling moves with the finger, not on its own](#2026-12-03--v03-code-freeze-edge-scrolling-moves-with-the-finger-not-on-its-own) | Product | Found |
 | 2026-12-04 | [Signed releases: a minisign signature next to each APK](#2026-12-04--signed-releases-a-minisign-signature-next-to-each-apk) | Release | Proposal |
 | 2026-12-04 | [CodeQL from a workflow instead of GitHub's default setup](#2026-12-04--codeql-from-a-workflow-instead-of-githubs-default-setup) | Security | Proposal |
+| 2026-12-04 | [Contributions: issues only, no pull requests for now](#2026-12-04--contributions-issues-only-no-pull-requests-for-now) | Process | Proposal |
 
 ## Entries
 
@@ -1297,3 +1298,12 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Decision:** CodeQL runs from a workflow in the repository, `.github/workflows/codeql.yml`, instead of GitHub's default setup, which is switched off. The workflow keeps the default setup's languages (Kotlin and Java, GitHub Actions, Python), build modes and categories. It runs on every push to `main` and once a week, pins every action to a verified commit and uses no cache.
 - **Why:** OpenSSF Scorecard's SAST check scored 0 although CodeQL analysed every push. Scorecard detects CodeQL only through `github/codeql-action` in a workflow, or on merged pull requests, and Glosa has none (decisions.md 2026-11-30 — Repository security for v0.3, point 3). GitHub does not run both setups at once. The workflow was tried first on a branch, with its results not uploaded, and it built and analysed the app. The producer proposed the change, and the PO accepted it.
 - **Consequences:** the workflow builds the app on GitHub, without the release key. Dependabot keeps its actions up to date. RC-04's CodeQL run on the release commit is this workflow's. If the workflow stops working, the default setup can be switched on again.
+
+---
+
+### 2026-12-04 — Contributions: issues only, no pull requests for now
+
+- **Status:** active
+- **Decision:** problems and ideas come through GitHub issues, security problems through private reporting (SECURITY.md), and pull requests are not accepted for now. `CONTRIBUTING.md` says so.
+- **Why:** the OpenSSF Best Practices badge, one of the Scorecard follow-ups for v0.3 (decisions.md 2026-11-30 — Repository security for v0.3, point 3), requires public information on how to suggest improvements and how to contribute, including whether pull requests are used, and nothing public said it. Every change starts in the spec and goes through its reviews before any code is written, and the project has one maintainer, so outside code would either skip that process or add review work the project cannot take on. The producer proposed issues only, and the PO chose it over accepting pull requests that follow an agreed issue.
+- **Consequences:** the badge's two required criteria on contributing are met; the recommended one on requirements for contributions is left unmet, with this reason. Scorecard's Code-Review and Contributors checks stay at 0, as before. The choice can be revisited if someone offers to contribute.
