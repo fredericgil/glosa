@@ -1,0 +1,60 @@
+# Glosa: CodeQL advanced setup, from GitHub's example workflow, with the languages, build modes and
+# categories of the default setup it replaces, and every action pinned to a verified commit
+# (OpenSSF Scorecard, SAST; decisions.md 2026-12-04 — CodeQL from a workflow instead of GitHub's default setup).
+# Results are uploaded only from main.
+name: 'CodeQL'
+
+'on':
+  push:
+    branches: ['main']
+  schedule:
+    - cron: '27 3 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions: {}
+cache-mode: none
+
+jobs:
+  analyze:
+    name: 'Analyze (${{ matrix.language }})'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      security-events: write  # Upload results to GitHub code scanning.
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+          - language: java-kotlin
+            build-mode: autobuild
+          - language: python
+            build-mode: none
+
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 'Initialize CodeQL'
+        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066  # v4.39.3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      - name: 'Autobuild'
+        if: ${{ matrix.build-mode == 'autobuild' }}
+        uses: github/codeql-action/autobuild@33d7b85da1a04171e211befe2c739303b9a4c066  # v4.39.3
+
+      - name: 'Perform CodeQL analysis'
+        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066  # v4.39.3
+        with:
+          category: '/language:${{ matrix.language }}'
+          upload: ${{ github.ref == 'refs/heads/main' && 'always' || 'never' }}
