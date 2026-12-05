@@ -125,6 +125,8 @@ Superseded entries keep their place, with their status saying what replaced them
 | 2026-12-04 | [CodeQL from a workflow instead of GitHub's default setup](#2026-12-04--codeql-from-a-workflow-instead-of-githubs-default-setup) | Security | Proposal |
 | 2026-12-04 | [Contributions: issues only, no pull requests for now](#2026-12-04--contributions-issues-only-no-pull-requests-for-now) | Process | Proposal |
 | 2026-12-04 | [Best Practices badge: in progress, not passing](#2026-12-04--best-practices-badge-in-progress-not-passing) | Security | Changed |
+| 2026-12-05 | [v0.3.0's container checks run on the code-freeze commit](#2026-12-05--v030s-container-checks-run-on-the-code-freeze-commit) | Release | Proposal |
+| 2026-12-05 | [MobSF findings accepted again for v0.3.0 (RC-04 (4))](#2026-12-05--mobsf-findings-accepted-again-for-v030-rc-04-4) | Security | Proposal |
 
 ## Entries
 
@@ -1319,3 +1321,21 @@ Superseded entries keep their place, with their status saying what replaced them
 - **Decision:** Glosa registers for the OpenSSF Best Practices badge and answers as unmet the two required criteria on what its primary developer knows: how to design secure software, and the common errors in this kind of software. The badge stays "in progress" instead of "passing". The other criteria are answered from the repository as it is, and SECURITY.md keeps "no fixed response time", although a passing badge would need a first answer to every vulnerability report within 14 days.
 - **Why:** both criteria ask about a primary developer, which the PO reads as a person. Glosa's code is written by an AI agent under the PO's direction, so under that reading neither criterion is met, even though the design, the security requirements and the audit and independent review of each public release apply what they describe. The producer proposed answering met and saying how; the PO chose unmet.
 - **Consequences:** Scorecard's CII-Best-Practices check gives 2 instead of 5, which lowers the total by less than 0.1. This check applies but does not pass, an exception to decisions.md 2026-11-30 — Repository security for v0.3, point 3, and the release checklist says why.
+
+---
+
+### 2026-12-05 — v0.3.0's container checks run on the code-freeze commit
+
+- **Status:** active
+- **Decision:** the release checklist's checks that run in containers ran for v0.3.0 on 2026-12-05, on the code-freeze commit `858695a` and its unsigned release APK, and count for the tag `v0.3.0`: gitleaks (RC-04 (1), RC-05), osv-scanner (RC-04 (2)), MobSF (RC-04 (4)), and F-Droid's build, scanner and lint (RC-02, RC-03). Docker access is not switched on again on release day.
+- **Why:** the checks could run on 2026-12-05, earlier than the dates planned. After code freeze the app's code and build change only for a blocking defect, and the commits that follow change only documents, which the privacy word list and the privacy reviewer check before every push. The producer proposed it, and the PO accepted it.
+- **Consequences:** RC-02's and RC-03's results name `858695a`, not the tag. On release day, `git diff 858695a` on the tagged commit must show no change to the app's code or build (release checklist, step 7). A blocking defect fixed before the release would mean a new candidate and these checks again, with Docker on.
+
+---
+
+### 2026-12-05 — MobSF findings accepted again for v0.3.0 (RC-04 (4))
+
+- **Status:** active
+- **Decision:** MobSF's run on v0.3.0's release APK gives the same six findings as on v0.2.0's, MobSF-1 to MobSF-6, and they stay accepted for v0.3.0 with the reasons of decisions.md 2026-11-22 — MobSF findings on the release APK accepted for v0.2.0 (RC-04 (4)). MobSF-5's reason changes: the export's Copy button now marks the text as sensitive (spec FR-96), which Android honours from version 13, though not every keyboard does. MobSF's "missing code signing certificate" is not counted as a finding: the APK was analysed before the PO signs it, and the signature is checked with apksigner on release day (RC-01).
+- **Why:** four of the findings are in third-party libraries that Glosa cannot change; MobSF-1 is the Android range decided in US-15; MobSF-5 is the Copy button, working as designed. None is a blocking defect, so fixing one after code freeze would go against the release rules (decisions.md 2026-11-29 — v0.2.0 postmortem, C9) and would mean a new build and every check again. The producer proposed accepting them, and the PO accepted, asking for them to be looked at again in a later version.
+- **Consequences:** RC-04 (4) passes for v0.3.0. The six findings are listed for review when a later version is planned.
